@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>เวทีทองภาษาไทย — เกมทายคำพจนานุกรม 50 ชุด</title>
+  <title>Golden Stage: Thai Lexicon Blitz — เวทีทองภาษาไทย</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -68,7 +68,7 @@
         </div>
         <div>
           <h1 class="font-display font-bold text-lg sm:text-xl text-white leading-tight">
-            เวทีทองภาษาไทย <span class="gold-text">ทายคำพจนานุกรม</span>
+            <span class="gold-text">Golden Stage: Thai Lexicon Blitz</span> <span class="text-slate-300 text-sm sm:text-base font-medium">• เวทีทองทายคำพจนานุกรม</span>
           </h1>
           <p class="text-xs text-slate-400">เลือก 1 ใน 50 ชุดปริศนา • คำนำหน้าเดียวกัน 10 คำ (เรียงตามพจนานุกรม)</p>
         </div>
@@ -239,7 +239,7 @@
         <!-- Hidden Answer Notice (Projector) -->
         <div id="answerHiddenNotice" class="hidden mt-8 pt-4 border-t border-slate-800 text-sm text-slate-400 flex items-center gap-2">
           <span>🙈</span>
-          <span>โหมดโปรเจกเตอร์: ซ่อนเฉลยบนหน้าจอนี้ (คำตอบขึ้นต้นด้วย <strong id="hiddenPrefixHint" class="text-amber-400">...</strong>)</span>
+          <span>โหมดโปรเจกเตอร์: ซ่อนคำนำหน้าและเฉลยบนหน้าจอนี้ (ให้นักเรียนทายคำนำหน้าเองจากคำใบ้)</span>
         </div>
       </div>
 
@@ -1281,9 +1281,12 @@
       document.getElementById('screenSummary').classList.add('hidden');
       document.getElementById('screenGame').classList.remove('hidden');
 
-      document.getElementById('activeSetNumberLabel').textContent = `ชุดที่ ${state.currentSetIdx + 1} • คำนำหน้า`;
-      document.getElementById('activePrefixDisplay').textContent = `${state.currentPrefix}...`;
-      document.getElementById('hiddenPrefixHint').textContent = `${state.currentPrefix}...`;
+      document.getElementById('activeSetNumberLabel').textContent = state.hideAnswer
+        ? `ชุดที่ ${state.currentSetIdx + 1} • ปริศนาคำพจนานุกรม`
+        : `ชุดที่ ${state.currentSetIdx + 1} • คำนำหน้า`;
+      document.getElementById('activePrefixDisplay').textContent = state.hideAnswer
+        ? '???...'
+        : `${state.currentPrefix}...`;
       document.getElementById('totalTargetDisplay').textContent = state.queue.length;
       document.getElementById('pauseOverlay').classList.add('hidden');
 
@@ -1357,6 +1360,12 @@
       document.getElementById('qText').textContent = currentItem.clue;
       document.getElementById('qAnswerText').textContent = currentItem.word;
 
+      document.getElementById('activeSetNumberLabel').textContent = state.hideAnswer
+        ? `ชุดที่ ${state.currentSetIdx + 1} • ปริศนาคำพจนานุกรม`
+        : `ชุดที่ ${state.currentSetIdx + 1} • คำนำหน้า`;
+      document.getElementById('activePrefixDisplay').textContent = state.hideAnswer
+        ? '???...'
+        : `${state.currentPrefix}...`;
       document.getElementById('answerBox').classList.toggle('hidden', state.hideAnswer);
       document.getElementById('answerHiddenNotice').classList.toggle('hidden', !state.hideAnswer);
     }
