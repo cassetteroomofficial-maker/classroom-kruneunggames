@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Blitz ⚡ สปีดควิซ — คณิตศาสตร์ สสวท.</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 55%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stage-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    @keyframes pulse-fast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .timer-urgent {
+      animation: pulse-fast 0.6s ease-in-out infinite;
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card {
+      animation: slide-in 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col min-h-screen">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl gold-gradient flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-extrabold text-xl">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight gold-text leading-tight">
+            Math Blitz ⚡ สปีดควิซ
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">
+            เกมตอบคำถามคณิตศาสตร์ หลักสูตร สสวท. (ป.1 – ม.6)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-sync-modal" type="button"
+          class="px-3 py-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-500/50 text-xs sm:text-sm font-semibold text-indigo-200 flex items-center gap-1.5 transition cursor-pointer"
+          title="เชื่อม iPad (โปรเจกเตอร์) กับ มือถือครู (ดูเฉลยคนเดียว)">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="sync-btn-label">เชื่อม 2 จอ</span>
+        </button>
+        <button id="btn-sound" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
+          title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">เสียง: เปิด</span>
+        </button>
+        <button id="btn-custom-bank" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <span>✏️</span>
+          <span>เพิ่มโจทย์เอง</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP -->
+    <main id="screen-setup" class="flex-1 flex flex-col gap-5">
+      <section class="stage-card rounded-2xl p-4 sm:p-6">
+        <!-- Step 1: Grade Level -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-400/20 text-amber-300 text-xs flex items-center justify-center font-bold">1</span>
+              เลือกระดับชั้น (หลักสูตร สสวท.)
+            </h2>
+          </div>
+          <div id="level-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Step 2: Topic Selection -->
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-400/20 text-amber-300 text-xs flex items-center justify-center font-bold">2</span>
+              เลือกบทเรียน / หัวข้อ
+            </h2>
+            <span id="topic-count-badge" class="text-xs text-slate-400 bg-slate-800 px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div id="topic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Step 3: Game Settings -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-800">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2">จำนวนข้อต่อรอบ</label>
+            <div class="grid grid-cols-3 gap-2" id="qcount-options">
+              <button type="button" data-qcount="5" class="qcount-btn py-2 rounded-xl text-sm font-semibold border border-slate-700 bg-slate-800/70 hover:bg-slate-700 transition cursor-pointer">5 ข้อ</button>
+              <button type="button" data-qcount="10" class="qcount-btn py-2 rounded-xl text-sm font-semibold border border-amber-400 bg-amber-400/20 text-amber-300 transition cursor-pointer">10 ข้อ</button>
+              <button type="button" data-qcount="15" class="qcount-btn py-2 rounded-xl text-sm font-semibold border border-slate-700 bg-slate-800/70 hover:bg-slate-700 transition cursor-pointer">15 ข้อ</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2">เวลาจับต่อรอบ</label>
+            <div class="grid grid-cols-3 gap-2" id="time-options">
+              <button type="button" data-time="60" class="time-btn py-2 rounded-xl text-sm font-semibold border border-slate-700 bg-slate-800/70 hover:bg-slate-700 transition cursor-pointer">60 วิ</button>
+              <button type="button" data-time="90" class="time-btn py-2 rounded-xl text-sm font-semibold border border-amber-400 bg-amber-400/20 text-amber-300 transition cursor-pointer">90 วิ</button>
+              <button type="button" data-time="120" class="time-btn py-2 rounded-xl text-sm font-semibold border border-slate-700 bg-slate-800/70 hover:bg-slate-700 transition cursor-pointer">120 วิ</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2">โหมดหน้าจอสำหรับครู/พิธีกร</label>
+            <button id="btn-toggle-projector" type="button"
+              class="w-full py-2 px-3 rounded-xl text-sm font-semibold border border-slate-700 bg-slate-800/70 hover:bg-slate-700 flex items-center justify-between transition cursor-pointer">
+              <span id="projector-label">👁️ แสดงเฉลยให้ครูเห็น</span>
+              <span class="text-xs text-slate-400">สลับได้</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Start CTA -->
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-slate-800">
+          <div class="text-xs sm:text-sm text-slate-300">
+            <span class="font-semibold text-amber-300">กติกา Speed Test:</span>
+            ครูอ่านโจทย์ → ตอบถูกกด <span class="text-emerald-400 font-bold">ถูกต้อง</span> •
+            ตอบผิด/ข้ามกด <span class="text-rose-400 font-bold">ผิด (วนไปต่อท้ายคิว)</span> จนกว่าจะครบหรือหมดเวลา
+          </div>
+          <button id="btn-start-game" type="button"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-base sm:text-lg shadow-xl shadow-amber-500/25 hover:brightness-110 active:scale-95 transition cursor-pointer whitespace-nowrap">
+            เริ่มเกม Speed Test ▶
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: ACTIVE GAME -->
+    <main id="screen-game" class="hidden flex-1 flex flex-col gap-4">
+      <!-- Top Status Bar -->
+      <div class="stage-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Timer -->
+        <div class="flex items-center gap-3">
+          <div id="timer-box" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 flex items-center gap-2.5">
+            <span class="text-lg">⏱️</span>
+            <span id="timer-display" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-amber-300">90.0</span>
+            <span class="text-xs text-slate-400">วินาที</span>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">คะแนนปัจจุบัน</div>
+            <div class="text-lg sm:text-xl font-extrabold text-emerald-400">
+              <span id="score-display">0</span> <span class="text-sm text-slate-400 font-normal">/ <span id="total-display">10</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Host Quick Toggles -->
+        <div class="flex items-center gap-2">
+          <button id="btn-game-hide-q" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition cursor-pointer"
+            title="ซ่อนโจทย์บนจอใหญ่ เผื่อให้ครูอ่านให้ฟังอย่างเดียว">
+            🙈 ซ่อนโจทย์
+          </button>
+          <button id="btn-game-hide-ans" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition cursor-pointer"
+            title="ซ่อน/แสดงเฉลยสำหรับคุณครู">
+            👁️ ซ่อนเฉลย
+          </button>
+          <button id="btn-pause" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition cursor-pointer">
+            ⏸️ พัก
+          </button>
+          <button id="btn-quit" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 border border-slate-700 hover:border-rose-500/50 text-xs font-semibold text-slate-300 hover:text-rose-200 transition cursor-pointer">
+            ✕ ออก
+          </button>
+        </div>
+      </div>
+
+      <!-- Timer Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="timer-bar" class="h-full gold-gradient transition-all duration-100" style="width: 100%"></div>
+      </div>
+
+      <!-- Queue Status Strip (10 slots) -->
+      <div class="stage-card rounded-2xl p-3">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+          <span>สถานะคิวคำถาม (สีส้ม = วนไปต่อท้ายใหม่)</span>
+          <span id="queue-remaining-text">เหลือในคิว 10 ข้อ</span>
+        </div>
+        <div id="queue-pills" class="flex flex-wrap gap-1.5 sm:gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Main Question Stage -->
+      <div id="question-stage" class="stage-card rounded-3xl p-5 sm:p-8 flex-1 flex flex-col justify-between relative overflow-hidden">
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center gap-4">
+          <div class="text-4xl">⏸️</div>
+          <div class="text-2xl font-bold text-amber-300">หยุดเวลาชั่วคราว</div>
+          <button id="btn-resume" type="button"
+            class="px-7 py-3 rounded-2xl gold-gradient text-slate-950 font-extrabold text-base shadow-lg cursor-pointer hover:brightness-110">
+            เล่นต่อ ▶
+          </button>
+        </div>
+
+        <!-- Question Meta -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="q-badge-num" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold">
+              ข้อที่ 1
+            </span>
+            <span id="q-badge-topic" class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs sm:text-sm font-medium">
+              หัวข้อ
+            </span>
+          </div>
+          <span id="q-badge-loop" class="hidden px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 text-xs font-bold">
+            🔄 วนกลับมาใหม่
+          </span>
+        </div>
+
+        <!-- Question Text -->
+        <div id="q-content-area" class="my-auto py-4 sm:py-6 text-center">
+          <div id="q-text" class="text-2xl sm:text-4xl font-extrabold text-white leading-snug tracking-tight break-words">
+            กำลังโหลดโจทย์...
+          </div>
+          <div id="q-hidden-notice" class="hidden py-6 text-slate-400 text-lg sm:text-xl font-medium">
+            🙈 โหมดซ่อนโจทย์เปิดอยู่ — คุณครูกำลังอ่านโจทย์ให้ฟัง
+          </div>
+
+          <!-- Host Answer Box -->
+          <div id="q-answer-box" class="mt-6 inline-block px-5 py-2.5 rounded-2xl bg-emerald-950/60 border border-emerald-500/40">
+            <span class="text-xs text-emerald-300/80 uppercase tracking-wider font-semibold mr-2">เฉลย (สำหรับครู):</span>
+            <span id="q-answer-text" class="text-lg sm:text-xl font-extrabold text-emerald-300"></span>
+          </div>
+        </div>
+
+        <!-- Host Action Buttons -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 pt-4 border-t border-slate-800/80">
+          <button id="btn-wrong" type="button"
+            class="py-4 sm:py-5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-extrabold text-lg sm:text-2xl shadow-lg shadow-rose-900/40 flex flex-col items-center justify-center gap-1 transition cursor-pointer">
+            <span class="flex items-center gap-2">❌ ผิด / ข้าม</span>
+            <span class="text-xs font-normal text-rose-100/80">ส่งไปต่อท้ายคิว (ปุ่ม ← หรือ Space)</span>
+          </button>
+
+          <button id="btn-correct" type="button"
+            class="py-4 sm:py-5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-extrabold text-lg sm:text-2xl shadow-lg shadow-emerald-900/40 flex flex-col items-center justify-center gap-1 transition cursor-pointer">
+            <span class="flex items-center gap-2">✅ ถูกต้อง!</span>
+            <span class="text-xs font-normal text-emerald-100/80">รับ 1 คะแนน (ปุ่ม → หรือ Enter)</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: SUMMARY -->
+    <main id="screen-summary" class="hidden flex-1 flex flex-col gap-5">
+      <section class="stage-card rounded-3xl p-5 sm:p-8 text-center">
+        <div id="summary-emoji" class="text-5xl mb-2">🏆</div>
+        <h2 id="summary-title" class="text-2xl sm:text-3xl font-extrabold gold-text mb-1">จบเกม Speed Test!</h2>
+        <p id="summary-subtitle" class="text-sm text-slate-300 mb-6"></p>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-3 gap-3 max-w-2xl mx-auto mb-6">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs text-slate-400 mb-1">คะแนนที่ได้</div>
+            <div id="stat-score" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">0/10</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs text-slate-400 mb-1">เวลาที่ใช้</div>
+            <div id="stat-time-used" class="text-2xl sm:text-3xl font-extrabold text-amber-300">0 วิ</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs text-slate-400 mb-1">ความเร็วเฉลี่ย</div>
+            <div id="stat-pace" class="text-2xl sm:text-3xl font-extrabold text-sky-400">-</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-7">
+          <button id="btn-play-again" type="button"
+            class="px-6 py-3 rounded-2xl gold-gradient text-slate-950 font-extrabold text-base shadow-lg hover:brightness-110 transition cursor-pointer">
+            🔄 เล่นชุดใหม่ (สุ่มข้อใหม่)
+          </button>
+          <button id="btn-back-setup" type="button"
+            class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-base transition cursor-pointer">
+            ⚙️ เปลี่ยนบทเรียน / ตั้งค่า
+          </button>
+        </div>
+
+        <!-- Review Table -->
+        <div class="text-left">
+          <h3 class="text-sm font-bold text-amber-300 mb-3">สรุปผลรายข้อ</h3>
+          <div id="summary-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CUSTOM QUESTION BANK & SMART FILE IMPORT -->
+  <div id="modal-custom" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="stage-card rounded-2xl w-full max-w-2xl p-5 sm:p-6 max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-amber-300">📂 คลังโจทย์ครู & นำเข้าไฟล์อัตโนมัติ</h3>
+        <button id="btn-close-modal" type="button" class="text-slate-400 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+        <button id="tab-import-file" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 transition cursor-pointer">
+          📁 นำเข้าไฟล์ / จัดหมวดให้อัตโนมัติ
+        </button>
+        <button id="tab-add-single" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer">
+          ✏️ เพิ่มทีละข้อ (<span id="custom-list-count-tab">0</span>)
+        </button>
+      </div>
+
+      <!-- PANEL 1: SMART FILE IMPORT -->
+      <div id="panel-import-file" class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <div id="drop-zone" class="border-2 border-dashed border-slate-600 hover:border-amber-400 rounded-2xl p-4 text-center bg-slate-900/50 transition cursor-pointer">
+          <input id="file-import-input" type="file" accept=".csv,.txt,.json" class="hidden" />
+          <div class="text-2xl mb-1">📄</div>
+          <div class="text-sm font-bold text-white">คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</div>
+          <div class="text-xs text-slate-400 mt-1">รองรับ .CSV, .TXT, .JSON (คอลัมน์ โจทย์, เฉลย — ระบบจะวิเคราะห์และจัดลงบท สสวท. ให้อัตโนมัติ)</div>
+          <div class="mt-2.5 flex items-center justify-center gap-2">
+            <button id="btn-pick-file" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-bold hover:bg-amber-400/30 cursor-pointer">
+              เลือกไฟล์จากเครื่อง
+            </button>
+            <button id="btn-download-sample" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-700 cursor-pointer">
+              ⬇ ดาวน์โหลดไฟล์ตัวอย่าง (.csv)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">หรือวางข้อความโจทย์หลายข้อที่นี่ (1 บรรทัดต่อ 1 ข้อ เช่น <code class="text-amber-300">sin 30° เท่ากับเท่าใด? | 1/2</code>)</label>
+          <textarea id="bulk-paste-input" rows="3" placeholder="25% ของ 200 เท่ากับเท่าใด? | 50&#10;ถ้า 2x + 4 = 10 แล้ว x เท่ากับเท่าใด? | 3&#10;อนุพันธ์ของ x² คือ? | 2x"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"></textarea>
+          <button id="btn-parse-paste" type="button" class="mt-1.5 px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 cursor-pointer">
+            🔍 วิเคราะห์และจัดหมวดหมู่จากข้อความ
+          </button>
+        </div>
+
+        <!-- Import Preview -->
+        <div id="import-preview-box" class="hidden border-t border-slate-800 pt-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-emerald-300">พบ <span id="import-preview-count">0</span> ข้อ (จัดหมวดอัตโนมัติแล้ว ปรับแก้ได้)</span>
+            <button id="btn-confirm-import" type="button" class="px-4 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs shadow cursor-pointer hover:brightness-110">
+              ✅ นำเข้าทั้งหมดเข้าคลัง
+            </button>
+          </div>
+          <div id="import-preview-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: SINGLE ADD & SAVED LIST -->
+      <div id="panel-add-single" class="hidden flex-1 overflow-y-auto flex flex-col">
+        <div class="space-y-3 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">ระดับชั้น</label>
+              <select id="custom-level" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+                <option value="primary">ประถมศึกษา (ป.1–ป.6)</option>
+                <option value="lower_sec">มัธยมต้น (ม.1–ม.3)</option>
+                <option value="upper_sec">มัธยมปลาย (ม.4–ม.6)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">บทเรียน</label>
+              <select id="custom-topic" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white"></select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">โจทย์คำถาม</label>
+            <input id="custom-q" type="text" placeholder="เช่น 25% ของ 200 เท่ากับเท่าใด?"
+              class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">เฉลย</label>
+            <input id="custom-a" type="text" placeholder="เช่น 50"
+              class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <button id="btn-add-custom" type="button"
+            class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-sm hover:brightness-110 transition cursor-pointer">
+            + บันทึกโจทย์เข้าคลัง
+          </button>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3 flex-1 overflow-y-auto">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-300">โจทย์ที่เพิ่มไว้ (<span id="custom-list-count">0</span> ข้อ)</span>
+            <button id="btn-clear-custom" type="button" class="text-xs text-rose-400 hover:underline cursor-pointer">ล้างทั้งหมด</button>
+          </div>
+          <div id="custom-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 2-DEVICE SYNC (iPad Projector + Mobile Teacher Remote) -->
+  <div id="modal-sync" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="stage-card rounded-2xl w-full max-w-lg p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-amber-300">📱 เชื่อม 2 จอ (iPad + มือถือครู)</h3>
+        <button id="btn-close-sync" type="button" class="text-slate-400 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+        ให้ <b>iPad</b> ต่อโปรเจกเตอร์แสดงเฉพาะโจทย์และเวลาให้เด็กคิด ส่วน <b>มือถือครู</b> ใช้ดูเฉลยคนเดียวและกด ถูก/ผิด ควบคุมหน้าจอ iPad แบบเรียลไทม์
+      </p>
+
+      <!-- Active Connection Status -->
+      <div id="sync-connected-box" class="hidden mb-4 p-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/50 text-center">
+        <div class="text-sm font-bold text-emerald-300 mb-1" id="sync-connected-role">เชื่อมต่อสำเร็จ!</div>
+        <div class="text-xs text-slate-300 mb-3" id="sync-connected-desc"></div>
+        <button id="btn-sync-disconnect" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">
+          ตัดการเชื่อมต่อ
+        </button>
+      </div>
+
+      <!-- Setup Choices -->
+      <div id="sync-setup-box" class="space-y-3">
+        <!-- Option 1: iPad Projector -->
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <div class="text-sm font-bold text-white">📺 เครื่องนี้คือ iPad (จอโปรเจกเตอร์)</div>
+              <div class="text-xs text-slate-400">ซ่อนเฉลยอัตโนมัติ สร้างรหัสห้องให้มือถือเชื่อมต่อ</div>
+            </div>
+            <button id="btn-role-projector" type="button" class="px-4 py-2 rounded-xl gold-gradient text-slate-950 text-xs font-extrabold shrink-0 cursor-pointer hover:brightness-110">
+              สร้างรหัสห้อง
+            </button>
+          </div>
+          <div id="projector-code-box" class="hidden mt-3 pt-3 border-t border-slate-800 text-center">
+            <div class="text-xs text-slate-400 mb-1">นำรหัส 4 หลักนี้ไปกรอกในมือถือคุณครู:</div>
+            <div id="projector-room-code" class="text-4xl font-extrabold tracking-[0.25em] text-amber-300 my-1">----</div>
+            <div id="projector-wait-status" class="text-xs text-indigo-300 animate-pulse">กำลังรอการเชื่อมต่อจากมือถือ...</div>
+          </div>
+        </div>
+
+        <!-- Option 2: Teacher Phone Remote -->
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700">
+          <div class="text-sm font-bold text-white mb-1">📱 เครื่องนี้คือ มือถือครู (รีโมท + ดูเฉลย)</div>
+          <div class="text-xs text-slate-400 mb-3">กรอกรหัส 4 หลักที่แสดงบนหน้าจอ iPad</div>
+          <div class="flex items-center gap-2">
+            <input id="sync-code-input" type="text" maxlength="4" inputmode="numeric" placeholder="รหัส 4 หลัก เช่น 4829"
+              class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-center text-base font-bold tracking-widest text-amber-300 focus:outline-none focus:border-amber-400" />
+            <button id="btn-role-remote" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shrink-0 cursor-pointer">
+              เชื่อมต่อ
+            </button>
+          </div>
+          <div id="remote-connect-status" class="hidden mt-2 text-xs text-indigo-300"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm shadow-xl"></div>
+
+  <script>
+    // =========================================================
+    // 1. IPST (สสวท.) CURRICULUM & QUESTION BANK
+    // =========================================================
+    const LEVELS = [
+      { id: 'primary', name: 'ประถม (ป.1–ป.6)', badge: 'ประถมศึกษา' },
+      { id: 'lower_sec', name: 'มัธยมต้น (ม.1–ม.3)', badge: 'ม.ต้น' },
+      { id: 'upper_sec', name: 'มัธยมปลาย (ม.4–ม.6)', badge: 'ม.ปลาย' },
+      { id: 'all', name: 'รวมทุกระดับ', badge: 'สุ่มรวม' }
+    ];
+
+    const TOPICS = {
+      primary: [
+        {
+          id: 'p_num', name: 'จำนวนและการดำเนินการ', desc: 'บวก ลบ คูณ หาร ห.ร.ม. ค.ร.น. จำนวนเฉพาะ',
+          questions: [
+            { q: '25 × 4 เท่ากับเท่าใด?', a: '100' },
+            { q: '144 ÷ 12 เท่ากับเท่าใด?', a: '12' },
+            { q: '15 + 5 × 2 เท่ากับเท่าใด?', a: '25 (คูณก่อนบวก)' },
+            { q: '1,000 − 365 เท่ากับเท่าใด?', a: '635' },
+            { q: '12 × 15 เท่ากับเท่าใด?', a: '180' },
+            { q: 'ห.ร.ม. ของ 12 และ 18 คือจำนวนใด?', a: '6' },
+            { q: 'ค.ร.น. ของ 4 และ 6 คือจำนวนใด?', a: '12' },
+            { q: 'จำนวนเฉพาะที่น้อยที่สุดคือจำนวนใด?', a: '2' },
+            { q: '2 + 4 + 6 + 8 + 10 เท่ากับเท่าใด?', a: '30' },
+            { q: '360 ÷ 15 เท่ากับเท่าใด?', a: '24' },
+            { q: '7 × 8 + 4 เท่ากับเท่าใด?', a: '60' },
+            { q: 'ตัวประกอบของ 10 มีทั้งหมดกี่ตัว?', a: '4 ตัว (1, 2, 5, 10)' },
+            { q: '99 × 5 เท่ากับเท่าใด?', a: '495' },
+            { q: 'ห.ร.ม. ของ 15 และ 25 คือจำนวนใด?', a: '5' },
+            { q: 'ค.ร.น. ของ 6 และ 8 คือจำนวนใด?', a: '24' }
+          ]
+        },
+        {
+          id: 'p_frac', name: 'เศษส่วน', desc: 'บวก ลบ คูณ หาร และเศษส่วนอย่างต่ำ',
+          questions: [
+            { q: '1/2 + 1/4 เท่ากับเท่าใด?', a: '3/4' },
+            { q: '2/3 ของ 30 เท่ากับเท่าใด?', a: '20' },
+            { q: '3/4 − 1/2 เท่ากับเท่าใด?', a: '1/4' },
+            { q: '1/4 ของ 100 เท่ากับเท่าใด?', a: '25' },
+            { q: 'เศษส่วนอย่างต่ำของ 12/16 คือข้อใด?', a: '3/4' },
+            { q: '1 ÷ 1/2 เท่ากับเท่าใด?', a: '2' },
+            { q: '2/5 + 1/5 เท่ากับเท่าใด?', a: '3/5' },
+            { q: '3/4 × 12 เท่ากับเท่าใด?', a: '9' },
+            { q: 'เศษส่วนอย่างต่ำของ 15/20 คือข้อใด?', a: '3/4' },
+            { q: '1 − 3/8 เท่ากับเท่าใด?', a: '5/8' },
+            { q: '1/3 + 1/6 เท่ากับเท่าใด?', a: '1/2' },
+            { q: '3/5 ของ 50 เท่ากับเท่าใด?', a: '30' },
+            { q: '2/3 × 3/4 เท่ากับเท่าใด?', a: '1/2' },
+            { q: '1/2 ÷ 1/4 เท่ากับเท่าใด?', a: '2' },
+            { q: 'เขียน 1 1/2 เป็นเศษเกินได้เท่าใด?', a: '3/2' }
+          ]
+        },
+        {
+          id: 'p_dec', name: 'ทศนิยม', desc: 'บวก ลบ คูณ หารทศนิยม และแปลงเป็นเศษส่วน',
+          questions: [
+            { q: '0.5 × 0.2 เท่ากับเท่าใด?', a: '0.1' },
+            { q: '3/5 เขียนเป็นทศนิยมได้เท่าใด?', a: '0.6' },
+            { q: '1.25 + 0.75 เท่ากับเท่าใด?', a: '2' },
+            { q: '0.8 ÷ 0.2 เท่ากับเท่าใด?', a: '4' },
+            { q: '2.5 × 4 เท่ากับเท่าใด?', a: '10' },
+            { q: '0.75 เขียนเป็นเศษส่วนอย่างต่ำได้เท่าใด?', a: '3/4' },
+            { q: '3.6 − 1.4 เท่ากับเท่าใด?', a: '2.2' },
+            { q: '0.1 × 0.1 เท่ากับเท่าใด?', a: '0.01' },
+            { q: '1.5 × 20 เท่ากับเท่าใด?', a: '30' },
+            { q: '4.5 ÷ 0.5 เท่ากับเท่าใด?', a: '9' },
+            { q: '1/4 เขียนเป็นทศนิยมได้เท่าใด?', a: '0.25' },
+            { q: '0.3 + 0.07 เท่ากับเท่าใด?', a: '0.37' },
+            { q: '10 − 2.5 เท่ากับเท่าใด?', a: '7.5' },
+            { q: '0.6 × 5 เท่ากับเท่าใด?', a: '3' },
+            { q: '1/8 เขียนเป็นทศนิยมได้เท่าใด?', a: '0.125' }
+          ]
+        },
+        {
+          id: 'p_pct', name: 'ร้อยละและอัตราส่วน', desc: 'เปอร์เซ็นต์ ลดราคา กำไร-ขาดทุน บัญญัติไตรยางศ์',
+          questions: [
+            { q: '10% ของ 250 เท่ากับเท่าใด?', a: '25' },
+            { q: '50% ของ 80 เท่ากับเท่าใด?', a: '40' },
+            { q: 'เสื้อราคา 200 บาท ลด 20% เหลือกี่บาท?', a: '160 บาท' },
+            { q: '3/4 คิดเป็นกี่เปอร์เซ็นต์?', a: '75%' },
+            { q: 'ซื้อของ 100 บาท ขายได้ 125 บาท กำไรกี่เปอร์เซ็นต์?', a: '25%' },
+            { q: '25% ของ 120 เท่ากับเท่าใด?', a: '30' },
+            { q: 'อัตราส่วน 2 : 5 เทียบเท่ากับ 6 : ? ', a: '15' },
+            { q: 'สอบได้ 18 เต็ม 20 คะแนน คิดเป็นกี่เปอร์เซ็นต์?', a: '90%' },
+            { q: '1% ของ 1,000 เท่ากับเท่าใด?', a: '10' },
+            { q: '0.4 คิดเป็นกี่เปอร์เซ็นต์?', a: '40%' },
+            { q: 'ปากกา 3 ด้าม ราคา 45 บาท ถ้าซื้อ 5 ด้ามต้องจ่ายกี่บาท?', a: '75 บาท' },
+            { q: '75% ของ 40 เท่ากับเท่าใด?', a: '30' },
+            { q: '20% ของ 150 เท่ากับเท่าใด?', a: '30' },
+            { q: 'ซื้อมา 500 บาท ขายขาดทุน 10% ขายไปกี่บาท?', a: '450 บาท' },
+            { q: 'อัตราส่วนอย่างต่ำของ 12 : 18 คือเท่าใด?', a: '2 : 3' }
+          ]
+        },
+        {
+          id: 'p_geo', name: 'เรขาคณิต พื้นที่ และปริมาตร', desc: 'มุม เส้นรอบรูป พื้นที่รูปเหลี่ยม-วงกลม ปริมาตร',
+          questions: [
+            { q: 'ผลบวกมุมภายในของรูปสามเหลี่ยมเท่ากับกี่องศา?', a: '180 องศา' },
+            { q: 'สี่เหลี่ยมจัตุรัสยาวด้านละ 7 ซม. มีพื้นที่เท่าใด?', a: '49 ตร.ซม.' },
+            { q: 'สี่เหลี่ยมผืนผ้ากว้าง 5 ซม. ยาว 8 ซม. เส้นรอบรูปยาวเท่าใด?', a: '26 ซม.' },
+            { q: 'ผลบวกมุมภายในของรูปสี่เหลี่ยมเท่ากับกี่องศา?', a: '360 องศา' },
+            { q: 'สามเหลี่ยมฐาน 10 ซม. สูง 6 ซม. มีพื้นที่เท่าใด?', a: '30 ตร.ซม.' },
+            { q: 'ลูกบาศก์ยาวด้านละ 3 ซม. มีปริมาตรเท่าใด?', a: '27 ลบ.ซม.' },
+            { q: 'มุมฉากมีขนาดกี่องศา?', a: '90 องศา' },
+            { q: 'วงกลมมีรัศมี 7 ซม. เส้นผ่านศูนย์กลางยาวเท่าใด?', a: '14 ซม.' },
+            { q: 'รูปหกเหลี่ยมมีทั้งหมดกี่ด้าน?', a: '6 ด้าน' },
+            { q: 'สี่เหลี่ยมผืนผ้ากว้าง 4 ซม. ยาว 9 ซม. มีพื้นที่เท่าใด?', a: '36 ตร.ซม.' },
+            { q: 'สี่เหลี่ยมจัตุรัสมีความยาวรอบรูป 20 ซม. ยาวด้านละกี่ ซม.?', a: '5 ซม.' },
+            { q: 'ทรงสี่เหลี่ยมมุมฉากกว้าง 2 ยาว 5 สูง 4 มีปริมาตรเท่าใด?', a: '40 ลบ.หน่วย' },
+            { q: 'มุมตรงมีขนาดกี่องศา?', a: '180 องศา' },
+            { q: 'สี่เหลี่ยมด้านขนานฐาน 8 ซม. สูง 5 ซม. มีพื้นที่เท่าใด?', a: '40 ตร.ซม.' },
+            { q: 'เส้นทแยงมุมของรูปสี่เหลี่ยมจัตุรัสตัดกันเป็นมุมกี่องศา?', a: '90 องศา' }
+          ]
+        },
+        {
+          id: 'p_meas', name: 'การวัด เวลา เงิน และแบบรูป', desc: 'เปลี่ยนหน่วย เวลา เงินทอน และแบบรูปจำนวน',
+          questions: [
+            { q: '1 กิโลเมตร เท่ากับกี่เมตร?', a: '1,000 เมตร' },
+            { q: '2 ชั่วโมง 30 นาที เท่ากับกี่นาที?', a: '150 นาที' },
+            { q: '3 ลิตร เท่ากับกี่มิลลิลิตร?', a: '3,000 มิลลิลิตร' },
+            { q: '5 เมตร เท่ากับกี่เซนติเมตร?', a: '500 เซนติเมตร' },
+            { q: '2 กิโลกรัม ครึ่ง เท่ากับกี่กรัม?', a: '2,500 กรัม' },
+            { q: 'ซื้อของ 65 บาท จ่ายธนบัตร 100 บาท ได้เงินทอนกี่บาท?', a: '35 บาท' },
+            { q: 'แบบรูป 2, 5, 8, 11, ... จำนวนถัดไปคือ?', a: '14' },
+            { q: 'แบบรูป 1, 4, 9, 16, ... จำนวนถัดไปคือ?', a: '25' },
+            { q: '1 วัน มีทั้งหมดกี่ชั่วโมง?', a: '24 ชั่วโมง' },
+            { q: '180 วินาที เท่ากับกี่นาที?', a: '3 นาที' },
+            { q: '1 ตัน เท่ากับกี่กิโลกรัม?', a: '1,000 กิโลกรัม' },
+            { q: 'เริ่มเรียน 08:30 น. เรียนนาน 50 นาที จะเลิกกี่โมง?', a: '09:20 น.' },
+            { q: 'เหรียญ 5 บาท จำนวน 14 เหรียญ รวมเป็นเงินกี่บาท?', a: '70 บาท' },
+            { q: 'แบบรูป 100, 92, 84, 76, ... จำนวนถัดไปคือ?', a: '68' },
+            { q: '3.5 กิโลเมตร เท่ากับกี่เมตร?', a: '3,500 เมตร' }
+          ]
+        }
+      ],
+      lower_sec: [
+        {
+          id: 'm_int', name: 'จำนวนเต็มและจำนวนจริง', desc: 'จำนวนลบ ค่าสัมบูรณ์ รากที่สอง รากที่สาม',
+          questions: [
+            { q: '(−5) + (−8) เท่ากับเท่าใด?', a: '−13' },
+            { q: '(−4) × (−7) เท่ากับเท่าใด?', a: '28' },
+            { q: '10 − (−6) เท่ากับเท่าใด?', a: '16' },
+            { q: '(−36) ÷ 9 เท่ากับเท่าใด?', a: '−4' },
+            { q: 'ค่าสัมบูรณ์ |−15| เท่ากับเท่าใด?', a: '15' },
+            { q: '√144 มีค่าเท่าใด?', a: '12' },
+            { q: 'รากที่สองของ 49 มีกี่ค่า อะไรบ้าง?', a: '2 ค่า คือ 7 และ −7' },
+            { q: '∛27 มีค่าเท่าใด?', a: '3' },
+            { q: '√81 + √16 เท่ากับเท่าใด?', a: '13 (9 + 4)' },
+            { q: '∛(−8) มีค่าเท่าใด?', a: '−2' },
+            { q: 'π (พาย) เป็นจำนวนตรรกยะหรืออตรรกยะ?', a: 'จำนวนอตรรกยะ' },
+            { q: '√25 × √4 เท่ากับเท่าใด?', a: '10' },
+            { q: '(−2) × 3 × (−5) เท่ากับเท่าใด?', a: '30' },
+            { q: '−12 + 7 เท่ากับเท่าใด?', a: '−5' },
+            { q: '√169 มีค่าเท่าใด?', a: '13' }
+          ]
+        },
+        {
+          id: 'm_exp', name: 'เลขยกกำลัง', desc: 'สมบัติเลขยกกำลัง เลขชี้กำลังลบ สัญกรณ์วิทยาศาสตร์',
+          questions: [
+            { q: '2⁵ เท่ากับเท่าใด?', a: '32' },
+            { q: '(−3)² เท่ากับเท่าใด?', a: '9' },
+            { q: '−3² เท่ากับเท่าใด?', a: '−9' },
+            { q: '5⁰ + 3⁰ เท่ากับเท่าใด?', a: '2' },
+            { q: '2³ × 2⁴ เท่ากับ 2 ยกกำลังเท่าใด?', a: '2⁷ (128)' },
+            { q: '0.0005 เขียนในรูปสัญกรณ์วิทยาศาสตร์ได้อย่างไร?', a: '5 × 10⁻⁴' },
+            { q: '3⁴ ÷ 3² เท่ากับเท่าใด?', a: '9 (3²)' },
+            { q: '(2²)³ เท่ากับเท่าใด?', a: '64 (2⁶)' },
+            { q: '2⁻² มีค่าเท่าใด?', a: '1/4 (0.25)' },
+            { q: '4,200,000 เขียนในรูปสัญกรณ์วิทยาศาสตร์ได้อย่างไร?', a: '4.2 × 10⁶' },
+            { q: '(−1)¹⁰⁰ เท่ากับเท่าใด?', a: '1' },
+            { q: '(−1)⁹⁹ เท่ากับเท่าใด?', a: '−1' },
+            { q: '10³ × 10⁻² เท่ากับเท่าใด?', a: '10' },
+            { q: '5² + 12² เท่ากับเท่าใด?', a: '169 (13²)' },
+            { q: '3⁻³ มีค่าเท่าใด?', a: '1/27' }
+          ]
+        },
+        {
+          id: 'm_eq', name: 'สมการและอสมการเชิงเส้น', desc: 'แก้สมการตัวแปรเดียว ระบบสมการ และอสมการ',
+          questions: [
+            { q: 'ถ้า 2x + 5 = 15 แล้ว x เท่ากับเท่าใด?', a: '5' },
+            { q: 'ถ้า 3x − 7 = 14 แล้ว x เท่ากับเท่าใด?', a: '7' },
+            { q: 'ถ้า x/4 = 9 แล้ว x เท่ากับเท่าใด?', a: '36' },
+            { q: 'ถ้า 5x = 2x + 12 แล้ว x เท่ากับเท่าใด?', a: '4' },
+            { q: 'สองเท่าของจำนวนหนึ่งบวก 3 ได้ 19 จำนวนนั้นคือ?', a: '8' },
+            { q: 'ถ้า −2x > 10 แล้ว x มีค่าอย่างไร?', a: 'x < −5' },
+            { q: 'ถ้า 4(x − 1) = 20 แล้ว x เท่ากับเท่าใด?', a: '6' },
+            { q: 'ผลบวกของเลขเรียงกัน 3 จำนวนคือ 24 เลขตรงกลางคือ?', a: '8' },
+            { q: 'ถ้า x + y = 10 และ x − y = 4 แล้ว x เท่ากับเท่าใด?', a: '7' },
+            { q: 'ถ้า x + 3 < 8 แล้ว x มีค่าอย่างไร?', a: 'x < 5' },
+            { q: 'ถ้า 2x − 1 = 9 แล้ว 3x เท่ากับเท่าใด?', a: '15' },
+            { q: 'ครึ่งหนึ่งของจำนวนหนึ่งเท่ากับ 18 จำนวนนั้นคือ?', a: '36' },
+            { q: 'ถ้า x + y = 12 และ x = 2y แล้ว y เท่ากับเท่าใด?', a: '4' },
+            { q: 'ถ้า 7 − x = 2 แล้ว x เท่ากับเท่าใด?', a: '5' },
+            { q: 'จำนวนเต็มที่มากที่สุดที่น้อยกว่า 4.5 คือ?', a: '4' }
+          ]
+        },
+        {
+          id: 'm_graph', name: 'กราฟและความสัมพันธ์เชิงเส้น', desc: 'คู่อันดับ จตุภาค ความชัน จุดตัดแกน สมการเส้นตรง',
+          questions: [
+            { q: 'ถ้า y = 3x − 2 เมื่อ x = 4 ค่า y เท่ากับเท่าใด?', a: '10' },
+            { q: 'ความชันของเส้นตรง y = 5x + 1 คือเท่าใด?', a: '5' },
+            { q: 'จุดตัดแกน Y ของกราฟ y = 2x − 6 คือจุดใด?', a: '(0, −6)' },
+            { q: 'จุด (−3, 4) อยู่ในจตุภาค (Quadrant) ที่เท่าใด?', a: 'จตุภาคที่ 2' },
+            { q: 'จุด (5, −2) อยู่ในจตุภาคที่เท่าใด?', a: 'จตุภาคที่ 4' },
+            { q: 'จุดตัดแกน X ของกราฟ y = x − 5 คือจุดใด?', a: '(5, 0)' },
+            { q: 'ความชันของเส้นตรงที่ขนานกับแกน X เท่ากับเท่าใด?', a: '0' },
+            { q: 'ความชันของเส้นตรง y = −3x + 7 คือเท่าใด?', a: '−3' },
+            { q: 'เส้นตรง y = 2x + 1 และ y = 2x − 5 ขนานกันหรือไม่?', a: 'ขนานกัน (ความชันเท่ากัน = 2)' },
+            { q: 'จุดกำเนิด (Origin) มีพิกัดเป็นเท่าใด?', a: '(0, 0)' },
+            { q: 'กราฟ y = 4 เป็นเส้นตรงขนานกับแกนใด?', a: 'แกน X' },
+            { q: 'กราฟ x = −2 เป็นเส้นตรงขนานกับแกนใด?', a: 'แกน Y' },
+            { q: 'จุด (0, 7) อยู่บนแกนใด?', a: 'แกน Y' },
+            { q: 'ความชันของเส้นตรงผ่านจุด (0, 0) และ (2, 6) คือ?', a: '3' },
+            { q: 'ถ้า (a, 3) = (5, b) แล้ว a + b เท่ากับเท่าใด?', a: '8' }
+          ]
+        },
+        {
+          id: 'm_poly', name: 'พหุนามและการแยกตัวประกอบ', desc: 'เอกนาม พหุนาม กำลังสองสมบูรณ์ ผลต่างกำลังสอง',
+          questions: [
+            { q: '3x + 5x เท่ากับเท่าใด?', a: '8x' },
+            { q: '(2x)(3x²) เท่ากับเท่าใด?', a: '6x³' },
+            { q: 'แยกตัวประกอบ x² − 9 ได้อย่างไร?', a: '(x − 3)(x + 3)' },
+            { q: 'แยกตัวประกอบ x² − 25 ได้อย่างไร?', a: '(x − 5)(x + 5)' },
+            { q: '(x + 3)² กระจายได้เท่าใด?', a: 'x² + 6x + 9' },
+            { q: 'แยกตัวประกอบ x² + 5x + 6 ได้อย่างไร?', a: '(x + 2)(x + 3)' },
+            { q: 'แยกตัวประกอบ x² − 7x + 12 ได้อย่างไร?', a: '(x − 3)(x − 4)' },
+            { q: '(x − 4)² กระจายได้เท่าใด?', a: 'x² − 8x + 16' },
+            { q: 'ดีกรีของพหุนาม 4x³ + 2x − 1 คือเท่าใด?', a: '3' },
+            { q: 'ถ้า x² = 64 แล้ว x ที่เป็นบวกคือ?', a: '8' },
+            { q: '101² − 99² เท่ากับเท่าใด?', a: '400' },
+            { q: 'แยกตัวประกอบ 2x² + 6x ได้อย่างไร?', a: '2x(x + 3)' },
+            { q: '(x + 5)(x − 5) เท่ากับเท่าใด?', a: 'x² − 25' },
+            { q: 'แยกตัวประกอบ x² + 6x + 9 ได้อย่างไร?', a: '(x + 3)²' },
+            { q: '12x⁴ ÷ 4x เท่ากับเท่าใด?', a: '3x³' }
+          ]
+        },
+        {
+          id: 'm_pyth', name: 'พีทาโกรัสและเรขาคณิต', desc: 'สามเหลี่ยมมุมฉาก เส้นขนาน ปริมาตรทรงกระบอก-กรวย-ทรงกลม',
+          questions: [
+            { q: 'สามเหลี่ยมมุมฉากด้านประกอบ 3 และ 4 ด้านตรงข้ามมุมฉากยาวเท่าใด?', a: '5' },
+            { q: 'สามเหลี่ยมมุมฉากด้านประกอบ 6 และ 8 ด้านตรงข้ามมุมฉากยาวเท่าใด?', a: '10' },
+            { q: 'สามเหลี่ยมมุมฉากด้านตรงข้ามมุมฉากยาว 13 ด้านประกอบหนึ่งยาว 5 อีกด้านยาวเท่าใด?', a: '12' },
+            { q: 'มุมประชิดบนเส้นตรงเดียวกันรวมกันได้กี่องศา?', a: '180 องศา' },
+            { q: 'ทรงกระบอกรัศมี 7 สูง 10 มีปริมาตรกี่ π?', a: '490π' },
+            { q: 'กรวยและทรงกระบอกมีฐานและสูงเท่ากัน ปริมาตรกรวยเป็นกี่เท่าของทรงกระบอก?', a: '1/3 เท่า' },
+            { q: 'มุมแย้งที่เกิดจากเส้นขนานมีขนาดสัมพันธ์กันอย่างไร?', a: 'เท่ากัน' },
+            { q: 'สามเหลี่ยมด้านเท่ามีมุมภายในมุมละกี่องศา?', a: '60 องศา' },
+            { q: 'สามเหลี่ยมมุมฉากด้านประกอบ 8 และ 15 ด้านตรงข้ามมุมฉากยาวเท่าใด?', a: '17' },
+            { q: 'มุมตรงข้ามที่เกิดจากเส้นตรงสองเส้นตัดกันมีขนาดเป็นอย่างไร?', a: 'เท่ากัน' },
+            { q: 'พีระมิดฐานสี่เหลี่ยมจัตุรัสยาวด้านละ 6 สูง 5 มีปริมาตรเท่าใด?', a: '60 ลบ.หน่วย' },
+            { q: 'ผลบวกมุมภายในของรูปห้าเหลี่ยมเท่ากับกี่องศา?', a: '540 องศา' },
+            { q: 'สามเหลี่ยมคล้ายมีอัตราส่วนด้านเป็น 1 : 2 อัตราส่วนพื้นที่เป็นเท่าใด?', a: '1 : 4' },
+            { q: 'มุมภายในบนข้างเดียวกันของเส้นตัดเส้นขนานรวมกันได้กี่องศา?', a: '180 องศา' },
+            { q: 'ทรงกลมรัศมี 3 หน่วย มีปริมาตรกี่ π?', a: '36π' }
+          ]
+        },
+        {
+          id: 'm_prob', name: 'สถิติและความน่าจะเป็น (ม.ต้น)', desc: 'ค่าเฉลี่ย มัธยฐาน ฐานนิยม และความน่าจะเป็นพื้นฐาน',
+          questions: [
+            { q: 'โยนเหรียญ 1 เหรียญ 1 ครั้ง ความน่าจะเป็นที่จะออกหัวคือ?', a: '1/2 (0.5)' },
+            { q: 'ทอยลูกเต๋า 1 ลูก 1 ครั้ง ความน่าจะเป็นที่ได้แต้มคู่คือ?', a: '3/6 หรือ 1/2' },
+            { q: 'ทอยลูกเต๋า 1 ลูก 1 ครั้ง ความน่าจะเป็นที่ได้แต้มมากกว่า 4 คือ?', a: '2/6 หรือ 1/3' },
+            { q: 'สุ่มหยิบลูกบอล 1 ลูก จากถุงสีแดง 3 ลูก สีฟ้า 7 ลูก โอกาสได้สีแดงคือ?', a: '3/10 (0.3)' },
+            { q: 'ค่าเฉลี่ยเลขคณิตของ 4, 8, 12 คือเท่าใด?', a: '8' },
+            { q: 'มัธยฐานของข้อมูล 3, 5, 9, 12, 15 คือเท่าใด?', a: '9' },
+            { q: 'ฐานนิยมของข้อมูล 2, 4, 4, 5, 7 คือเท่าใด?', a: '4' },
+            { q: 'พิสัยของข้อมูล 10, 15, 22, 8, 30 คือเท่าใด?', a: '22 (30 − 8)' },
+            { q: 'โยนเหรียญ 2 เหรียญพร้อมกัน ผลลัพธ์ทั้งหมดมีกี่แบบ?', a: '4 แบบ' },
+            { q: 'ความน่าจะเป็นของเหตุการณ์ที่ไม่มีทางเกิดขึ้นเท่ากับเท่าใด?', a: '0' },
+            { q: 'ความน่าจะเป็นของเหตุการณ์ที่เกิดขึ้นแน่นอนเท่ากับเท่าใด?', a: '1' },
+            { q: 'ค่าเฉลี่ยของ 10, 20, 30, 40 คือเท่าใด?', a: '25' },
+            { q: 'มัธยฐานของข้อมูล 2, 4, 6, 8 คือเท่าใด?', a: '5' },
+            { q: 'สุ่มหยิบไพ่ 1 ใบจากสำรับ (52 ใบ) โอกาสได้โพดำคือ?', a: '13/52 หรือ 1/4' },
+            { q: 'ข้อมูลชุดหนึ่งมี 5 จำนวน ค่าเฉลี่ยคือ 10 ผลรวมทั้งหมดคือ?', a: '50' }
+          ]
+        }
+      ],
+      upper_sec: [
+        {
+          id: 'h_set', name: 'เซต', desc: 'สับเซต เพาเวอร์เซต ยูเนียน อินเตอร์เซกชัน ผลต่าง',
+          questions: [
+            { q: 'ถ้าเซต A มีสมาชิก 3 ตัว จำนวนสับเซตทั้งหมดของ A มีกี่เซต?', a: '8 เซต (2³)' },
+            { q: 'เซตว่าง (∅) มีสมาชิกกี่ตัว?', a: '0 ตัว' },
+            { q: 'ถ้า A = {1, 2, 3} และ B = {2, 3, 4} แล้ว A ∩ B คือ?', a: '{2, 3}' },
+            { q: 'ถ้า A = {1, 2} และ B = {2, 3} แล้ว A − B คือ?', a: '{1}' },
+            { q: 'n(A) = 10, n(B) = 8, n(A ∩ B) = 3 แล้ว n(A ∪ B) เท่ากับ?', a: '15' },
+            { q: 'เซต {1, {2, 3}} มีสมาชิกกี่ตัว?', a: '2 ตัว' },
+            { q: 'เพาเวอร์เซตของเซตว่าง P(∅) มีสมาชิกกี่ตัว?', a: '1 ตัว ({∅})' },
+            { q: 'ถ้า A มีสมาชิก 4 ตัว จำนวนสับเซตแท้ของ A มีกี่เซต?', a: '15 เซต (2⁴ − 1)' },
+            { q: 'ถ้า A = {1, 2} แล้ว P(A) มีสมาชิกกี่ตัว?', a: '4 ตัว' },
+            { q: 'A ∩ ∅ เท่ากับเซตใด?', a: '∅ (เซตว่าง)' },
+            { q: 'A ∪ ∅ เท่ากับเซตใด?', a: 'A' },
+            { q: 'ถ้า n(U) = 50, n(A) = 30 แล้ว n(A′) เท่ากับเท่าใด?', a: '20' },
+            { q: 'เซตของจำนวนนับที่น้อยกว่า 1 คือเซตใด?', a: '∅ (เซตว่าง)' },
+            { q: 'ถ้า A ⊂ B แล้ว A ∪ B เท่ากับเซตใด?', a: 'B' },
+            { q: 'ถ้า A ⊂ B แล้ว A ∩ B เท่ากับเซตใด?', a: 'A' }
+          ]
+        },
+        {
+          id: 'h_logic', name: 'ตรรกศาสตร์', desc: 'ตัวเชื่อมประพจน์ ค่าความจริง นิเสธ สมมูล สัจนิรันดร์',
+          questions: [
+            { q: 'p ∧ q เป็นจริงเมื่อใด?', a: 'p และ q เป็นจริงทั้งคู่' },
+            { q: 'p → q เป็นเท็จกรณีเดียวเมื่อใด?', a: 'p จริง แต่ q เท็จ (T → F)' },
+            { q: 'นิเสธของ "นักเรียนทุกคนสอบผ่าน" คือ?', a: 'มีนักเรียนบางคนสอบไม่ผ่าน' },
+            { q: 'ถ้า p เป็นจริง และ q เป็นเท็จ ค่าความจริงของ p ∨ q คือ?', a: 'จริง (True)' },
+            { q: 'ประพจน์ p ↔ q เป็นจริงเมื่อใด?', a: 'p และ q มีค่าความจริงเหมือนกัน' },
+            { q: 'ถ้า p เป็นเท็จ แล้ว p → q มีค่าความจริงเป็นใด?', a: 'จริง (True) เสมอ' },
+            { q: 'นิเสธของประพจน์ p ∧ q สมมูลกับข้อใด?', a: '~p ∨ ~q' },
+            { q: 'นิเสธของประพจน์ p ∨ q สมมูลกับข้อใด?', a: '~p ∧ ~q' },
+            { q: 'ประพจน์ p → q สมมูลกับข้อใด (แย้งสลับที่)?', a: '~q → ~p' },
+            { q: 'ประพจน์ p ∨ ~p เป็นสัจนิรันดร์หรือไม่?', a: 'เป็นสัจนิรันดร์' },
+            { q: 'ประพจน์ p ∧ ~p มีค่าความจริงเป็นใดเสมอ?', a: 'เท็จ (False) เสมอ' },
+            { q: 'ถ้า p ↔ q เป็นจริง และ p เป็นเท็จ แล้ว q มีค่าความจริงเป็นใด?', a: 'เท็จ (False)' },
+            { q: 'นิเสธของ "∀x [x > 0]" คือ?', a: '∃x [x ≤ 0]' },
+            { q: 'ถ้า ~p เป็นจริง แล้ว p มีค่าความจริงเป็นใด?', a: 'เท็จ (False)' },
+            { q: 'ตารางค่าความจริงของประพจน์ย่อย 3 ตัว มีกี่กรณี?', a: '8 กรณี (2³)' }
+          ]
+        },
+        {
+          id: 'h_expo', name: 'เอกซ์โพเนนเชียลและลอการิทึม', desc: 'สมการเลขยกกำลัง สมบัติ log และฟังก์ชัน',
+          questions: [
+            { q: 'ถ้า 2ˣ = 16 แล้ว x เท่ากับเท่าใด?', a: '4' },
+            { q: 'log₁₀(100) มีค่าเท่าใด?', a: '2' },
+            { q: 'log₂(8) มีค่าเท่าใด?', a: '3' },
+            { q: 'log₅(1) มีค่าเท่าใด?', a: '0' },
+            { q: 'log₃(27) มีค่าเท่าใด?', a: '3' },
+            { q: 'ถ้า 3ˣ⁺¹ = 27 แล้ว x เท่ากับเท่าใด?', a: '2' },
+            { q: 'log₂(32) − log₂(4) มีค่าเท่าใด?', a: '3 (5 − 2)' },
+            { q: 'ถ้า logₓ(9) = 2 แล้ว x เท่ากับเท่าใด?', a: '3' },
+            { q: '2⁻³ มีค่าเท่าใด?', a: '1/8' },
+            { q: '8^(2/3) มีค่าเท่าใด?', a: '4' },
+            { q: 'ฟังก์ชัน y = (1/2)ˣ เป็นฟังก์ชันเพิ่มหรือฟังก์ชันลด?', a: 'ฟังก์ชันลด' },
+            { q: 'log₁₀(0.01) มีค่าเท่าใด?', a: '−2' },
+            { q: 'log₂(16) + log₂(2) มีค่าเท่าใด?', a: '5' },
+            { q: 'e⁰ มีค่าเท่าใด?', a: '1' },
+            { q: 'ln(e³) มีค่าเท่าใด?', a: '3' }
+          ]
+        },
+        {
+          id: 'h_trig', name: 'ฟังก์ชันตรีโกณมิติ', desc: 'sin cos tan มุมเรเดียน และเอกลักษณ์ตรีโกณมิติ',
+          questions: [
+            { q: 'sin 30° มีค่าเท่าใด?', a: '1/2' },
+            { q: 'cos 60° มีค่าเท่าใด?', a: '1/2' },
+            { q: 'tan 45° มีค่าเท่าใด?', a: '1' },
+            { q: 'sin²θ + cos²θ มีค่าเท่ากับเท่าใดเสมอ?', a: '1' },
+            { q: 'sin 90° มีค่าเท่าใด?', a: '1' },
+            { q: 'cos 0° มีค่าเท่าใด?', a: '1' },
+            { q: 'มุม π/3 เรเดียน เท่ากับกี่องศา?', a: '60 องศา' },
+            { q: 'มุม 180 องศา เท่ากับกี่เรเดียน?', a: 'π เรเดียน' },
+            { q: 'sin 60° มีค่าเท่าใด?', a: '√3 / 2' },
+            { q: 'sin 45° คูณ cos 45° มีค่าเท่าใด?', a: '1/2' },
+            { q: 'cos 90° มีค่าเท่าใด?', a: '0' },
+            { q: 'tan 60° มีค่าเท่าใด?', a: '√3' },
+            { q: 'มุม π/6 เรเดียน เท่ากับกี่องศา?', a: '30 องศา' },
+            { q: 'sin(−30°) มีค่าเท่าใด?', a: '−1/2' },
+            { q: '1 + tan²θ เท่ากับข้อใด?', a: 'sec²θ' }
+          ]
+        },
+        {
+          id: 'h_vec', name: 'เวกเตอร์และจำนวนเชิงซ้อน', desc: 'ขนาดเวกเตอร์ dot product เวกเตอร์ตั้งฉาก และหน่วยจินตภาพ i',
+          questions: [
+            { q: 'ขนาดของเวกเตอร์ u = [3, 4] เท่ากับเท่าใด?', a: '5' },
+            { q: 'เวกเตอร์สองเวกเตอร์ตั้งฉากกัน ผลคูณเชิงสเกลาร์ (dot product) เท่ากับ?', a: '0' },
+            { q: 'i² (หน่วยจินตภาพยกกำลังสอง) มีค่าเท่าใด?', a: '−1' },
+            { q: 'i⁴ มีค่าเท่าใด?', a: '1' },
+            { q: 'สังยุค (Conjugate) ของ 3 + 4i คือ?', a: '3 − 4i' },
+            { q: 'ค่าสัมบูรณ์ |3 + 4i| เท่ากับเท่าใด?', a: '5' },
+            { q: '[1, 2] + [3, 5] เท่ากับเวกเตอร์ใด?', a: '[4, 7]' },
+            { q: 'ผลคูณเชิงสเกลาร์ [2, 3] · [4, −1] เท่ากับ?', a: '5 (8 − 3)' },
+            { q: 'เวกเตอร์หนึ่งหน่วย (Unit Vector) มีขนาดเท่าใด?', a: '1' },
+            { q: '(2 + 3i) + (4 − i) เท่ากับเท่าใด?', a: '6 + 2i' },
+            { q: 'i³ มีค่าเท่าใด?', a: '−i' },
+            { q: 'ขนาดของเวกเตอร์ [5, 12] เท่ากับเท่าใด?', a: '13' },
+            { q: 'ถ้า u = [2, k] ตั้งฉากกับ v = [3, −2] แล้ว k เท่ากับ?', a: '3' },
+            { q: 'i + i² + i³ + i⁴ เท่ากับเท่าใด?', a: '0' },
+            { q: 'ผลคูณเชิงเวกเตอร์ (Cross product) ของเวกเตอร์ที่ขนานกันคือ?', a: 'เวกเตอร์ศูนย์ (0)' }
+          ]
+        },
+        {
+          id: 'h_seq', name: 'ลำดับและอนุกรม', desc: 'ลำดับเลขคณิต ลำดับเรขาคณิต ผลบวกอนุกรม',
+          questions: [
+            { q: 'พจน์ถัดไปของลำดับเลขคณิต 3, 7, 11, 15, ... คือ?', a: '19' },
+            { q: 'พจน์ถัดไปของลำดับเรขาคณิต 2, 6, 18, 54, ... คือ?', a: '162' },
+            { q: '1 + 2 + 3 + ... + 10 เท่ากับเท่าใด?', a: '55' },
+            { q: 'ผลต่างร่วม (d) ของลำดับ 10, 7, 4, 1, ... คือ?', a: '−3' },
+            { q: 'อัตราส่วนร่วม (r) ของลำดับ 5, 10, 20, 40, ... คือ?', a: '2' },
+            { q: 'พจน์ที่ 10 ของลำดับเลขคณิต 2, 4, 6, ... คือ?', a: '20' },
+            { q: 'พจน์ที่ 5 ของลำดับเรขาคณิต 1, 2, 4, ... คือ?', a: '16' },
+            { q: '1 + 3 + 5 + 7 + 9 เท่ากับเท่าใด?', a: '25 (5²)' },
+            { q: 'อนุกรมเรขาคณิตอนันต์ 1 + 1/2 + 1/4 + 1/8 + ... มีผลบวกเท่าใด?', a: '2' },
+            { q: 'ลำดับ 1, 1, 2, 3, 5, 8, ... พจน์ถัดไปคือ?', a: '13 (ฟีโบนัชชี)' },
+            { q: '1 + 2 + 3 + ... + 20 เท่ากับเท่าใด?', a: '210' },
+            { q: 'พจน์ทั่วไปของลำดับ 3, 6, 9, 12, ... คือ?', a: '3n' },
+            { q: 'ค่ากลางเลขคณิตของ 10 และ 30 คือเท่าใด?', a: '20' },
+            { q: 'ค่ากลางเรขาคณิตที่เป็นบวกของ 4 และ 9 คือเท่าใด?', a: '6' },
+            { q: 'อนุกรมเรขาคณิตลู่เข้าเมื่อ |r| มีค่าอย่างไร?', a: '|r| < 1' }
+          ]
+        },
+        {
+          id: 'h_calc', name: 'แคลคูลัสเบื้องต้น', desc: 'ลิมิต อนุพันธ์ (ดิฟ) และปริพันธ์ (อินทิกรัล)',
+          questions: [
+            { q: 'อนุพันธ์ (ดิฟ) ของ f(x) = x³ คือ?', a: '3x²' },
+            { q: 'อนุพันธ์ (ดิฟ) ของค่าคงที่ f(x) = 7 คือ?', a: '0' },
+            { q: 'อนุพันธ์ (ดิฟ) ของ f(x) = 5x² + 2x คือ?', a: '10x + 2' },
+            { q: '∫ 2x dx เท่ากับเท่าใด?', a: 'x² + C' },
+            { q: 'lim(x→2) ของ (3x + 1) เท่ากับเท่าใด?', a: '7' },
+            { q: 'อนุพันธ์ของ f(x) = x⁴ คือ?', a: '4x³' },
+            { q: 'อนุพันธ์อันดับสอง (f″) ของ f(x) = x³ คือ?', a: '6x' },
+            { q: 'ความชันเส้นสัมผัสเส้นโค้ง y = x² ที่จุด x = 3 คือ?', a: '6' },
+            { q: '∫ 3x² dx เท่ากับเท่าใด?', a: 'x³ + C' },
+            { q: '∫ 5 dx เท่ากับเท่าใด?', a: '5x + C' },
+            { q: 'lim(x→3) ของ (x² − 9)/(x − 3) เท่ากับเท่าใด?', a: '6' },
+            { q: 'อนุพันธ์ของ f(x) = 4x − 5 คือ?', a: '4' },
+            { q: 'ถ้า f′(c) = 0 จุด x = c เรียกว่าจุดอะไร?', a: 'จุดวิกฤต (Critical point)' },
+            { q: '∫₀² 2x dx (อินทิกรัลจำกัดเขตจาก 0 ถึง 2) เท่ากับ?', a: '4' },
+            { q: 'อนุพันธ์ของ f(x) = √x คือ?', a: '1 / (2√x)' }
+          ]
+        },
+        {
+          id: 'h_prob', name: 'การนับและความน่าจะเป็น (ม.ปลาย)', desc: 'แฟกทอเรียล การเรียงสับเปลี่ยน P(n,r) การจัดหมู่ C(n,r)',
+          questions: [
+            { q: '4! (4 แฟกทอเรียล) มีค่าเท่าใด?', a: '24' },
+            { q: '5! ÷ 3! มีค่าเท่าใด?', a: '20' },
+            { q: 'จัดคน 3 คนยืนเข้าแถวตรง ได้กี่วิธี?', a: '6 วิธี (3!)' },
+            { q: 'C(5, 2) เลือก 2 จาก 5 ได้กี่วิธี?', a: '10 วิธี' },
+            { q: '0! (ศูนย์แฟกทอเรียล) มีค่าเท่าใด?', a: '1' },
+            { q: 'P(4, 2) เท่ากับเท่าใด?', a: '12' },
+            { q: 'C(6, 0) มีค่าเท่าใด?', a: '1' },
+            { q: 'จัดคน 4 คนนั่งรอบโต๊ะกลม ได้กี่วิธี?', a: '6 วิธี ((4−1)!)' },
+            { q: 'มีเสื้อ 3 ตัว กางเกง 4 ตัว แต่งตัวได้กี่วิธี?', a: '12 วิธี' },
+            { q: 'C(7, 5) มีค่าเท่ากับ C(7, ?) ใด?', a: 'C(7, 2) = 21' },
+            { q: 'จัดเรียงตัวอักษรคำว่า "CAT" ได้กี่วิธี?', a: '6 วิธี (3!)' },
+            { q: '5! มีค่าเท่าใด?', a: '120' },
+            { q: 'P(5, 1) มีค่าเท่าใด?', a: '5' },
+            { q: 'โยนเหรียญ 3 เหรียญพร้อมกัน ความน่าจะเป็นที่จะออกหัวทั้งหมดคือ?', a: '1/8' },
+            { q: 'ถ้า P(A) = 0.6 แล้ว P(A′) เท่ากับเท่าใด?', a: '0.4' }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================
+    // 2. WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO FILES)
+    // =========================================================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, type, duration, vol = 0.25, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      correct() {
+        this.tone(587.33, 'sine', 0.12, 0.25, 0);
+        this.tone(880, 'sine', 0.22, 0.28, 0.08);
+      },
+      wrong() {
+        this.tone(220, 'sawtooth', 0.14, 0.18, 0);
+        this.tone(165, 'sawtooth', 0.22, 0.18, 0.1);
+      },
+      tick() {
+        this.tone(950, 'triangle', 0.05, 0.12, 0);
+      },
+      timesUp() {
+        this.tone(330, 'square', 0.18, 0.2, 0);
+        this.tone(261.63, 'square', 0.45, 0.22, 0.18);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, 'triangle', 0.25, 0.22, i * 0.09);
+        });
+      }
+    };
+
+    // =========================================================
+    // 3. STATE MANAGEMENT & STORAGE
+    // =========================================================
+    let customQuestions = [];
+    try {
+      const saved = localStorage.getItem('vetitong_custom_q_v1');
+      if (saved) customQuestions = JSON.parse(saved);
+    } catch (e) {}
+
+    const state = {
+      selectedLevel: 'primary',
+      selectedTopic: 'ALL',
+      questionCount: 10,
+      timeLimit: 90,
+      hideAnswer: false,
+      hideQuestion: false,
+      // Runtime game state
+      items: [],      // { id, origIndex, q, a, topicName, status: 'pending'|'skipped'|'correct', attempts: 0 }
+      queue: [],      // array of item indices
+      score: 0,
+      timeLeft: 90,
+      timerId: null,
+      lastWholeSec: 90,
+      paused: false,
+      running: false
+    };
+
+    // =========================================================
+    // 4. DOM HELPERS
+    // =========================================================
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function getTopicsForLevel(lvl) {
+      if (lvl === 'all') {
+        return [
+          ...TOPICS.primary.map(t => ({ ...t, levelBadge: 'ประถม' })),
+          ...TOPICS.lower_sec.map(t => ({ ...t, levelBadge: 'ม.ต้น' })),
+          ...TOPICS.upper_sec.map(t => ({ ...t, levelBadge: 'ม.ปลาย' }))
+        ];
+      }
+      const badge = LEVELS.find(l => l.id === lvl)?.badge || '';
+      return (TOPICS[lvl] || []).map(t => ({ ...t, levelBadge: badge }));
+    }
+
+    function getPoolForSelection() {
+      const topics = getTopicsForLevel(state.selectedLevel);
+      const targetTopics = state.selectedTopic === 'ALL'
+        ? topics
+        : topics.filter(t => t.id === state.selectedTopic);
+
+      let pool = [];
+      targetTopics.forEach(t => {
+        t.questions.forEach(item => {
+          pool.push({ q: item.q, a: item.a, topicName: t.name });
+        });
+        // Add matching custom questions
+        customQuestions
+          .filter(cq => cq.topicId === t.id)
+          .forEach(cq => {
+            pool.push({ q: cq.q, a: cq.a, topicName: t.name + ' (ครูกำหนด)' });
+          });
+      });
+      return pool;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================
+    // 5. RENDER SETUP SCREEN
+    // =========================================================
+    function renderSetup() {
+      // Levels
+      const levelTabs = $('level-tabs');
+      levelTabs.innerHTML = '';
+      LEVELS.forEach(lvl => {
+        const active = state.selectedLevel === lvl.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2.5 px-3 rounded-xl text-sm font-bold border transition cursor-pointer ${
+          active
+            ? 'border-amber-400 bg-amber-400/20 text-amber-300 shadow-md shadow-amber-500/10'
+            : 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700'
+        }`;
+        btn.textContent = lvl.name;
+        btn.addEventListener('click', () => {
+          state.selectedLevel = lvl.id;
+          state.selectedTopic = 'ALL';
+          renderSetup();
+        });
+        levelTabs.appendChild(btn);
+      });
+
+      // Topics
+      const topicGrid = $('topic-grid');
+      topicGrid.innerHTML = '';
+      const topics = getTopicsForLevel(state.selectedLevel);
+
+      // "ALL" card
+      const totalQ = getPoolCountFor(topics);
+      const allActive = state.selectedTopic === 'ALL';
+      const allCard = document.createElement('button');
+      allCard.type = 'button';
+      allCard.className = `text-left p-3.5 rounded-2xl border transition cursor-pointer ${
+        allActive
+          ? 'border-amber-400 bg-amber-400/15 shadow-md'
+          : 'border-slate-700/80 bg-slate-900/60 hover:bg-slate-800'
+      }`;
+      allCard.innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-bold text-sm ${allActive ? 'text-amber-300' : 'text-white'}">🎲 สุ่มรวมทุกบท</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${totalQ} ข้อ</span>
+        </div>
+        <p class="text-xs text-slate-400">คละโจทย์ทุกเรื่องในระดับที่เลือก</p>
+      `;
+      allCard.addEventListener('click', () => {
+        state.selectedTopic = 'ALL';
+        renderSetup();
+      });
+      topicGrid.appendChild(allCard);
+
+      topics.forEach(t => {
+        const active = state.selectedTopic === t.id;
+        const customCount = customQuestions.filter(c => c.topicId === t.id).length;
+        const count = t.questions.length + customCount;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `text-left p-3.5 rounded-2xl border transition cursor-pointer ${
+          active
+            ? 'border-amber-400 bg-amber-400/15 shadow-md'
+            : 'border-slate-700/80 bg-slate-900/60 hover:bg-slate-800'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-sm ${active ? 'text-amber-300' : 'text-white'} truncate">${t.name}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 shrink-0">${count} ข้อ</span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">${state.selectedLevel === 'all' ? `[${t.levelBadge}] ` : ''}${t.desc}</p>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedTopic = t.id;
+          renderSetup();
+        });
+        topicGrid.appendChild(card);
+      });
+
+      $('topic-count-badge').textContent = `คลังโจทย์ที่เลือก: ${getPoolForSelection().length} ข้อ`;
+      $('projector-label').textContent = state.hideAnswer ? '🙈 ซ่อนเฉลย (โหมดขึ้นจอ)' : '👁️ แสดงเฉลยให้ครูเห็น';
+    }
+
+    function getPoolCountFor(topics) {
+      return topics.reduce((sum, t) => {
+        return sum + t.questions.length + customQuestions.filter(c => c.topicId === t.id).length;
+      }, 0);
+    }
+
+    // =========================================================
+    // 6. GAME ENGINE (QUEUE & TIMER)
+    // =========================================================
+    function startGame() {
+      SoundFX.init();
+      const pool = getPoolForSelection();
+      if (pool.length === 0) {
+        showToast('ไม่พบโจทย์ในหมวดที่เลือก');
+        return;
+      }
+
+      const shuffled = shuffle(pool);
+      const count = Math.min(state.questionCount, shuffled.length);
+      const picked = shuffled.slice(0, count);
+
+      state.items = picked.map((p, idx) => ({
+        id: idx,
+        origIndex: idx + 1,
+        q: p.q,
+        a: p.a,
+        topicName: p.topicName,
+        status: 'pending',
+        attempts: 0
+      }));
+      state.queue = state.items.map((_, idx) => idx);
+      state.score = 0;
+      state.timeLeft = state.timeLimit;
+      state.lastWholeSec = state.timeLimit;
+      state.paused = false;
+      state.running = true;
+
+      $('screen-setup').classList.add('hidden');
+      $('screen-summary').classList.add('hidden');
+      $('screen-game').classList.remove('hidden');
+      $('pause-overlay').classList.add('hidden');
+
+      renderGameUI();
+      startTimerLoop();
+      broadcastSync('START');
+    }
+
+    function startTimerLoop() {
+      clearInterval(state.timerId);
+      let lastTick = performance.now();
+      state.timerId = setInterval(() => {
+        if (!state.running || state.paused) {
+          lastTick = performance.now();
+          return;
+        }
+        const now = performance.now();
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+        state.timeLeft = Math.max(0, state.timeLeft - dt);
+
+        const whole = Math.ceil(state.timeLeft);
+        if (whole !== state.lastWholeSec) {
+          state.lastWholeSec = whole;
+          if (whole > 0 && whole <= 10) {
+            SoundFX.tick();
+          }
+        }
+
+        updateTimerDisplay();
+
+        if (state.timeLeft <= 0) {
+          SoundFX.timesUp();
+          finishGame(false);
+        }
+      }, 50);
+    }
+
+    function updateTimerDisplay() {
+      const t = state.timeLeft;
+      const disp = $('timer-display');
+      const bar = $('timer-bar');
+      const box = $('timer-box');
+
+      disp.textContent = t.toFixed(1);
+      const pct = Math.max(0, (t / state.timeLimit) * 100);
+      bar.style.width = pct + '%';
+
+      if (t <= 10) {
+        disp.className = 'text-2xl sm:text-3xl font-extrabold tabular-nums text-rose-400';
+        box.className = 'px-4 py-2 rounded-xl bg-rose-950/60 border border-rose-500/60 flex items-center gap-2.5 timer-urgent';
+        bar.className = 'h-full bg-rose-500 transition-all duration-100';
+      } else if (t <= 25) {
+        disp.className = 'text-2xl sm:text-3xl font-extrabold tabular-nums text-amber-300';
+        box.className = 'px-4 py-2 rounded-xl bg-slate-900 border border-amber-500/50 flex items-center gap-2.5';
+        bar.className = 'h-full bg-amber-400 transition-all duration-100';
+      } else {
+        disp.className = 'text-2xl sm:text-3xl font-extrabold tabular-nums text-amber-300';
+        box.className = 'px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 flex items-center gap-2.5';
+        bar.className = 'h-full gold-gradient transition-all duration-100';
+      }
+    }
+
+    function renderGameUI() {
+      updateTimerDisplay();
+      $('score-display').textContent = state.score;
+      $('total-display').textContent = state.items.length;
+      $('queue-remaining-text').textContent = `เหลือในคิว ${state.queue.length} ข้อ`;
+
+      // Pills
+      const pills = $('queue-pills');
+      pills.innerHTML = '';
+      const currentIdx = state.queue[0];
+      state.items.forEach((item, idx) => {
+        const pill = document.createElement('div');
+        const isCurrent = idx === currentIdx;
+        let cls = 'bg-slate-800 text-slate-400 border-slate-700';
+        if (item.status === 'correct') {
+          cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50';
+        } else if (isCurrent) {
+          cls = 'bg-amber-400 text-slate-950 border-amber-300 font-extrabold scale-110 shadow-md shadow-amber-500/30';
+        } else if (item.status === 'skipped') {
+          cls = 'bg-orange-500/20 text-orange-300 border-orange-500/50';
+        }
+        pill.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center text-xs sm:text-sm font-bold transition ${cls}`;
+        pill.textContent = item.status === 'correct' ? '✓' : item.origIndex;
+        pills.appendChild(pill);
+      });
+
+      // Current Question
+      if (state.queue.length > 0) {
+        const item = state.items[currentIdx];
+        $('q-badge-num').textContent = `ข้อที่ ${item.origIndex} / ${state.items.length}`;
+        $('q-badge-topic').textContent = item.topicName;
+
+        const loopBadge = $('q-badge-loop');
+        if (item.attempts > 0) {
+          loopBadge.textContent = `🔄 วนกลับมาใหม่ (รอบที่ ${item.attempts + 1})`;
+          loopBadge.classList.remove('hidden');
+        } else {
+          loopBadge.classList.add('hidden');
+        }
+
+        const qText = $('q-text');
+        qText.textContent = item.q;
+        qText.classList.remove('animate-card');
+        void qText.offsetWidth;
+        qText.classList.add('animate-card');
+
+        $('q-answer-text').textContent = item.a;
+        syncVisibilityToggles();
+      }
+    }
+
+    function syncVisibilityToggles() {
+      $('q-text').classList.toggle('hidden', state.hideQuestion);
+      $('q-hidden-notice').classList.toggle('hidden', !state.hideQuestion);
+      $('q-answer-box').classList.toggle('hidden', state.hideAnswer);
+      $('btn-game-hide-q').textContent = state.hideQuestion ? '👁️ แสดงโจทย์' : '🙈 ซ่อนโจทย์';
+      $('btn-game-hide-ans').textContent = state.hideAnswer ? '👁️ แสดงเฉลย' : '🙈 ซ่อนเฉลย';
+    }
+
+    function handleCorrect() {
+      if (!state.running || state.paused || state.queue.length === 0) return;
+      SoundFX.correct();
+      const idx = state.queue.shift();
+      const item = state.items[idx];
+      item.attempts += 1;
+      item.status = 'correct';
+      state.score += 1;
+
+      if (state.queue.length === 0) {
+        finishGame(true);
+      } else {
+        renderGameUI();
+        broadcastSync('UPDATE');
+      }
+    }
+
+    function handleWrong() {
+      if (!state.running || state.paused || state.queue.length === 0) return;
+      SoundFX.wrong();
+      const idx = state.queue.shift();
+      const item = state.items[idx];
+      item.attempts += 1;
+      item.status = 'skipped';
+      // Push to the back of the queue (Speed Test style!)
+      state.queue.push(idx);
+      renderGameUI();
+      broadcastSync('UPDATE');
+    }
+
+    function finishGame(clearedAll) {
+      state.running = false;
+      clearInterval(state.timerId);
+
+      $('screen-game').classList.add('hidden');
+      $('screen-summary').classList.remove('hidden');
+      broadcastSync(clearedAll ? 'WIN' : 'TIMEOUT');
+
+      const total = state.items.length;
+      const timeUsed = Math.max(0.1, state.timeLimit - state.timeLeft);
+
+      if (clearedAll) {
+        SoundFX.win();
+        $('summary-emoji').textContent = '🏆';
+        $('summary-title').textContent = 'พิชิตครบทุกข้อ!';
+        $('summary-subtitle').textContent = `ยอดเยี่ยม! เหลือเวลาอีก ${state.timeLeft.toFixed(1)} วินาที`;
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      } else {
+        $('summary-emoji').textContent = state.score >= total * 0.7 ? '🎉' : '⏱️';
+        $('summary-title').textContent = 'หมดเวลา!';
+        $('summary-subtitle').textContent = `ตอบถูกได้ ${state.score} จาก ${total} ข้อ`;
+      }
+
+      $('stat-score').textContent = `${state.score}/${total}`;
+      $('stat-time-used').textContent = `${timeUsed.toFixed(1)} วิ`;
+      $('stat-pace').textContent = state.score > 0 ? `${(timeUsed / state.score).toFixed(1)} วิ/ข้อ` : '-';
+
+      const list = $('summary-list');
+      list.innerHTML = '';
+      state.items.forEach(item => {
+        const row = document.createElement('div');
+        const ok = item.status === 'correct';
+        row.className = `p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
+          ok ? 'bg-emerald-950/30 border-emerald-500/30' : 'bg-rose-950/30 border-rose-500/30'
+        }`;
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-xs text-slate-400 mb-0.5">ข้อที่ ${item.origIndex} • ${item.topicName}</div>
+            <div class="text-sm font-bold text-white">${item.q}</div>
+            <div class="text-xs text-emerald-300 mt-0.5">เฉลย: ${item.a}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
+              ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
+            }">
+              ${ok ? (item.attempts > 1 ? `✅ ถูก (วน ${item.attempts} รอบ)` : '✅ ถูกทันที') : '❌ ยังไม่ผ่าน'}
+            </span>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // =========================================================
+    // 7. CUSTOM QUESTION MODAL
+    // =========================================================
+    function populateCustomTopicSelect() {
+      const lvl = $('custom-level').value;
+      const sel = $('custom-topic');
+      sel.innerHTML = '';
+      (TOPICS[lvl] || []).forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderCustomList() {
+      $('custom-list-count').textContent = customQuestions.length;
+      if ($('custom-list-count-tab')) $('custom-list-count-tab').textContent = customQuestions.length;
+      const list = $('custom-list');
+      list.innerHTML = '';
+      if (customQuestions.length === 0) {
+        list.innerHTML = '<div class="text-slate-500 text-center py-4">ยังไม่มีโจทย์ที่เพิ่มไว้</div>';
+        return;
+      }
+      customQuestions.forEach((cq, idx) => {
+        const div = document.createElement('div');
+        div.className = 'p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2';
+        div.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-semibold text-white truncate">${cq.q}</div>
+            <div class="text-emerald-400">เฉลย: ${cq.a}</div>
+          </div>
+          <button type="button" data-del="${idx}" class="text-rose-400 hover:text-rose-300 px-2 py-1 font-bold cursor-pointer">ลบ</button>
+        `;
+        div.querySelector('button').addEventListener('click', () => {
+          customQuestions.splice(idx, 1);
+          saveCustomQuestions();
+          renderCustomList();
+          renderSetup();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    function saveCustomQuestions() {
+      try {
+        localStorage.setItem('vetitong_custom_q_v1', JSON.stringify(customQuestions));
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 8. EVENT LISTENERS
+    // =========================================================
+    document.querySelectorAll('.qcount-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.questionCount = Number(btn.dataset.qcount);
+        document.querySelectorAll('.qcount-btn').forEach(b => {
+          const active = Number(b.dataset.qcount) === state.questionCount;
+          b.className = `qcount-btn py-2 rounded-xl text-sm font-semibold border transition cursor-pointer ${
+            active ? 'border-amber-400 bg-amber-400/20 text-amber-300' : 'border-slate-700 bg-slate-800/70 hover:bg-slate-700 text-slate-300'
+          }`;
+        });
+      });
+    });
+
+    document.querySelectorAll('.time-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.timeLimit = Number(btn.dataset.time);
+        document.querySelectorAll('.time-btn').forEach(b => {
+          const active = Number(b.dataset.time) === state.timeLimit;
+          b.className = `time-btn py-2 rounded-xl text-sm font-semibold border transition cursor-pointer ${
+            active ? 'border-amber-400 bg-amber-400/20 text-amber-300' : 'border-slate-700 bg-slate-800/70 hover:bg-slate-700 text-slate-300'
+          }`;
+        });
+      });
+    });
+
+    $('btn-toggle-projector').addEventListener('click', () => {
+      state.hideAnswer = !state.hideAnswer;
+      renderSetup();
+    });
+
+    $('btn-sound').addEventListener('click', () => {
+      SoundFX.muted = !SoundFX.muted;
+      $('sound-icon').textContent = SoundFX.muted ? '🔇' : '🔊';
+      $('sound-label').textContent = SoundFX.muted ? 'เสียง: ปิด' : 'เสียง: เปิด';
+    });
+
+    $('btn-start-game').addEventListener('click', startGame);
+    $('btn-correct').addEventListener('click', handleCorrect);
+    $('btn-wrong').addEventListener('click', handleWrong);
+
+    $('btn-game-hide-q').addEventListener('click', () => {
+      state.hideQuestion = !state.hideQuestion;
+      syncVisibilityToggles();
+    });
+
+    $('btn-game-hide-ans').addEventListener('click', () => {
+      state.hideAnswer = !state.hideAnswer;
+      syncVisibilityToggles();
+    });
+
+    $('btn-pause').addEventListener('click', () => {
+      state.paused = true;
+      $('pause-overlay').classList.remove('hidden');
+      broadcastSync('PAUSE');
+    });
+
+    $('btn-resume').addEventListener('click', () => {
+      state.paused = false;
+      $('pause-overlay').classList.add('hidden');
+      broadcastSync('RESUME');
+    });
+
+    $('btn-quit').addEventListener('click', () => {
+      state.running = false;
+      clearInterval(state.timerId);
+      $('screen-game').classList.add('hidden');
+      $('screen-setup').classList.remove('hidden');
+      renderSetup();
+      broadcastSync('QUIT');
+    });
+
+    $('btn-play-again').addEventListener('click', startGame);
+    $('btn-back-setup').addEventListener('click', () => {
+      $('screen-summary').classList.add('hidden');
+      $('screen-setup').classList.remove('hidden');
+      renderSetup();
+    });
+
+    // Keyboard shortcuts during game
+    document.addEventListener('keydown', (e) => {
+      if (!state.running || state.paused) return;
+      if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        e.preventDefault();
+        handleCorrect();
+      } else if (e.key === 'ArrowLeft' || e.key === ' ') {
+        e.preventDefault();
+        handleWrong();
+      }
+    });
+
+    // Custom bank modal
+    $('btn-custom-bank').addEventListener('click', () => {
+      populateCustomTopicSelect();
+      renderCustomList();
+      $('modal-custom').classList.remove('hidden');
+    });
+    $('btn-close-modal').addEventListener('click', () => $('modal-custom').classList.add('hidden'));
+    $('custom-level').addEventListener('change', populateCustomTopicSelect);
+
+    $('btn-add-custom').addEventListener('click', () => {
+      const q = $('custom-q').value.trim();
+      const a = $('custom-a').value.trim();
+      const topicId = $('custom-topic').value;
+      if (!q || !a) {
+        showToast('กรุณากรอกทั้งโจทย์และเฉลยครับ');
+        return;
+      }
+      customQuestions.push({ topicId, q, a });
+      saveCustomQuestions();
+      $('custom-q').value = '';
+      $('custom-a').value = '';
+      renderCustomList();
+      renderSetup();
+      showToast('บันทึกโจทย์เรียบร้อย!');
+    });
+
+    $('btn-clear-custom').addEventListener('click', () => {
+      customQuestions = [];
+      saveCustomQuestions();
+      renderCustomList();
+      renderSetup();
+      showToast('ล้างโจทย์ที่เพิ่มไว้แล้ว');
+    });
+
+    // =========================================================
+    // 9. SMART QUESTION CLASSIFIER & FILE IMPORTER
+    // =========================================================
+    const ALL_TOPICS_FLAT = [
+      ...TOPICS.primary.map(t => ({ id: t.id, label: `ประถม • ${t.name}` })),
+      ...TOPICS.lower_sec.map(t => ({ id: t.id, label: `ม.ต้น • ${t.name}` })),
+      ...TOPICS.upper_sec.map(t => ({ id: t.id, label: `ม.ปลาย • ${t.name}` }))
+    ];
+
+    function classifyQuestion(q, a = '') {
+      const text = `${q} ${a}`.toLowerCase();
+      const rules = [
+        { id: 'h_trig', re: /(sin|cos|tan|cosec|sec|cot|เรเดียน|π\/)/i },
+        { id: 'h_vec', re: /(เวกเตอร์|dot product|cross product|เชิงซ้อน|จินตภาพ|สังยุค|\d\s*[+-]\s*\d*i|i²|i³|i⁴)/i },
+        { id: 'h_expo', re: /(log|ln\(|ลอการิทึม|เอกซ์โพ|ฟังก์ชันเพิ่ม|ฟังก์ชันลด|\^\s*x|2ˣ|3ˣ|e⁰)/i },
+        { id: 'h_logic', re: /(ตรรก|ประพจน์|นิเสธ|สมมูล|สัจนิรันดร์|∧|∨|↔|→|∀|∃)/i },
+        { id: 'h_set', re: /(เซต|สับเซต|เพาเวอร์เซต|ยูเนียน|อินเตอร์เซก|∩|∪|∅|⊂)/i },
+        { id: 'h_calc', re: /(อนุพันธ์|ดิฟ|อินทิกรัล|∫|ลิมิต|lim|วิกฤต|เส้นสัมผัส)/i },
+        { id: 'h_seq', re: /(ลำดับ|อนุกรม|ผลต่างร่วม|อัตราส่วนร่วม|ฟีโบนัชชี)/i },
+        { id: 'h_prob', re: /(แฟกทอเรียล|!|c\(|p\(|เรียงสับเปลี่ยน|จัดหมู่|โต๊ะกลม)/i },
+        { id: 'm_prob', re: /(ลูกเต๋า|โยนเหรียญ|ความน่าจะเป็น|มัธยฐาน|ฐานนิยม|พิสัย|ค่าเฉลี่ย)/i },
+        { id: 'm_pyth', re: /(พีทาโกรัส|ด้านตรงข้ามมุมฉาก|ด้านประกอบ|ทรงกระบอก|กรวย|พีระมิด|ทรงกลม|มุมแย้ง|มุมประชิด)/i },
+        { id: 'm_poly', re: /(พหุนาม|เอกนาม|แยกตัวประกอบ|ดีกรี|x²|x\^2|กำลังสองสมบูรณ์|ผลต่างกำลังสอง)/i },
+        { id: 'm_graph', re: /(กราฟ|ความชัน|จุดตัดแกน|จตุภาค|คู่อันดับ|พิกัด|แกน x|แกน y)/i },
+        { id: 'm_eq', re: /(สมการ|อสมการ|x\s*[=<>]|y\s*=)/i },
+        { id: 'm_exp', re: /(สัญกรณ์|ยกกำลัง|10⁻|10⁶|2⁵|3⁴)/i },
+        { id: 'm_int', re: /(√|∛|รากที่|ค่าสัมบูรณ์|ตรรกยะ|อตรรกยะ|\(−|\(-\d)/i },
+        { id: 'p_pct', re: /(%|เปอร์เซ็นต์|ร้อยละ|อัตราส่วน|กำไร|ขาดทุน|ลดราคา)/i },
+        { id: 'p_meas', re: /(กิโลเมตร|กิโลกรัม|ลิตร|มิลลิลิตร|ชั่วโมง|นาที|วินาที|เงินทอน|ธนบัตร|แบบรูป)/i },
+        { id: 'p_geo', re: /(พื้นที่|ปริมาตร|เส้นรอบรูป|สามเหลี่ยม|สี่เหลี่ยม|วงกลม|หกเหลี่ยม|ลูกบาศก์|องศา|มุมฉาก|มุมตรง)/i },
+        { id: 'p_dec', re: /(ทศนิยม|\d+\.\d+)/i },
+        { id: 'p_frac', re: /(เศษส่วน|เศษเกิน|\d+\/\d+)/i }
+      ];
+      for (const r of rules) {
+        if (r.re.test(text)) return r.id;
+      }
+      return 'p_num';
+    }
+
+    let pendingImportItems = [];
+
+    function parseBulkText(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      // Try JSON array first
+      if (rawText.trim().startsWith('[')) {
+        try {
+          const arr = JSON.parse(rawText);
+          if (Array.isArray(arr)) {
+            arr.forEach(item => {
+              const q = (item.q || item.question || item['โจทย์'] || '').toString().trim();
+              const a = (item.a || item.answer || item['เฉลย'] || '').toString().trim();
+              if (q && a) {
+                const topicId = ALL_TOPICS_FLAT.some(t => t.id === item.topicId) ? item.topicId : classifyQuestion(q, a);
+                parsed.push({ q, a, topicId });
+              }
+            });
+            return parsed;
+          }
+        } catch (e) {}
+      }
+
+      lines.forEach((line, idx) => {
+        // Skip CSV header row
+        if (idx === 0 && /^(question|โจทย์|q)[,;\t|]/i.test(line)) return;
+        let parts = null;
+        if (line.includes('|')) parts = line.split('|');
+        else if (line.includes('\t')) parts = line.split('\t');
+        else if (line.includes(';')) parts = line.split(';');
+        else if (line.includes(',')) {
+          const lastComma = line.lastIndexOf(',');
+          parts = [line.slice(0, lastComma), line.slice(lastComma + 1)];
+        }
+        if (parts && parts.length >= 2) {
+          const q = parts[0].replace(/^["']|["']$/g, '').replace(/^\d+[.)]\s*/, '').trim();
+          const a = parts[1].replace(/^["']|["']$/g, '').replace(/^(เฉลย|ตอบ)\s*[:：]?\s*/i, '').trim();
+          if (q && a) {
+            parsed.push({ q, a, topicId: classifyQuestion(q, a) });
+          }
+        }
+      });
+      return parsed;
+    }
+
+    function renderImportPreview() {
+      const box = $('import-preview-box');
+      const list = $('import-preview-list');
+      $('import-preview-count').textContent = pendingImportItems.length;
+      if (pendingImportItems.length === 0) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = '';
+      pendingImportItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        const optionsHtml = ALL_TOPICS_FLAT.map(t =>
+          `<option value="${t.id}" ${t.id === item.topicId ? 'selected' : ''}>${t.label}</option>`
+        ).join('');
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-white">${item.q}</div>
+            <div class="text-emerald-400">เฉลย: ${item.a}</div>
+          </div>
+          <select data-idx="${idx}" class="import-topic-sel rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-amber-300 shrink-0">
+            ${optionsHtml}
+          </select>
+        `;
+        row.querySelector('select').addEventListener('change', (e) => {
+          pendingImportItems[idx].topicId = e.target.value;
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function handleImportedFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const items = parseBulkText(e.target.result || '');
+        if (items.length === 0) {
+          showToast('ไม่พบข้อมูลโจทย์ในไฟล์ (ใช้รูปแบบ โจทย์,เฉลย หรือ โจทย์|เฉลย)');
+          return;
+        }
+        pendingImportItems = items;
+        renderImportPreview();
+        showToast(`วิเคราะห์สำเร็จ ${items.length} ข้อ!`);
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function switchModalTab(mode) {
+      const isFile = mode === 'file';
+      $('panel-import-file').classList.toggle('hidden', !isFile);
+      $('panel-add-single').classList.toggle('hidden', isFile);
+      $('tab-import-file').className = isFile
+        ? 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 transition cursor-pointer'
+        : 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer';
+      $('tab-add-single').className = !isFile
+        ? 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 transition cursor-pointer'
+        : 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer';
+    }
+
+    $('tab-import-file').addEventListener('click', () => switchModalTab('file'));
+    $('tab-add-single').addEventListener('click', () => switchModalTab('single'));
+    $('btn-pick-file').addEventListener('click', (e) => {
+      e.stopPropagation();
+      $('file-import-input').click();
+    });
+    $('drop-zone').addEventListener('click', () => $('file-import-input').click());
+    $('drop-zone').addEventListener('dragover', (e) => {
+      e.preventDefault();
+      $('drop-zone').classList.add('border-amber-400');
+    });
+    $('drop-zone').addEventListener('dragleave', () => {
+      $('drop-zone').classList.remove('border-amber-400');
+    });
+    $('drop-zone').addEventListener('drop', (e) => {
+      e.preventDefault();
+      $('drop-zone').classList.remove('border-amber-400');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleImportedFile(e.dataTransfer.files[0]);
+      }
+    });
+    $('file-import-input').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleImportedFile(e.target.files[0]);
+    });
+
+    $('btn-parse-paste').addEventListener('click', () => {
+      const items = parseBulkText($('bulk-paste-input').value);
+      if (items.length === 0) {
+        showToast('กรุณาวางข้อความรูปแบบ โจทย์ | เฉลย');
+        return;
+      }
+      pendingImportItems = items;
+      renderImportPreview();
+      showToast(`วิเคราะห์สำเร็จ ${items.length} ข้อ!`);
+    });
+
+    $('btn-confirm-import').addEventListener('click', () => {
+      if (pendingImportItems.length === 0) return;
+      customQuestions.push(...pendingImportItems);
+      saveCustomQuestions();
+      const addedCount = pendingImportItems.length;
+      pendingImportItems = [];
+      $('bulk-paste-input').value = '';
+      $('file-import-input').value = '';
+      renderImportPreview();
+      renderCustomList();
+      renderSetup();
+      showToast(`นำเข้า ${addedCount} ข้อเข้าคลังเรียบร้อย!`);
+    });
+
+    $('btn-download-sample').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const csv = '\uFEFFโจทย์,เฉลย\n25% ของ 400 เท่ากับเท่าใด?,100\nถ้า 3x + 2 = 17 แล้ว x เท่ากับเท่าใด?,5\nsin 30° + cos 60° มีค่าเท่าใด?,1\nอนุพันธ์ของ x⁴ คือข้อใด?,4x³\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sample_math_questions.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // =========================================================
+    // 10. 2-DEVICE LIVE SYNC (iPad Projector + Teacher Remote)
+    // =========================================================
+    const syncState = {
+      peer: null,
+      conn: null,
+      role: null, // 'projector' | 'remote' | null
+      roomCode: ''
+    };
+
+    function broadcastSync(eventType) {
+      if (!syncState.conn || !syncState.conn.open) return;
+      try {
+        syncState.conn.send({
+          type: 'STATE_SYNC',
+          eventType,
+          payload: {
+            items: state.items,
+            queue: state.queue,
+            score: state.score,
+            timeLeft: state.timeLeft,
+            timeLimit: state.timeLimit,
+            paused: state.paused,
+            running: state.running,
+            screen: !$('screen-game').classList.contains('hidden')
+              ? 'game'
+              : (!$('screen-summary').classList.contains('hidden') ? 'summary' : 'setup')
+          }
+        });
+      } catch (e) {}
+    }
+
+    function applyIncomingSync(msg) {
+      if (!msg || msg.type !== 'STATE_SYNC') return;
+      const p = msg.payload;
+      state.items = p.items || [];
+      state.queue = p.queue || [];
+      state.score = p.score || 0;
+      state.timeLeft = typeof p.timeLeft === 'number' ? p.timeLeft : state.timeLimit;
+      state.timeLimit = p.timeLimit || state.timeLimit;
+      state.paused = !!p.paused;
+      state.running = !!p.running;
+
+      if (syncState.role === 'projector') {
+        state.hideAnswer = true;
+      } else if (syncState.role === 'remote') {
+        state.hideAnswer = false;
+      }
+
+      if (p.screen === 'game') {
+        $('screen-setup').classList.add('hidden');
+        $('screen-summary').classList.add('hidden');
+        $('screen-game').classList.remove('hidden');
+        $('pause-overlay').classList.toggle('hidden', !state.paused);
+        renderGameUI();
+        if (state.running && !state.timerId) startTimerLoop();
+        if (msg.eventType === 'START') startTimerLoop();
+      } else if (p.screen === 'summary') {
+        clearInterval(state.timerId);
+        state.timerId = null;
+        finishGameLocalOnly(msg.eventType === 'WIN');
+      } else {
+        clearInterval(state.timerId);
+        state.timerId = null;
+        $('screen-game').classList.add('hidden');
+        $('screen-summary').classList.add('hidden');
+        $('screen-setup').classList.remove('hidden');
+        renderSetup();
+      }
+    }
+
+    function finishGameLocalOnly(clearedAll) {
+      state.running = false;
+      $('screen-game').classList.add('hidden');
+      $('screen-summary').classList.remove('hidden');
+      const total = state.items.length;
+      const timeUsed = Math.max(0.1, state.timeLimit - state.timeLeft);
+      if (clearedAll) {
+        SoundFX.win();
+        $('summary-emoji').textContent = '🏆';
+        $('summary-title').textContent = 'พิชิตครบทุกข้อ!';
+        $('summary-subtitle').textContent = `ยอดเยี่ยม! เหลือเวลาอีก ${state.timeLeft.toFixed(1)} วินาที`;
+      } else {
+        $('summary-emoji').textContent = state.score >= total * 0.7 ? '🎉' : '⏱️';
+        $('summary-title').textContent = 'หมดเวลา!';
+        $('summary-subtitle').textContent = `ตอบถูกได้ ${state.score} จาก ${total} ข้อ`;
+      }
+      $('stat-score').textContent = `${state.score}/${total}`;
+      $('stat-time-used').textContent = `${timeUsed.toFixed(1)} วิ`;
+      $('stat-pace').textContent = state.score > 0 ? `${(timeUsed / state.score).toFixed(1)} วิ/ข้อ` : '-';
+      const list = $('summary-list');
+      list.innerHTML = '';
+      state.items.forEach(item => {
+        const ok = item.status === 'correct';
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
+          ok ? 'bg-emerald-950/30 border-emerald-500/30' : 'bg-rose-950/30 border-rose-500/30'
+        }`;
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-xs text-slate-400 mb-0.5">ข้อที่ ${item.origIndex} • ${item.topicName}</div>
+            <div class="text-sm font-bold text-white">${item.q}</div>
+            <div class="text-xs text-emerald-300 mt-0.5">เฉลย: ${item.a}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
+              ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
+            }">
+              ${ok ? '✅ ถูก' : '❌ ยังไม่ผ่าน'}
+            </span>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateSyncUI() {
+      const connected = !!(syncState.conn && syncState.conn.open);
+      $('sync-status-dot').className = connected
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse'
+        : 'w-2 h-2 rounded-full bg-slate-400';
+      if (connected) {
+        $('sync-btn-label').textContent = syncState.role === 'projector' ? '📺 จอโปรเจกเตอร์' : '📱 รีโมทครู';
+        $('sync-setup-box').classList.add('hidden');
+        $('sync-connected-box').classList.remove('hidden');
+        $('sync-connected-role').textContent = syncState.role === 'projector'
+          ? `📺 เชื่อมต่อแล้ว — โหมดจอโปรเจกเตอร์ (ห้อง ${syncState.roomCode})`
+          : `📱 เชื่อมต่อแล้ว — โหมดรีโมทครู (ห้อง ${syncState.roomCode})`;
+        $('sync-connected-desc').textContent = syncState.role === 'projector'
+          ? 'ซ่อนเฉลยบนหน้าจอนี้แล้ว เด็กๆ จะเห็นเฉพาะโจทย์และเวลา'
+          : 'คุณครูเห็นเฉลยและกด ถูก/ผิด จากเครื่องนี้เพื่อคุมจอ iPad ได้เลย';
+      } else {
+        $('sync-btn-label').textContent = 'เชื่อม 2 จอ';
+        $('sync-setup-box').classList.remove('hidden');
+        $('sync-connected-box').classList.add('hidden');
+      }
+    }
+
+    function teardownSync() {
+      try { if (syncState.conn) syncState.conn.close(); } catch (e) {}
+      try { if (syncState.peer) syncState.peer.destroy(); } catch (e) {}
+      syncState.conn = null;
+      syncState.peer = null;
+      syncState.role = null;
+      syncState.roomCode = '';
+      $('projector-code-box').classList.add('hidden');
+      $('remote-connect-status').classList.add('hidden');
+      updateSyncUI();
+    }
+
+    $('btn-sync-modal').addEventListener('click', () => {
+      updateSyncUI();
+      $('modal-sync').classList.remove('hidden');
+    });
+    $('btn-close-sync').addEventListener('click', () => $('modal-sync').classList.add('hidden'));
+    $('btn-sync-disconnect').addEventListener('click', () => {
+      teardownSync();
+      showToast('ตัดการเชื่อมต่อ 2 จอแล้ว');
+    });
+
+    $('btn-role-projector').addEventListener('click', () => {
+      if (typeof Peer === 'undefined') {
+        showToast('ไม่สามารถโหลดระบบเชื่อมต่อได้ (ตรวจสอบอินเทอร์เน็ต)');
+        return;
+      }
+      teardownSync();
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      syncState.role = 'projector';
+      syncState.roomCode = code;
+      state.hideAnswer = true;
+      renderSetup();
+
+      $('projector-code-box').classList.remove('hidden');
+      $('projector-room-code').textContent = code;
+      $('projector-wait-status').textContent = 'กำลังรอการเชื่อมต่อจากมือถือคุณครู...';
+
+      try {
+        const peer = new Peer('mathblitz-' + code);
+        syncState.peer = peer;
+        peer.on('connection', (conn) => {
+          syncState.conn = conn;
+          conn.on('open', () => {
+            updateSyncUI();
+            syncVisibilityToggles();
+            $('modal-sync').classList.add('hidden');
+            showToast('เชื่อมต่อกับมือถือคุณครูสำเร็จ! (ซ่อนเฉลยบนจอนี้แล้ว)');
+          });
+          conn.on('data', applyIncomingSync);
+          conn.on('close', () => {
+            showToast('มือถือคุณครูหลุดการเชื่อมต่อ');
+            teardownSync();
+          });
+        });
+        peer.on('error', (err) => {
+          $('projector-wait-status').textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + (err.type || 'ลองใหม่อีกครั้ง');
+        });
+      } catch (e) {
+        showToast('ไม่สามารถเริ่มระบบเชื่อมต่อได้');
+      }
+    });
+
+    $('btn-role-remote').addEventListener('click', () => {
+      if (typeof Peer === 'undefined') {
+        showToast('ไม่สามารถโหลดระบบเชื่อมต่อได้ (ตรวจสอบอินเทอร์เน็ต)');
+        return;
+      }
+      const code = $('sync-code-input').value.trim();
+      if (!/^\d{4}$/.test(code)) {
+        showToast('กรุณากรอกรหัส 4 หลักให้ถูกต้อง');
+        return;
+      }
+      teardownSync();
+      syncState.role = 'remote';
+      syncState.roomCode = code;
+      state.hideAnswer = false;
+      renderSetup();
+
+      const statusEl = $('remote-connect-status');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = 'กำลังเชื่อมต่อไปยัง iPad...';
+
+      try {
+        const peer = new Peer();
+        syncState.peer = peer;
+        peer.on('open', () => {
+          const conn = peer.connect('mathblitz-' + code);
+          syncState.conn = conn;
+          conn.on('open', () => {
+            updateSyncUI();
+            syncVisibilityToggles();
+            $('modal-sync').classList.add('hidden');
+            showToast('เชื่อมต่อ iPad สำเร็จ! กดเริ่มเกมจากมือถือได้เลย');
+          });
+          conn.on('data', applyIncomingSync);
+          conn.on('close', () => {
+            showToast('การเชื่อมต่อกับ iPad สิ้นสุดลง');
+            teardownSync();
+          });
+        });
+        peer.on('error', () => {
+          statusEl.textContent = 'ไม่พบห้องรหัสนี้ หรือการเชื่อมต่อถูกบล็อก';
+        });
+      } catch (e) {
+        showToast('ไม่สามารถเชื่อมต่อได้');
+      }
+    });
+
+    // Init
+    window.addEventListener('load', () => {
+      renderSetup();
+    });
+  </script>
+</body>
+</html>
