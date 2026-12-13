@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมโชว์สุ่มคะแนนวัดดวง! - คุณครูพี่น้องหนึ่ง</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit & Prompt for Game Show Vibes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;0,800;0,900;1,800&family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-gold: #fbbf24;
+            --neon-pink: #ec4899;
+            --neon-cyan: #22d3ee;
+            --neon-green: #10b981;
+            --neon-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: radial-gradient(circle at top center, #2e1065 0%, #0f172a 55%, #020617 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Studio Spotlight & Stage Lights Effect */
+        .stage-bg {
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(234, 179, 8, 0.12) 0%, transparent 50%);
+        }
+
+        /* Game Show Marquee Border */
+        .gameshow-panel {
+            background: linear-gradient(145deg, rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.95));
+            border: 3px solid #f59e0b;
+            box-shadow: 
+                0 0 25px rgba(245, 158, 11, 0.35),
+                inset 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Glowing Text */
+        .text-glow-gold {
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.8), 0 0 25px rgba(245, 158, 11, 0.6), 0 4px 0 #78350f;
+        }
+        .text-glow-green {
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.9), 0 0 30px rgba(5, 150, 105, 0.7), 0 4px 0 #064e3b;
+        }
+        .text-glow-red {
+            text-shadow: 0 0 15px rgba(239, 68, 68, 0.9), 0 0 30px rgba(220, 38, 38, 0.7), 0 4px 0 #7f1d1d;
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
+        }
+
+        /* Giant Arcade Spin Button */
+        .btn-spin {
+            background: linear-gradient(180deg, #facc15 0%, #f59e0b 50%, #d97706 100%);
+            border: 4px solid #fef08a;
+            box-shadow: 
+                0 8px 0 #92400e,
+                0 15px 30px rgba(245, 158, 11, 0.6),
+                inset 0 2px 10px rgba(255, 255, 255, 0.8);
+            transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-spin:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 
+                0 10px 0 #92400e,
+                0 20px 35px rgba(245, 158, 11, 0.8),
+                inset 0 2px 12px rgba(255, 255, 255, 0.9);
+        }
+        .btn-spin:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow: 
+                0 2px 0 #92400e,
+                0 5px 15px rgba(245, 158, 11, 0.5);
+        }
+        .btn-spin:disabled {
+            background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+            border-color: #94a3b8;
+            box-shadow: 0 6px 0 #1e293b;
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        /* Group Card Selection */
+        .group-card {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+            border: 2px solid rgba(148, 163, 184, 0.25);
+        }
+        .group-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(251, 191, 36, 0.6);
+        }
+        .group-card.selected-target {
+            background: linear-gradient(160deg, rgba(88, 28, 135, 0.95), rgba(49, 46, 129, 0.98));
+            border: 3px solid #facc15;
+            box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), inset 0 0 15px rgba(250, 204, 21, 0.25);
+            transform: scale(1.03);
+        }
+
+        /* Animations */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-10px, -6px) rotate(-1deg); }
+            30% { transform: translate(10px, 6px) rotate(1deg); }
+            45% { transform: translate(-8px, 5px) rotate(-1deg); }
+            60% { transform: translate(8px, -5px) rotate(1deg); }
+            75% { transform: translate(-4px, 3px) rotate(-0.5deg); }
+        }
+        .animate-shake {
+            animation: screenShake 0.55s ease-in-out;
+        }
+
+        @keyframes popWin {
+            0% { transform: scale(0.5); opacity: 0; }
+            60% { transform: scale(1.18); opacity: 1; }
+            80% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popWin 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        .animate-pulse-slow {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        /* Custom Scrollbar for Leaderboard & Group Grid */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #f59e0b, #d97706);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #fbbf24;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="stage-bg flex flex-col justify-between" id="app-body">
+
+    <!-- Confetti Overlay Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Custom Toast Notification (No alert() used!) -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- TOP HEADER: Game Show Banner & Controls -->
+    <header class="w-full bg-slate-950/80 backdrop-blur-md border-b-2 border-amber-500/50 sticky top-0 z-40 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center text-2xl sm:text-3xl shadow-lg border-2 border-yellow-200 animate-pulse-slow">
+                    🎰
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-3xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 drop-shadow">
+                        เกมโชว์สุ่มคะแนนวัดดวง!
+                    </h1>
+                    <p class="text-xs sm:text-sm text-cyan-300 font-semibold">
+                        สุ่มได้ตั้งแต่ <span class="text-rose-400 font-bold">-100</span> ถึง <span class="text-emerald-400 font-bold">+100</span> คะแนน • พลิกเกมได้ทุกวินาที!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Control Bar: Group Count, Reset, Sound Toggle -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Group Count Setup -->
+                <div class="flex items-center bg-slate-900/90 border border-indigo-500/50 rounded-xl px-2.5 py-1.5 gap-2 shadow-inner">
+                    <label for="group-count-input" class="text-xs sm:text-sm font-bold text-indigo-200 whitespace-nowrap">
+                        จำนวนกลุ่ม:
+                    </label>
+                    <input type="number" id="group-count-input" min="2" max="150" value="6" 
+                        class="w-14 sm:w-16 bg-slate-800 text-amber-300 font-extrabold text-center rounded-lg border border-amber-500/40 py-1 text-sm sm:text-base focus:outline-none focus:border-amber-400">
+                    <button onclick="applyGroupCount()" 
+                        class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg transition shadow cursor-pointer">
+                        ตั้งค่า
+                    </button>
+                </div>
+
+                <!-- Reset All Scores Button -->
+                <button onclick="openResetModal()" 
+                    class="bg-rose-600/90 hover:bg-rose-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-rose-400/50 shadow transition flex items-center gap-1.5 cursor-pointer"
+                    title="ล้างคะแนนทั้งหมดเริ่มเกมใหม่">
+                    <span>🔄</span>
+                    <span class="hidden sm:inline">เริ่มใหม่</span>
+                </button>
+
+                <!-- Sound Toggle Button -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" 
+                    class="bg-emerald-600/90 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-emerald-300/50 shadow transition flex items-center gap-1.5 cursor-pointer"
+                    title="เปิด/ปิดเสียงเอฟเฟกต์">
+                    <span id="sound-icon" class="text-base">🔊</span>
+                    <span id="sound-label" class="hidden md:inline">เปิดเสียง</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        
+        <!-- LEFT / TOP STAGE: RANDOMIZER MACHINE & GROUP CARDS (8 cols on lg) -->
+        <div class="lg:col-span-8 flex flex-col gap-5">
+            
+            <!-- GAME SHOW RANDOMIZER STAGE -->
+            <section class="gameshow-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+                <!-- Decorative Corner Lights -->
+                <div class="absolute top-2 left-2 w-3 h-3 rounded-full bg-amber-400 animate-ping"></div>
+                <div class="absolute top-2 right-2 w-3 h-3 rounded-full bg-amber-400 animate-ping" style="animation-delay: 0.5s;"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    
+                    <!-- Target Indicator (5 cols) -->
+                    <div class="md:col-span-5 bg-slate-950/75 rounded-2xl p-4 border-2 border-indigo-500/40 flex flex-col items-center justify-center text-center shadow-inner">
+                        <span class="text-xs sm:text-sm uppercase tracking-wider font-bold text-cyan-300 mb-1">
+                            🎯 กลุ่มเป้าหมายที่กำลังจะรับคะแนน
+                        </span>
+                        <div id="target-badge" class="my-1 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600/50 via-indigo-600/50 to-purple-600/50 border-2 border-amber-400 w-full">
+                            <div id="target-group-name" class="text-2xl sm:text-3xl font-black text-amber-300 truncate">
+                                กลุ่ม 1
+                            </div>
+                            <div class="text-sm sm:text-base font-bold text-slate-200 mt-0.5">
+                                คะแนนปัจจุบัน: <span id="target-group-score" class="text-cyan-300 text-lg sm:text-xl font-black">0</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1.5">
+                            *คลิกเลือกการ์ดกลุ่มด้านล่างเพื่อเปลี่ยนเป้าหมาย
+                        </p>
+                    </div>
+
+                    <!-- Slot / Score Display & Spin Button (7 cols) -->
+                    <div class="md:col-span-7 flex flex-col items-center justify-center">
+                        <!-- Digital LED Score Screen -->
+                        <div id="slot-screen" class="w-full bg-slate-950 rounded-2xl border-4 border-slate-700 py-4 px-3 mb-4 flex flex-col items-center justify-center relative shadow-[inset_0_0_30px_rgba(0,0,0,0.95)] min-h-[135px] sm:min-h-[155px]">
+                            <div id="result-emoji" class="text-3xl sm:text-4xl mb-1 h-10 flex items-center justify-center transition-transform">
+                                🎲
+                            </div>
+                            <div id="slot-number" class="text-6xl sm:text-7xl font-black tracking-tight text-amber-400 text-glow-gold leading-none">
+                                ?
+                            </div>
+                            <div id="result-caption" class="text-sm sm:text-base font-bold text-slate-300 mt-2 h-6 text-center">
+                                พร้อมวัดดวงหรือยัง? กดปุ่มเลย!
+                            </div>
+                        </div>
+
+                        <!-- Giant Spin Button -->
+                        <button id="spin-button" onclick="startRandomSpin()" 
+                            class="btn-spin w-full py-3.5 sm:py-4 px-6 rounded-2xl text-slate-950 font-black text-xl sm:text-2xl tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+                            <span class="text-2xl sm:text-3xl">⚡</span>
+                            <span>สุ่มคะแนน! (SPIN)</span>
+                            <span class="text-2xl sm:text-3xl">⚡</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GROUPS SELECTION & TEACHER MANUAL CONTROL GRID -->
+            <section class="bg-slate-900/75 backdrop-blur-md rounded-3xl p-4 sm:p-5 border border-slate-700/80 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-700/80">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl sm:text-2xl">👥</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-amber-300">
+                            เลือกกลุ่มเป้าหมาย & จัดการคะแนน
+                        </h2>
+                        <span id="total-groups-badge" class="bg-indigo-600/80 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
+                            6 กลุ่ม
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-400">
+                        💡 คลิกที่การ์ดเพื่อเลือกกลุ่ม • กด <span class="text-amber-300 font-bold">✏️</span> เพื่อแก้ไขคะแนน/ชื่อ
+                    </div>
+                </div>
+
+                <!-- Scrollable Grid Container for 2 up to 90+ groups -->
+                <div id="groups-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[480px] overflow-y-auto pr-1 py-1">
+                    <!-- Group cards dynamically rendered here -->
+                </div>
+            </section>
+        </div>
+
+        <!-- RIGHT SIDEBAR: REAL-TIME LEADERBOARD & RECENT HISTORY (4 cols on lg) -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+            
+            <!-- REAL-TIME LEADERBOARD -->
+            <section class="bg-gradient-to-b from-slate-900/95 to-indigo-950/90 backdrop-blur-md rounded-3xl p-4 sm:p-5 border-2 border-amber-500/60 shadow-2xl flex flex-col">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-amber-500/30">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🏆</span>
+                        <h2 class="text-lg sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-yellow-400">
+                            ตารางอันดับเรียลไทม์
+                        </h2>
+                    </div>
+                    <span class="text-xs font-bold text-amber-300/80 bg-amber-500/10 border border-amber-400/30 px-2 py-0.5 rounded-lg">
+                        อันดับ 1 - <span id="leaderboard-max-rank">6</span>
+                    </span>
+                </div>
+
+                <!-- Ranked List -->
+                <div id="leaderboard-list" class="flex flex-col gap-2 max-h-[380px] overflow-y-auto pr-1">
+                    <!-- Leaderboard rows dynamically rendered here -->
+                </div>
+            </section>
+
+            <!-- RECENT SPIN HISTORY LOG -->
+            <section class="bg-slate-900/85 backdrop-blur-md rounded-3xl p-4 sm:p-5 border border-slate-700/80 shadow-xl flex flex-col flex-grow">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">📜</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-cyan-300">
+                            ประวัติการสุ่ม & แก้ไขล่าสุด
+                        </h3>
+                    </div>
+                    <button onclick="clearHistory()" class="text-xs text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                        ล้างประวัติ
+                    </button>
+                </div>
+
+                <div id="history-list" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1 text-sm">
+                    <div class="text-slate-500 text-center py-6 text-xs">
+                        ยังไม่มีประวัติการสุ่มคะแนน
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER WITH MANDATORY CREDIT -->
+    <footer class="w-full bg-slate-950/90 border-t border-amber-500/30 py-3 px-4 sm:px-6 mt-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="text-slate-400">
+                ระบบบันทึกข้อมูลอัตโนมัติ • รองรับการแสดงผลหน้าชั้นเรียนและโปรเจกเตอร์
+            </div>
+            <div class="font-bold text-amber-300 bg-amber-500/10 border border-amber-400/40 px-4 py-1.5 rounded-full shadow-md">
+                ✨ จัดทำโดย คุณครูพี่น้องหนึ่ง สอนคณิต ฟิสิกส์ ✨
+            </div>
+        </div>
+    </footer>
+
+    <!-- TEACHER MANUAL SCORE & GROUP EDIT MODAL -->
+    <div id="edit-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_0_40px_rgba(245,158,11,0.4)] animate-pop">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+                <h3 class="text-xl font-black text-amber-300 flex items-center gap-2">
+                    <span>🛠️</span> จัดการคะแนนสำหรับครู
+                </h3>
+                <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center font-bold transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4">
+                <!-- Edit Group Name -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">ชื่อกลุ่ม (คลิกแก้ไขได้)</label>
+                    <input type="text" id="modal-group-name" 
+                        class="w-full bg-slate-800 border border-slate-600 focus:border-amber-400 rounded-xl px-3.5 py-2 text-white font-bold text-base focus:outline-none">
+                </div>
+
+                <!-- Current Score Display -->
+                <div class="bg-slate-950 rounded-2xl p-3 border border-indigo-500/40 flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-300">คะแนนปัจจุบัน:</span>
+                    <span id="modal-current-score" class="text-2xl font-black text-cyan-300">0</span>
+                </div>
+
+                <!-- Add / Subtract Custom Points -->
+                <div class="bg-slate-800/60 rounded-2xl p-3.5 border border-slate-700">
+                    <label class="block text-xs font-bold text-amber-300 mb-2">
+                        ➕ เพิ่ม (+) หรือ ➖ ลด (-) คะแนนตามตัวเลขที่ระบุ
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="modal-delta-input" placeholder="เช่น 10 หรือ 25" min="0"
+                            class="w-full bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-xl px-3 py-2 text-white font-extrabold text-center text-lg focus:outline-none">
+                        <button onclick="applyManualDelta(1)" 
+                            class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black px-4 py-2 rounded-xl shadow transition whitespace-nowrap cursor-pointer">
+                            + บวก
+                        </button>
+                        <button onclick="applyManualDelta(-1)" 
+                            class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black px-4 py-2 rounded-xl shadow transition whitespace-nowrap cursor-pointer">
+                            - ลบ
+                        </button>
+                    </div>
+                    <!-- Quick Preset Buttons -->
+                    <div class="grid grid-cols-6 gap-1.5 mt-2.5">
+                        <button onclick="quickDelta(5)" class="bg-emerald-900/70 hover:bg-emerald-700 text-emerald-300 text-xs font-bold py-1.5 rounded-lg border border-emerald-600/40 cursor-pointer">+5</button>
+                        <button onclick="quickDelta(10)" class="bg-emerald-900/70 hover:bg-emerald-700 text-emerald-300 text-xs font-bold py-1.5 rounded-lg border border-emerald-600/40 cursor-pointer">+10</button>
+                        <button onclick="quickDelta(20)" class="bg-emerald-900/70 hover:bg-emerald-700 text-emerald-300 text-xs font-bold py-1.5 rounded-lg border border-emerald-600/40 cursor-pointer">+20</button>
+                        <button onclick="quickDelta(-5)" class="bg-rose-900/70 hover:bg-rose-700 text-rose-300 text-xs font-bold py-1.5 rounded-lg border border-rose-600/40 cursor-pointer">-5</button>
+                        <button onclick="quickDelta(-10)" class="bg-rose-900/70 hover:bg-rose-700 text-rose-300 text-xs font-bold py-1.5 rounded-lg border border-rose-600/40 cursor-pointer">-10</button>
+                        <button onclick="quickDelta(-20)" class="bg-rose-900/70 hover:bg-rose-700 text-rose-300 text-xs font-bold py-1.5 rounded-lg border border-rose-600/40 cursor-pointer">-20</button>
+                    </div>
+                </div>
+
+                <!-- Set Exact Score (=) -->
+                <div class="bg-slate-800/60 rounded-2xl p-3.5 border border-slate-700">
+                    <label class="block text-xs font-bold text-cyan-300 mb-2">
+                        🎯 ตั้งค่าคะแนนเป็นเท่าไหร่ก็ได้โดยตรง (=)
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="modal-exact-input" placeholder="ใส่เลขบวก, 0 หรือติดลบ"
+                            class="w-full bg-slate-900 border border-slate-600 focus:border-cyan-400 rounded-xl px-3 py-2 text-white font-extrabold text-center text-lg focus:outline-none">
+                        <button onclick="applyManualExact()" 
+                            class="bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-slate-950 font-black px-4 py-2 rounded-xl shadow transition whitespace-nowrap cursor-pointer">
+                            ตั้งค่า (=)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-end gap-2">
+                <button onclick="saveGroupNameAndClose()" 
+                    class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl shadow-lg transition cursor-pointer">
+                    บันทึกชื่อและปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESET CONFIRMATION MODAL (No confirm() used!) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop text-center">
+            <div class="text-5xl mb-3">⚠️</div>
+            <h3 class="text-xl font-black text-white mb-2">เริ่มเกมใหม่ทั้งหมด?</h3>
+            <p class="text-sm text-slate-300 mb-5">
+                คะแนนของทุกกลุ่มจะถูกรีเซ็ตกลับเป็น <span class="text-amber-300 font-bold">0 คะแนน</span> และล้างประวัติการสุ่มทั้งหมด
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" 
+                    class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button onclick="confirmResetAll()" 
+                    class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-black py-2.5 rounded-xl shadow-lg transition cursor-pointer">
+                    ยืนยันรีเซ็ต
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC: Web Audio API, Game State, Confetti & UI -->
+    <script>
+        // =========================================================================
+        // 1. WEB AUDIO API SOUND ENGINE (Synthesized Game Show Sound Effects)
+        // =========================================================================
+        class GameShowAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // Crisp mechanical tick during number rolling
+            playTick(pitchMultiplier = 1) {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520 * pitchMultiplier, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+
+            // Celebration Fanfare for Positive Points (+1 to +100)
+            playVictoryFanfare(isJackpot = false) {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                // Major arpeggio notes (C5, E5, G5, C6, E6)
+                const notes = isJackpot 
+                    ? [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98] 
+                    : [523.25, 659.25, 783.99, 1046.50];
+                
+                notes.forEach((freq, idx) => {
+                    const startTime = now + idx * 0.09;
+                    const duration = idx === notes.length - 1 ? 0.55 : 0.16;
+
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    // Lowpass filter to make sawtooth sound warm like brass
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(2400, startTime);
+
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.linearRampToValueAtTime(0.22, startTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(startTime);
+                    osc.stop(startTime + duration + 0.02);
+                });
+            }
+
+            // Sad Trombone / Wah-Wah-Wah-Waaah for Negative Points (-1 to -100)
+            playSadTrombone() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                // Classic descending chromatic brass notes: D4 -> C#4 -> C4 -> B3 (with pitch droop)
+                const steps = [
+                    { freq: 293.66, time: 0.0, dur: 0.28, slide: false },
+                    { freq: 277.18, time: 0.30, dur: 0.28, slide: false },
+                    { freq: 261.63, time: 0.60, dur: 0.28, slide: false },
+                    { freq: 246.94, time: 0.90, dur: 0.85, slide: true }
+                ];
+
+                steps.forEach(step => {
+                    const startTime = now + step.time;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const filter = this.ctx.createBiquadFilter();
+
+                    osc.type = 'sawtooth';
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1100, startTime);
+
+                    osc.frequency.setValueAtTime(step.freq, startTime);
+                    if (step.slide) {
+                        // Dramatic downward droop + vibrato
+                        osc.frequency.linearRampToValueAtTime(step.freq * 0.82, startTime + step.dur);
+                    }
+
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.linearRampToValueAtTime(0.25, startTime + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + step.dur);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(startTime);
+                    osc.stop(startTime + step.dur + 0.03);
+                });
+            }
+
+            // Neutral Blip for 0 Points
+            playZeroBlip() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(350, now);
+                osc.frequency.setValueAtTime(350, now + 0.15);
+
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.36);
+            }
+
+            // Soft click UI feedback
+            playSelect() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(680, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            }
+        }
+
+        const audioEngine = new GameShowAudio();
+
+        // =========================================================================
+        // 2. CONFETTI PARTICLE SYSTEM
+        // =========================================================================
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+        resizeConfettiCanvas();
+
+        function launchConfetti(count = 90) {
+            const colors = ['#facc15', '#f43f5e', '#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
+            for (let i = 0; i < count; i++) {
+                confettiParticles.push({
+                    x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+                    y: confettiCanvas.height * 0.45,
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: (Math.random() - 1.15) * 16,
+                    size: Math.random() * 9 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    gravity: 0.42,
+                    alpha: 1
+                });
+            }
+            if (!confettiAnimId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                const p = confettiParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.98;
+                p.rotation += p.rotSpeed;
+                p.alpha -= 0.012;
+
+                if (p.alpha <= 0 || p.y > confettiCanvas.height + 20) {
+                    confettiParticles.splice(i, 1);
+                    continue;
+                }
+
+                confettiCtx.save();
+                confettiCtx.globalAlpha = p.alpha;
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rotation * Math.PI) / 180);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                confettiCtx.restore();
+            }
+
+            if (confettiParticles.length > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimId = null;
+            }
+        }
+
+        // =========================================================================
+        // 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+        // =========================================================================
+        const STORAGE_KEY = 'krunoong_gameshow_scoreboard_v1';
+
+        let state = {
+            groups: [],
+            selectedGroupId: 1,
+            history: [],
+            isSpinning: false,
+            editingGroupId: null
+        };
+
+        function initState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed.groups) && parsed.groups.length >= 2) {
+                        state.groups = parsed.groups;
+                        state.selectedGroupId = parsed.selectedGroupId || state.groups[0].id;
+                        state.history = Array.isArray(parsed.history) ? parsed.history : [];
+                        document.getElementById('group-count-input').value = state.groups.length;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+            // Default 6 groups
+            createGroups(6, false);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    groups: state.groups,
+                    selectedGroupId: state.selectedGroupId,
+                    history: state.history.slice(0, 50)
+                }));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
+
+        function createGroups(count, preserveExisting = true) {
+            const validCount = Math.max(2, Math.min(150, parseInt(count) || 6));
+            document.getElementById('group-count-input').value = validCount;
+
+            const newGroups = [];
+            for (let i = 1; i <= validCount; i++) {
+                const existing = preserveExisting ? state.groups.find(g => g.id === i) : null;
+                newGroups.push({
+                    id: i,
+                    name: existing ? existing.name : `กลุ่ม ${i}`,
+                    score: existing ? existing.score : 0
+                });
+            }
+
+            state.groups = newGroups;
+            if (!state.groups.some(g => g.id === state.selectedGroupId)) {
+                state.selectedGroupId = state.groups[0].id;
+            }
+            saveState();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 4. UI NOTIFICATIONS (TOAST)
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-800 border-amber-400 text-amber-200';
+            if (type === 'success') bgClass = 'bg-emerald-900/95 border-emerald-400 text-emerald-100';
+            if (type === 'danger') bgClass = 'bg-rose-900/95 border-rose-400 text-rose-100';
+
+            toast.className = `px-4 py-2 rounded-full border-2 ${bgClass} font-bold text-sm shadow-2xl animate-pop`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        // =========================================================================
+        // 5. RANDOMIZER SPIN MECHANISM (-100 to +100)
+        // =========================================================================
+        function startRandomSpin() {
+            if (state.isSpinning) return;
+            const targetGroup = state.groups.find(g => g.id === state.selectedGroupId);
+            if (!targetGroup) {
+                showToast('กรุณาเลือกกลุ่มเป้าหมายก่อนสุ่ม!', 'danger');
+                return;
+            }
+
+            audioEngine.init();
+            state.isSpinning = true;
+
+            const spinBtn = document.getElementById('spin-button');
+            const slotNumberEl = document.getElementById('slot-number');
+            const resultEmojiEl = document.getElementById('result-emoji');
+            const resultCaptionEl = document.getElementById('result-caption');
+            const slotScreenEl = document.getElementById('slot-screen');
+
+            spinBtn.disabled = true;
+            slotScreenEl.className = 'w-full bg-slate-950 rounded-2xl border-4 border-amber-400 py-4 px-3 mb-4 flex flex-col items-center justify-center relative shadow-[0_0_30px_rgba(251,191,36,0.45)] min-h-[135px] sm:min-h-[155px]';
+            resultEmojiEl.textContent = '🎰';
+            resultCaptionEl.textContent = `กำลังสุ่มคะแนนให้ ${targetGroup.name}...`;
+            resultCaptionEl.className = 'text-sm sm:text-base font-bold text-amber-300 mt-2 h-6 text-center animate-pulse';
+
+            // Pre-calculate true random integer from -100 to +100 inclusive
+            const finalDelta = Math.floor(Math.random() * 201) - 100;
+
+            let step = 0;
+            const totalSteps = 28; // Suspenseful roll duration (~2.1 seconds)
+
+            function rollStep() {
+                step++;
+                // Generate fake rolling numbers (-100 to +100)
+                const fakeVal = Math.floor(Math.random() * 201) - 100;
+                const formattedFake = fakeVal > 0 ? `+${fakeVal}` : `${fakeVal}`;
+                
+                slotNumberEl.textContent = formattedFake;
+                if (fakeVal > 0) {
+                    slotNumberEl.className = 'text-6xl sm:text-7xl font-black tracking-tight text-emerald-400 leading-none';
+                } else if (fakeVal < 0) {
+                    slotNumberEl.className = 'text-6xl sm:text-7xl font-black tracking-tight text-rose-500 leading-none';
+                } else {
+                    slotNumberEl.className = 'text-6xl sm:text-7xl font-black tracking-tight text-amber-300 leading-none';
+                }
+
+                // Pitch rises slightly as it slows down
+                audioEngine.playTick(0.85 + (step / totalSteps) * 0.5);
+
+                if (step < totalSteps) {
+                    // Ease-out delay: fast at start, dramatic slow down at the end
+                    const delay = 35 + Math.pow(step / totalSteps, 2.4) * 145;
+                    setTimeout(rollStep, delay);
+                } else {
+                    finalizeSpinResult(targetGroup, finalDelta);
+                }
+            }
+
+            rollStep();
+        }
+
+        function finalizeSpinResult(targetGroup, delta) {
+            const spinBtn = document.getElementById('spin-button');
+            const slotNumberEl = document.getElementById('slot-number');
+            const resultEmojiEl = document.getElementById('result-emoji');
+            const resultCaptionEl = document.getElementById('result-caption');
+            const slotScreenEl = document.getElementById('slot-screen');
+            const appBody = document.getElementById('app-body');
+
+            // Update group score (allows negative scores)
+            targetGroup.score += delta;
+
+            const formattedDelta = delta > 0 ? `+${delta}` : `${delta}`;
+            slotNumberEl.textContent = formattedDelta;
+            slotNumberEl.classList.remove('animate-pop');
+            void slotNumberEl.offsetWidth; // trigger reflow
+
+            if (delta > 0) {
+                // POSITIVE SCORE CELEBRATION
+                const isJackpot = delta >= 75;
+                resultEmojiEl.textContent = isJackpot ? '🏆🎉🌟' : '🎉✨😄';
+                slotNumberEl.className = 'text-6xl sm:text-7xl font-black tracking-tight text-emerald-400 text-glow-green leading-none animate-pop';
+                slotScreenEl.className = 'w-full bg-emerald-950/60 rounded-2xl border-4 border-emerald-400 py-4 px-3 mb-4 flex flex-col items-center justify-center relative shadow-[0_0_35px_rgba(16,185,129,0.6)] min-h-[135px] sm:min-h-[155px]';
+                resultCaptionEl.textContent = isJackpot 
+                    ? `แจ็คพอตแตก! ${targetGroup.name} รับไปเต็มๆ ${formattedDelta} คะแนน!` 
+                    : `เย้! ${targetGroup.name} ได้รับเพิ่ม ${formattedDelta} คะแนน!`;
+                resultCaptionEl.className = 'text-sm sm:text-base font-extrabold text-emerald-300 mt-2 h-6 text-center';
+
+                audioEngine.playVictoryFanfare(isJackpot);
+                launchConfetti(isJackpot ? 150 : 80);
+
+            } else if (delta < 0) {
+                // NEGATIVE SCORE PENALTY
+                const isDisaster = delta <= -75;
+                resultEmojiEl.textContent = isDisaster ? '💥💀😱' : '📉😭💔';
+                slotNumberEl.className = 'text-6xl sm:text-7xl font-black tracking-tight text-rose-500 text-glow-red leading-none animate-pop';
+                slotScreenEl.className = 'w-full bg-rose-950/60 rounded-2xl border-4 border-rose-500 py-4 px-3 mb-4 flex flex-col items-center justify-center relative shadow-[0_0_35px_rgba(239,68,68,0.6)] min-h-[135px] sm:min-h-[155px]';
+                resultCaptionEl.textContent = isDisaster 
+                    ? `โอ้โห! ระเบิดลง ${targetGroup.name} โดนหักยับ ${formattedDelta} คะแนน!` 
+                    : `เสียใจด้วย! ${targetGroup.name} โดนลบ ${formattedDelta} คะแนน!`;
+                resultCaptionEl.className = 'text-sm sm:text-base font-extrabold text-rose-300 mt-2 h-6 text-center';
+
+                audioEngine.playSadTrombone();
+
+                // Screen shake effect
+                appBody.classList.remove('animate-shake');
+                void appBody.offsetWidth;
+                appBody.classList.add('animate-shake');
+
+            } else {
+                // ZERO SCORE NEUTRAL
+                resultEmojiEl.textContent = '😅🤷‍♂️💨';
+                slotNumberEl.className = 'text-6xl sm:text-7xl font-black tracking-tight text-amber-300 text-glow-gold leading-none animate-pop';
+                slotScreenEl.className = 'w-full bg-slate-900 rounded-2xl border-4 border-amber-400 py-4 px-3 mb-4 flex flex-col items-center justify-center relative shadow-[0_0_25px_rgba(251,191,36,0.4)] min-h-[135px] sm:min-h-[155px]';
+                resultCaptionEl.textContent = `รอดตัวไป! ${targetGroup.name} ได้ 0 คะแนน (ไม่เพิ่มไม่ลด)`;
+                resultCaptionEl.className = 'text-sm sm:text-base font-extrabold text-amber-200 mt-2 h-6 text-center';
+
+                audioEngine.playZeroBlip();
+            }
+
+            // Record to history log
+            addHistoryLog(targetGroup.name, delta, targetGroup.score, 'สุ่มวงล้อ');
+
+            state.isSpinning = false;
+            spinBtn.disabled = false;
+            saveState();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 6. TEACHER MANUAL SCORE CONTROLS & GROUP MANAGEMENT
+        // =========================================================================
+        function selectTargetGroup(groupId) {
+            if (state.isSpinning) return;
+            state.selectedGroupId = groupId;
+            audioEngine.playSelect();
+            saveState();
+            renderAll();
+        }
+
+        function applyGroupCount() {
+            if (state.isSpinning) return;
+            const input = document.getElementById('group-count-input');
+            const count = parseInt(input.value);
+            if (isNaN(count) || count < 2 || count > 150) {
+                showToast('กรุณาใส่จำนวนกลุ่มตั้งแต่ 2 ถึง 150 กลุ่ม', 'danger');
+                return;
+            }
+            createGroups(count, true);
+            showToast(`อัปเดตกระดานเป็น ${count} กลุ่มเรียบร้อย!`, 'success');
+        }
+
+        function openEditModal(event, groupId) {
+            event.stopPropagation(); // Prevent triggering card selection
+            if (state.isSpinning) return;
+
+            const group = state.groups.find(g => g.id === groupId);
+            if (!group) return;
+
+            state.editingGroupId = groupId;
+            document.getElementById('modal-group-name').value = group.name;
+            document.getElementById('modal-current-score').textContent = group.score;
+            document.getElementById('modal-delta-input').value = '';
+            document.getElementById('modal-exact-input').value = group.score;
+
+            const modal = document.getElementById('edit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            state.editingGroupId = null;
+        }
+
+        function applyManualDelta(sign) {
+            const group = state.groups.find(g => g.id === state.editingGroupId);
+            if (!group) return;
+
+            const rawVal = parseInt(document.getElementById('modal-delta-input').value);
+            if (isNaN(rawVal) || rawVal === 0) {
+                showToast('กรุณาพิมพ์ตัวเลขคะแนนที่ต้องการเพิ่มหรือลด', 'danger');
+                return;
+            }
+
+            const delta = Math.abs(rawVal) * sign;
+            group.score += delta;
+
+            // Update modal name too if changed
+            const newName = document.getElementById('modal-group-name').value.trim();
+            if (newName) group.name = newName;
+
+            document.getElementById('modal-current-score').textContent = group.score;
+            document.getElementById('modal-exact-input').value = group.score;
+            document.getElementById('modal-delta-input').value = '';
+
+            addHistoryLog(group.name, delta, group.score, 'ครูแก้ไข');
+            if (delta > 0) audioEngine.playVictoryFanfare(false);
+            else audioEngine.playSadTrombone();
+
+            saveState();
+            renderAll();
+            showToast(`${group.name}: ${delta > 0 ? '+' + delta : delta} คะแนน`, delta > 0 ? 'success' : 'danger');
+        }
+
+        function quickDelta(delta) {
+            const group = state.groups.find(g => g.id === state.editingGroupId);
+            if (!group) return;
+
+            group.score += delta;
+            const newName = document.getElementById('modal-group-name').value.trim();
+            if (newName) group.name = newName;
+
+            document.getElementById('modal-current-score').textContent = group.score;
+            document.getElementById('modal-exact-input').value = group.score;
+
+            addHistoryLog(group.name, delta, group.score, 'ครูแก้ไขด่วน');
+            if (delta > 0) audioEngine.playVictoryFanfare(false);
+            else audioEngine.playSadTrombone();
+
+            saveState();
+            renderAll();
+            showToast(`${group.name}: ${delta > 0 ? '+' + delta : delta} คะแนน`, delta > 0 ? 'success' : 'danger');
+        }
+
+        function applyManualExact() {
+            const group = state.groups.find(g => g.id === state.editingGroupId);
+            if (!group) return;
+
+            const exactVal = parseInt(document.getElementById('modal-exact-input').value);
+            if (isNaN(exactVal)) {
+                showToast('กรุณาใส่ตัวเลขที่ถูกต้อง', 'danger');
+                return;
+            }
+
+            const diff = exactVal - group.score;
+            group.score = exactVal;
+
+            const newName = document.getElementById('modal-group-name').value.trim();
+            if (newName) group.name = newName;
+
+            document.getElementById('modal-current-score').textContent = group.score;
+
+            addHistoryLog(group.name, diff, group.score, `ครูตั้งค่าเป็น ${exactVal}`);
+            audioEngine.playSelect();
+
+            saveState();
+            renderAll();
+            showToast(`ตั้งค่าคะแนน ${group.name} เป็น ${exactVal} คะแนน`, 'success');
+        }
+
+        function saveGroupNameAndClose() {
+            const group = state.groups.find(g => g.id === state.editingGroupId);
+            if (group) {
+                const newName = document.getElementById('modal-group-name').value.trim();
+                if (newName && newName !== group.name) {
+                    group.name = newName;
+                    saveState();
+                    renderAll();
+                    showToast(`เปลี่ยนชื่อเป็น "${newName}" เรียบร้อย`, 'success');
+                }
+            }
+            closeEditModal();
+        }
+
+        // Reset All Modal Controls
+        function openResetModal() {
+            if (state.isSpinning) return;
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAll() {
+            state.groups.forEach(g => g.score = 0);
+            state.history = [];
+            document.getElementById('slot-number').textContent = '?';
+            document.getElementById('slot-number').className = 'text-6xl sm:text-7xl font-black tracking-tight text-amber-400 text-glow-gold leading-none';
+            document.getElementById('result-emoji').textContent = '🎲';
+            document.getElementById('result-caption').textContent = 'รีเซ็ตคะแนนแล้ว! พร้อมเริ่มเกมใหม่';
+            document.getElementById('result-caption').className = 'text-sm sm:text-base font-bold text-slate-300 mt-2 h-6 text-center';
+            
+            closeResetModal();
+            saveState();
+            renderAll();
+            showToast('รีเซ็ตคะแนนทุกกลุ่มเป็น 0 เรียบร้อย!', 'success');
+        }
+
+        // Sound Mute Toggle
+        function toggleSound() {
+            audioEngine.muted = !audioEngine.muted;
+            const btn = document.getElementById('sound-toggle-btn');
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+
+            if (audioEngine.muted) {
+                btn.className = 'bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-300 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-slate-500 shadow transition flex items-center gap-1.5 cursor-pointer';
+                icon.textContent = '🔇';
+                label.textContent = 'ปิดเสียง';
+            } else {
+                btn.className = 'bg-emerald-600/90 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-emerald-300/50 shadow transition flex items-center gap-1.5 cursor-pointer';
+                icon.textContent = '🔊';
+                label.textContent = 'เปิดเสียง';
+                audioEngine.playSelect();
+            }
+        }
+
+        // History Log Helpers
+        function addHistoryLog(groupName, delta, newTotal, source) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            state.history.unshift({
+                groupName,
+                delta,
+                newTotal,
+                source,
+                time: timeStr
+            });
+            if (state.history.length > 50) {
+                state.history.pop();
+            }
+        }
+
+        function clearHistory() {
+            state.history = [];
+            saveState();
+            renderHistory();
+            showToast('ล้างประวัติเรียบร้อย', 'info');
+        }
+
+        // =========================================================================
+        // 7. RENDERING FUNCTIONS (Target Banner, Group Cards, Leaderboard, History)
+        // =========================================================================
+        function renderAll() {
+            renderTargetBanner();
+            renderGroupCards();
+            renderLeaderboard();
+            renderHistory();
+        }
+
+        function renderTargetBanner() {
+            const target = state.groups.find(g => g.id === state.selectedGroupId) || state.groups[0];
+            if (!target) return;
+
+            document.getElementById('target-group-name').textContent = target.name;
+            const scoreEl = document.getElementById('target-group-score');
+            scoreEl.textContent = target.score;
+            if (target.score > 0) {
+                scoreEl.className = 'text-emerald-400 text-xl sm:text-2xl font-black';
+            } else if (target.score < 0) {
+                scoreEl.className = 'text-rose-400 text-xl sm:text-2xl font-black';
+            } else {
+                scoreEl.className = 'text-cyan-300 text-xl sm:text-2xl font-black';
+            }
+        }
+
+        function renderGroupCards() {
+            const grid = document.getElementById('groups-grid');
+            document.getElementById('total-groups-badge').textContent = `${state.groups.length} กลุ่ม`;
+
+            // Compute current rank map to show small rank badge on each card
+            const sorted = [...state.groups].sort((a, b) => b.score - a.score || a.id - b.id);
+            const rankMap = new Map();
+            sorted.forEach((g, idx) => rankMap.set(g.id, idx + 1));
+
+            grid.innerHTML = state.groups.map(group => {
+                const isSelected = group.id === state.selectedGroupId;
+                const rank = rankMap.get(group.id);
+                
+                let scoreColor = 'text-white';
+                if (group.score > 0) scoreColor = 'text-emerald-400';
+                else if (group.score < 0) scoreColor = 'text-rose-400';
+
+                let rankBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">อันดับ ${rank}</span>`;
+                if (rank === 1) rankBadge = `<span class="text-[11px] font-black px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40">👑 อันดับ 1</span>`;
+                else if (rank === 2) rankBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-300/20 text-slate-200">🥈 อันดับ 2</span>`;
+                else if (rank === 3) rankBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300">🥉 อันดับ 3</span>`;
+
+                return `
+                    <div onclick="selectTargetGroup(${group.id})" 
+                        class="group-card ${isSelected ? 'selected-target' : ''} rounded-2xl p-3 cursor-pointer flex flex-col justify-between relative">
+                        
+                        <!-- Top Row: Rank & Teacher Edit Button -->
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            ${rankBadge}
+                            <button onclick="openEditModal(event, ${group.id})" 
+                                class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-amber-500 text-slate-300 hover:text-slate-950 flex items-center justify-center text-xs transition border border-slate-600/60 cursor-pointer"
+                                title="ครูแก้ไขคะแนน / เปลี่ยนชื่อกลุ่ม">
+                                ✏️
+                            </button>
+                        </div>
+
+                        <!-- Middle: Group Name -->
+                        <div class="font-extrabold text-sm sm:text-base text-slate-100 truncate my-0.5" title="${escapeHtml(group.name)}">
+                            ${escapeHtml(group.name)}
+                        </div>
+
+                        <!-- Bottom: Score & Target Tag -->
+                        <div class="flex items-end justify-between mt-1 pt-1.5 border-t border-slate-700/60">
+                            <div class="text-2xl sm:text-3xl font-black ${scoreColor} leading-none">
+                                ${group.score}
+                            </div>
+                            ${isSelected 
+                                ? '<span class="text-[10px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full animate-pulse">🎯 เป้าหมาย</span>' 
+                                : '<span class="text-[10px] text-slate-500">คลิกเลือก</span>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLeaderboard() {
+            const list = document.getElementById('leaderboard-list');
+            document.getElementById('leaderboard-max-rank').textContent = state.groups.length;
+
+            // Sort descending by score; tie-breaker by group id ascending
+            const rankedGroups = [...state.groups].sort((a, b) => b.score - a.score || a.id - b.id);
+
+            list.innerHTML = rankedGroups.map((group, index) => {
+                const rank = index + 1;
+                let rowStyle = 'bg-slate-800/60 border-slate-700/60';
+                let medal = `<span class="w-7 h-7 rounded-full bg-slate-700 text-slate-300 font-extrabold text-xs flex items-center justify-center">${rank}</span>`;
+
+                if (rank === 1) {
+                    rowStyle = 'bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-slate-800/80 border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.25)]';
+                    medal = `<span class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 text-slate-950 font-black text-base flex items-center justify-center shadow">👑</span>`;
+                } else if (rank === 2) {
+                    rowStyle = 'bg-gradient-to-r from-slate-300/20 to-slate-800/80 border-slate-300/60';
+                    medal = `<span class="w-7 h-7 rounded-full bg-gradient-to-br from-slate-100 to-slate-400 text-slate-950 font-black text-sm flex items-center justify-center shadow">🥈</span>`;
+                } else if (rank === 3) {
+                    rowStyle = 'bg-gradient-to-r from-orange-500/20 to-slate-800/80 border-orange-400/60';
+                    medal = `<span class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-600 to-orange-700 text-white font-black text-sm flex items-center justify-center shadow">🥉</span>`;
+                }
+
+                let scoreTextClass = 'text-white';
+                if (group.score > 0) scoreTextClass = 'text-emerald-400';
+                else if (group.score < 0) scoreTextClass = 'text-rose-400';
+
+                return `
+                    <div onclick="selectTargetGroup(${group.id})" 
+                        class="flex items-center justify-between px-3 py-2 rounded-xl border ${rowStyle} hover:brightness-110 transition cursor-pointer">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${medal}
+                            <div class="truncate">
+                                <div class="font-bold text-sm sm:text-base text-slate-100 truncate">
+                                    ${escapeHtml(group.name)}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="font-black text-lg sm:text-xl ${scoreTextClass} ml-2 whitespace-nowrap">
+                            ${group.score} <span class="text-[11px] font-normal text-slate-400">คะแนน</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('history-list');
+            if (state.history.length === 0) {
+                historyList.innerHTML = `
+                    <div class="text-slate-500 text-center py-6 text-xs">
+                        ยังไม่มีประวัติการสุ่มคะแนน
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = state.history.map(item => {
+                const isPos = item.delta > 0;
+                const isNeg = item.delta < 0;
+                const badgeClass = isPos 
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' 
+                    : (isNeg ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+                const deltaStr = item.delta > 0 ? `+${item.delta}` : `${item.delta}`;
+
+                return `
+                    <div class="flex items-center justify-between bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                        <div class="min-w-0 pr-2">
+                            <span class="font-bold text-slate-200">${escapeHtml(item.groupName)}</span>
+                            <span class="text-slate-500 ml-1">(${item.source})</span>
+                            <div class="text-[10px] text-slate-500">${item.time} • รวมเป็น ${item.newTotal}</div>
+                        </div>
+                        <span class="font-black px-2.5 py-1 rounded-lg border ${badgeClass} whitespace-nowrap">
+                            ${deltaStr}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Allow pressing Spacebar to Spin when not typing in an input field
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                startRandomSpin();
+            }
+        });
+
+        // Initialize on Window Load
+        window.onload = function() {
+            initState();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
