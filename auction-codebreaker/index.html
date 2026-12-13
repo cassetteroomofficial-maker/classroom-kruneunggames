@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auction Codebreaker - ระบบเกมประมูลถอดรหัสลับ (ครูหนึ่ง)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & ReactDOM CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for In-Browser JSX Compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      touch-action: manipulation;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- Sound Effects Synthesizer ---
+    const playSound = (type) => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === 'bid') {
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'reveal') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'win') {
+          osc.type = 'sine';
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.1);
+            g.gain.setValueAtTime(0.3, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, now + (i + 1) * 0.25);
+            o.start(now + i * 0.1);
+            o.stop(now + (i + 1) * 0.25);
+          });
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.setValueAtTime(120, now + 0.1);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {}
+    };
+
+    // --- Team Presets (up to 12 teams) ---
+    const TEAM_PRESETS = [
+      { name: 'กลุ่มที่ 1 (มังกรแดง)', color: 'bg-red-500', text: 'text-red-400' },
+      { name: 'กลุ่มที่ 2 (อินทรีฟ้า)', color: 'bg-blue-500', text: 'text-blue-400' },
+      { name: 'กลุ่มที่ 3 (เสือเขียว)', color: 'bg-emerald-500', text: 'text-emerald-400' },
+      { name: 'กลุ่มที่ 4 (สิงโตทอง)', color: 'bg-amber-500', text: 'text-amber-400' },
+      { name: 'กลุ่มที่ 5 (ฟีนิกซ์ม่วง)', color: 'bg-purple-500', text: 'text-purple-400' },
+      { name: 'กลุ่มที่ 6 (วาฬคราม)', color: 'bg-cyan-500', text: 'text-cyan-400' },
+      { name: 'กลุ่มที่ 7 (หมาป่าส้ม)', color: 'bg-orange-500', text: 'text-orange-400' },
+      { name: 'กลุ่มที่ 8 (แพนด้าชมพู)', color: 'bg-pink-500', text: 'text-pink-400' },
+      { name: 'กลุ่มที่ 9 (กริฟฟินเทา)', color: 'bg-slate-400', text: 'text-slate-300' },
+      { name: 'กลุ่มที่ 10 (ฉลามดำ)', color: 'bg-zinc-600', text: 'text-zinc-300' },
+      { name: 'กลุ่มที่ 11 (ยูนิคอร์นขาว)', color: 'bg-indigo-400', text: 'text-indigo-300' },
+      { name: 'กลุ่มที่ 12 (จากัวร์มรกต)', color: 'bg-teal-500', text: 'text-teal-400' }
+    ];
+
+    // --- SVG Icons ---
+    const IconFlame = () => <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2c1.1 2.3 2.5 4.5 4.5 6.5 2.1 2.1 3.5 4.8 3.5 7.8A8 8 0 0 1 4 16.3C4 11.5 8 7 12 2z"/></svg>;
+    const IconLock = () => <svg className="w-3.5 h-3.5 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
+    const IconEye = () => <svg className="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>;
+    const IconEyeOff = () => <svg className="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>;
+    const IconBook = () => <svg className="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>;
+    const IconCoins = () => <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18.1"/><path d="M7 6h1v4H7z"/></svg>;
+    const IconTrophy = () => <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>;
+    const IconCheck = () => <svg className="w-4 h-4 stroke-current fill-none stroke-3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>;
+    const IconX = () => <svg className="w-5 h-5 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
+    const IconUsers = () => <svg className="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+    const IconChart = () => <svg className="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>;
+    const IconRotate = () => <svg className="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>;
+    const IconSparkles = () => <svg className="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>;
+
+    function App() {
+      // --- Game Settings ---
+      const [teamCount, setTeamCount] = useState(6);
+      const [digitMode, setDigitMode] = useState(2); // 2, 3, or 4 digits
+      const [digitRange, setDigitRange] = useState('1-6');
+      const [startingCoins, setStartingCoins] = useState(20);
+      const [infoUnlockFee, setInfoUnlockFee] = useState(1);
+      const [cashbackRate, setCashbackRate] = useState(50);
+
+      // --- Game State ---
+      const [secretCode, setSecretCode] = useState([]);
+      const [isSecretVisible, setIsSecretVisible] = useState(false);
+      const [teams, setTeams] = useState([]);
+      const [rounds, setRounds] = useState([]);
+      const [soundEnabled, setSoundEnabled] = useState(true);
+      const [activeTab, setActiveTab] = useState('play');
+
+      // --- Modals State ---
+      const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
+      const [isModalOpen, setIsModalOpen] = useState(false);
+      const [latestRoundResult, setLatestRoundResult] = useState(null);
+      const [gameWinner, setGameWinner] = useState(null);
+      const [toastMsg, setToastMsg] = useState(null);
+
+      // --- Current Round Input State ---
+      const [winningTeamId, setWinningTeamId] = useState(1);
+      const [bidAmount, setBidAmount] = useState(2);
+      const [guessDigits, setGuessDigits] = useState(['', '']);
+      const [paywallBuyers, setPaywallBuyers] = useState([]);
+
+      const showToast = (msg) => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(null), 3000);
+      };
+
+      // Initialize Game Teams & Secret Code (Ensures No Duplicates)
+      const startNewGame = () => {
+        let availableNums = [];
+        if (digitRange === '1-6') availableNums = [1, 2, 3, 4, 5, 6];
+        else if (digitRange === '1-9') availableNums = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        else availableNums = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+        // Shuffle and take 'digitMode' unique digits
+        const shuffled = [...availableNums].sort(() => 0.5 - Math.random());
+        const generated = shuffled.slice(0, digitMode);
+        setSecretCode(generated);
+        setIsSecretVisible(false);
+
+        const initialTeams = Array.from({ length: teamCount }, (_, i) => ({
+          id: i + 1,
+          name: TEAM_PRESETS[i % TEAM_PRESETS.length].name,
+          coins: startingCoins,
+          totalBidsSpent: 0,
+          cluesBought: 0,
+          totalCashback: 0,
+          bidsWonCount: 0,
+          color: TEAM_PRESETS[i % TEAM_PRESETS.length].color,
+          textColor: TEAM_PRESETS[i % TEAM_PRESETS.length].text
+        }));
+
+        setTeams(initialTeams);
+        setRounds([]);
+        setWinningTeamId(initialTeams[0]?.id || 1);
+        setBidAmount(2);
+        setGuessDigits(Array(digitMode).fill(''));
+        setPaywallBuyers([]);
+        setLatestRoundResult(null);
+        setGameWinner(null);
+        setIsModalOpen(false);
+
+        if (soundEnabled) playSound('reveal');
+      };
+
+      useEffect(() => {
+        startNewGame();
+      }, [digitMode, teamCount, digitRange, startingCoins]);
+
+      const handleDigitChange = (index, value) => {
+        const val = value.replace(/[^0-9]/g, '');
+        const newDigits = [...guessDigits];
+        newDigits[index] = val ? parseInt(val, 10) : '';
+        setGuessDigits(newDigits);
+      };
+
+      const insertDigitToFirstEmpty = (num) => {
+        const emptyIndex = guessDigits.findIndex(d => d === '');
+        if (emptyIndex !== -1) {
+          const newDigits = [...guessDigits];
+          newDigits[emptyIndex] = num;
+          setGuessDigits(newDigits);
+          if (soundEnabled) playSound('bid');
+        }
+      };
+
+      const clearDigits = () => {
+        setGuessDigits(Array(digitMode).fill(''));
+      };
+
+      const toggleBuyer = (teamId) => {
+        if (teamId === winningTeamId) return;
+        setPaywallBuyers(prev => 
+          prev.includes(teamId) ? prev.filter(id => id !== teamId) : [...prev, teamId]
+        );
+        if (soundEnabled) playSound('bid');
+      };
+
+      // Strict Bulls & Cows Logic (Unique Digits)
+      const calculateResult = (guess) => {
+        let bulls = 0; // ถูกที่ (ถูกทั้งเลขและตำแหน่ง)
+        let cows = 0;  // ถูกตัว (มีเลขนี้แต่ผิดตำแหน่ง)
+        for (let i = 0; i < digitMode; i++) {
+          if (guess[i] === secretCode[i]) {
+            bulls++;
+          } else if (secretCode.includes(guess[i])) {
+            cows++;
+          }
+        }
+        return { bulls, cows };
+      };
+
+      const submitRound = (isFinalAttempt = false) => {
+        const parsedGuess = guessDigits.map(d => Number(d));
+        if (parsedGuess.some(d => isNaN(d) || d === '')) {
+          showToast(`คุณครูครับ กรุณากรอกตัวเลขให้ครบ ${digitMode} หลักก่อนกดส่งครับ!`);
+          if (soundEnabled) playSound('error');
+          return;
+        }
+
+        // Strict Check: Digits must not repeat
+        const uniqueDigits = new Set(parsedGuess);
+        if (uniqueDigits.size !== digitMode) {
+          showToast('กฎเหล็ก: ตัวเลขแต่ละหลักต้องไม่ซ้ำกันครับ!');
+          if (soundEnabled) playSound('error');
+          return;
+        }
+
+        const winner = teams.find(t => t.id === winningTeamId);
+        if (!winner) return;
+
+        if (winner.coins < bidAmount) {
+          showToast(`กลุ่ม ${winner.name} มีเหรียญไม่พอจ่ายค่าประมูล (${winner.coins}/${bidAmount} เหรียญ)`);
+          if (soundEnabled) playSound('error');
+          return;
+        }
+
+        for (const buyerId of paywallBuyers) {
+          const buyer = teams.find(t => t.id === buyerId);
+          if (buyer && buyer.coins < infoUnlockFee) {
+            showToast(`กลุ่ม ${buyer.name} มีเหรียญไม่พอซื้อข้อมูล (${buyer.coins}/${infoUnlockFee} เหรียญ)`);
+            if (soundEnabled) playSound('error');
+            return;
+          }
+        }
+
+        const { bulls, cows } = calculateResult(parsedGuess);
+        const isFullCorrect = bulls === digitMode;
+
+        // 50% Cashback if at least 1 Bull
+        let cashbackAmount = 0;
+        if (bulls >= 1 && cashbackRate > 0) {
+          cashbackAmount = Math.floor((bidAmount * cashbackRate) / 100);
+        }
+
+        setTeams(prevTeams => prevTeams.map(team => {
+          if (team.id === winningTeamId) {
+            const netCost = bidAmount - cashbackAmount;
+            return {
+              ...team,
+              coins: Math.max(0, team.coins - netCost),
+              totalBidsSpent: team.totalBidsSpent + bidAmount,
+              totalCashback: team.totalCashback + cashbackAmount,
+              bidsWonCount: team.bidsWonCount + 1,
+            };
+          }
+          if (paywallBuyers.includes(team.id)) {
+            return {
+              ...team,
+              coins: Math.max(0, team.coins - infoUnlockFee),
+              cluesBought: team.cluesBought + 1,
+            };
+          }
+          return team;
+        }));
+
+        const newRound = {
+          roundNum: rounds.length + 1,
+          teamId: winningTeamId,
+          teamName: winner.name,
+          teamColor: winner.color,
+          bidAmount,
+          guess: parsedGuess,
+          bulls,
+          cows,
+          cashbackAmount,
+          buyers: [...paywallBuyers],
+          isFinalAttempt,
+          isFullCorrect
+        };
+
+        setRounds(prev => [newRound, ...prev]);
+        setLatestRoundResult(newRound);
+        setIsModalOpen(true);
+
+        if (isFullCorrect) {
+          setGameWinner(winner);
+          if (soundEnabled) playSound('win');
+        } else {
+          if (soundEnabled) playSound('reveal');
+        }
+
+        setGuessDigits(Array(digitMode).fill(''));
+        setPaywallBuyers([]);
+      };
+
+      const grantMathBonus = (teamId) => {
+        setTeams(prev => prev.map(t => t.id === teamId ? { ...t, coins: t.coins + 2 } : t));
+        showToast('เติม +2 เหรียญเควสต์สำเร็จ!');
+        if (soundEnabled) playSound('bid');
+      };
+
+      const adjustCoins = (teamId, delta) => {
+        setTeams(prev => prev.map(t => t.id === teamId ? { ...t, coins: Math.max(0, t.coins + delta) } : t));
+      };
+
+      const inputNumbersList = useMemo(() => {
+        if (digitRange === '1-6') return [1, 2, 3, 4, 5, 6];
+        if (digitRange === '1-9') return [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      }, [digitRange]);
+
+      return (
+        <div className="min-h-screen bg-slate-950 text-slate-100 font-sans pb-12 select-none">
+          
+          {/* Toast Notification */}
+          {toastMsg && (
+            <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white font-bold text-sm px-4 py-2.5 rounded-2xl shadow-2xl border border-red-400 animate-bounce">
+              ⚠️ {toastMsg}
+            </div>
+          )}
+
+          {/* --- TOP APP BAR --- */}
+          <header className="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-30 shadow-md">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              
+              <div className="flex items-center gap-3">
+                <div className="bg-gradient-to-tr from-amber-500 to-yellow-300 p-2 rounded-xl text-slate-950 font-black flex items-center justify-center shadow-lg shadow-amber-500/20">
+                  <IconFlame />
+                </div>
+                <div>
+                  <h1 className="text-lg font-black tracking-tight text-white flex items-center gap-2">
+                    Auction Codebreaker
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                      {digitMode} หลัก (ช่วง {digitRange})
+                    </span>
+                  </h1>
+                  <p className="text-xs text-slate-400 font-medium">ระบบสำหรับครูหนึ่ง • รอบที่ {rounds.length + 1}</p>
+                </div>
+              </div>
+
+              {/* Secret Code Cockpit */}
+              <div className="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl shadow-inner">
+                <span className="text-xs font-bold text-slate-400 flex items-center gap-1">
+                  <IconLock /> รหัสลับ:
+                </span>
+                <div className="flex gap-1">
+                  {secretCode.map((digit, idx) => (
+                    <span 
+                      key={idx} 
+                      className="w-7 h-7 flex items-center justify-center font-black text-sm bg-slate-950 text-amber-400 rounded-lg border border-amber-500/40 shadow"
+                    >
+                      {isSecretVisible ? digit : '•'}
+                    </span>
+                  ))}
+                </div>
+                <button 
+                  onClick={() => setIsSecretVisible(!isSecretVisible)}
+                  className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-700 transition"
+                  title={isSecretVisible ? "ซ่อนรหัส" : "แอบดูรหัส"}
+                >
+                  {isSecretVisible ? <IconEyeOff /> : <IconEye />}
+                </button>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={() => setIsRulesModalOpen(true)}
+                  className="px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition active:scale-95"
+                >
+                  <IconBook />
+                  คำอธิบายเกม
+                </button>
+
+                <button
+                  onClick={() => setActiveTab(activeTab === 'dashboard' ? 'play' : 'dashboard')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+                    activeTab === 'dashboard' ? 'bg-amber-500 text-slate-950 font-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  <IconChart />
+                  สรุปสถิติ
+                </button>
+
+                <button
+                  onClick={() => {
+                    if (confirm('ต้องการเริ่มเกมใหม่และสุ่มตัวเลขใหม่ทั้งหมดใช่หรือไม่?')) {
+                      startNewGame();
+                    }
+                  }}
+                  className="p-2 rounded-xl bg-red-950/60 border border-red-800/50 text-red-300 hover:bg-red-900 transition"
+                  title="เริ่มเกมใหม่ (สุ่มเลขใหม่)"
+                >
+                  <IconRotate />
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* --- TOP SETTINGS BAR (TEAMS & DIGIT MODE SELECTOR) --- */}
+          <div className="bg-slate-900/90 border-b border-slate-800 py-2.5 px-4 shadow-inner space-y-2">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              
+              {/* Digit Mode Switcher (2, 3, 4 หลัก) */}
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-black text-amber-300">โหมดจำนวนหลัก:</span>
+                <div className="inline-flex bg-slate-950 p-0.5 rounded-xl border border-slate-800">
+                  <button
+                    onClick={() => setDigitMode(2)}
+                    className={`px-3 py-1 rounded-lg text-xs font-black transition ${
+                      digitMode === 2 ? 'bg-amber-400 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    2 หลัก (อนุบาล/ป.1-2)
+                  </button>
+                  <button
+                    onClick={() => setDigitMode(3)}
+                    className={`px-3 py-1 rounded-lg text-xs font-black transition ${
+                      digitMode === 3 ? 'bg-amber-400 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    3 หลัก (มาตรฐาน ป.3-6)
+                  </button>
+                  <button
+                    onClick={() => setDigitMode(4)}
+                    className={`px-3 py-1 rounded-lg text-xs font-black transition ${
+                      digitMode === 4 ? 'bg-amber-400 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    4 หลัก (ท้าทาย)
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Team Count */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs font-extrabold text-slate-300 mr-1 flex items-center gap-1">
+                  <IconUsers /> จำนวนกลุ่ม:
+                </span>
+                {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(num => (
+                  <button
+                    key={num}
+                    onClick={() => setTeamCount(num)}
+                    className={`px-2.5 py-0.5 rounded-lg text-xs font-black transition-all ${
+                      teamCount === num
+                        ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-300 shadow-md scale-105'
+                        : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                    }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* --- MAIN CONTENT CONTAINER --- */}
+          <main className="max-w-7xl mx-auto px-4 mt-6">
+            
+            {/* GAME WINNER BANNER */}
+            {gameWinner && (
+              <div className="mb-6 p-6 rounded-3xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 shadow-2xl flex items-center justify-between animate-bounce">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 bg-slate-950 text-amber-400 rounded-2xl flex items-center justify-center font-black text-2xl shadow-xl">
+                    <IconTrophy />
+                  </div>
+                  <div>
+                    <span className="text-xs font-black tracking-widest uppercase bg-slate-950 text-amber-300 px-3 py-1 rounded-full">
+                      🎉 ยินดีด้วย! ถอดรหัสสำเร็จ
+                    </span>
+                    <h2 className="text-2xl font-black mt-1">ผู้ชนะคือ: {gameWinner.name}</h2>
+                    <p className="text-sm font-bold text-slate-900">
+                      รหัสลับ {digitMode} หลักคือ [ {secretCode.join(' - ')} ] • ใช้ไปทั้งหมด {rounds.length} รอบ • เหลือ {gameWinner.coins} 🪙
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={startNewGame}
+                  className="px-6 py-3 bg-slate-950 text-amber-400 hover:bg-slate-900 rounded-xl font-black text-sm shadow-lg active:scale-95 transition"
+                >
+                  เริ่มกระดานใหม่
+                </button>
+              </div>
+            )}
+
+            {/* DASHBOARD TAB */}
+            {activeTab === 'dashboard' ? (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between bg-slate-900 p-4 rounded-2xl border border-slate-800">
+                  <h2 className="text-xl font-bold flex items-center gap-2 text-white">
+                    <IconChart /> สรุปผลคะแนนและเหรียญของแต่ละกลุ่ม
+                  </h2>
+                  <button 
+                    onClick={() => setActiveTab('play')}
+                    className="text-xs font-bold text-amber-400 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg"
+                  >
+                    ← กลับหน้าเล่นเกม
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {teams.map((team, idx) => {
+                    const netCoinDelta = team.coins - startingCoins;
+                    return (
+                      <div key={team.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm relative overflow-hidden">
+                        <div className={`absolute top-0 left-0 right-0 h-1.5 ${team.color}`} />
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <span className="text-xs text-slate-400 font-bold">อันดับ {idx + 1}</span>
+                            <h3 className="font-extrabold text-white text-base">{team.name}</h3>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-xl font-black text-amber-400 flex items-center gap-1 justify-end">
+                              <IconCoins /> {team.coins}
+                            </div>
+                            <span className={`text-[11px] font-bold ${netCoinDelta >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                              {netCoinDelta >= 0 ? `+${netCoinDelta}` : netCoinDelta} จากเริ่มต้น
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 bg-slate-950/70 p-2.5 rounded-xl text-center text-xs">
+                          <div>
+                            <span className="text-slate-400 block text-[10px]">ชนะประมูล</span>
+                            <span className="font-bold text-white">{team.bidsWonCount} ครั้ง</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400 block text-[10px]">ซื้อข้อมูลเพิ่ม</span>
+                            <span className="font-bold text-cyan-400">{team.cluesBought} ครั้ง</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400 block text-[10px]">ได้เหรียญคืน 50%</span>
+                            <span className="font-bold text-emerald-400">{team.totalCashback} 🪙</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              /* PLAY MODE */
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                {/* LEFT COLUMN: TEAMS LIST */}
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <h2 className="font-extrabold text-white text-base flex items-center gap-2">
+                        <IconCoins /> สถานะเหรียญ & เลือกผู้ชนะ ({teams.length} กลุ่ม)
+                      </h2>
+                      <span className="text-[11px] text-slate-400">คลิกวงกลมเพื่อเลือกผู้ชนะ</span>
+                    </div>
+
+                    <div className="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
+                      {teams.map(team => {
+                        const isWinningBidder = team.id === winningTeamId;
+                        const isBuyer = paywallBuyers.includes(team.id);
+
+                        return (
+                          <div 
+                            key={team.id}
+                            className={`p-3 rounded-2xl border transition-all ${
+                              isWinningBidder 
+                                ? 'bg-amber-500/10 border-amber-500 shadow-md ring-1 ring-amber-500/50' 
+                                : isBuyer 
+                                  ? 'bg-cyan-500/10 border-cyan-500/40' 
+                                  : 'bg-slate-950/70 border-slate-800'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2.5">
+                                <button
+                                  onClick={() => setWinningTeamId(team.id)}
+                                  className={`w-6 h-6 rounded-full border flex items-center justify-center transition ${
+                                    isWinningBidder ? 'border-amber-400 bg-amber-400 text-slate-950' : 'border-slate-600 hover:border-slate-400'
+                                  }`}
+                                >
+                                  {isWinningBidder && <IconCheck />}
+                                </button>
+                                <div>
+                                  <span className="font-extrabold text-sm text-white flex items-center gap-1.5">
+                                    <span className={`w-2.5 h-2.5 rounded-full ${team.color}`} />
+                                    {team.name}
+                                  </span>
+                                  {team.coins === 0 && (
+                                    <span className="text-[10px] text-red-400 font-black bg-red-950/80 px-1.5 py-0.5 rounded border border-red-800">
+                                      เหรียญหมด! กดเควสต์เลข
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5">
+                                <button 
+                                  onClick={() => adjustCoins(team.id, -1)}
+                                  className="w-6 h-6 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center font-bold text-xs"
+                                >
+                                  -
+                                </button>
+                                <span className="min-w-[44px] text-center font-black text-amber-300 bg-slate-900 border border-slate-700 px-2 py-0.5 rounded-lg text-sm">
+                                  {team.coins} 🪙
+                                </span>
+                                <button 
+                                  onClick={() => adjustCoins(team.id, 1)}
+                                  className="w-6 h-6 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center font-bold text-xs"
+                                >
+                                  +
+                                </button>
+
+                                <button
+                                  onClick={() => grantMathBonus(team.id)}
+                                  className="ml-1 bg-emerald-600/30 hover:bg-emerald-600 border border-emerald-500/50 text-emerald-300 hover:text-white text-[11px] font-black px-2 py-1 rounded-lg transition"
+                                  title="ตอบถูกจากโจทย์คณิตด่วน (+2 เหรียญ)"
+                                >
+                                  +2 เควสต์
+                                </button>
+                              </div>
+                            </div>
+
+                            {!isWinningBidder && (
+                              <div className="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                                <span className="text-slate-400 text-[11px]">จ่าย 1🪙 ขอดูผลลับรอบนี้:</span>
+                                <button
+                                  onClick={() => toggleBuyer(team.id)}
+                                  className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black border transition ${
+                                    isBuyer 
+                                      ? 'bg-cyan-500 text-slate-950 border-cyan-400' 
+                                      : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-slate-500'
+                                  }`}
+                                >
+                                  {isBuyer ? '✓ จ่ายซื้อแล้ว' : '+ สั่งซื้อข้อมูล'}
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* RIGHT COLUMN: ACTION CONSOLE */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl relative">
+                    
+                    <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                      <div>
+                        <span className="text-xs font-black uppercase text-amber-400 tracking-wider">แผงควบคุมการส่งเลข</span>
+                        <h2 className="text-lg font-black text-white">
+                          รอบที่ {rounds.length + 1} : ผู้ชนะประมูล{' '}
+                          <span className="text-amber-400">
+                            {teams.find(t => t.id === winningTeamId)?.name || 'กรุณาเลือกกลุ่ม'}
+                          </span>
+                        </h2>
+                      </div>
+
+                      <div className="flex items-center gap-2 bg-slate-950 border border-slate-700 px-3 py-1.5 rounded-xl">
+                        <span className="text-xs font-bold text-slate-400">ราคาประมูล:</span>
+                        <button 
+                          onClick={() => setBidAmount(Math.max(1, bidAmount - 1))}
+                          className="w-6 h-6 rounded bg-slate-800 text-white hover:bg-slate-700 font-bold"
+                        >
+                          -
+                        </button>
+                        <span className="text-base font-black text-amber-300 min-w-[28px] text-center">
+                          {bidAmount}
+                        </span>
+                        <button 
+                          onClick={() => setBidAmount(bidAmount + 1)}
+                          className="w-6 h-6 rounded bg-slate-800 text-white hover:bg-slate-700 font-bold"
+                        >
+                          +
+                        </button>
+                        <span className="text-xs text-slate-400">🪙</span>
+                      </div>
+                    </div>
+
+                    {/* Digit Inputs (Adaptive for 2, 3, 4 digits) */}
+                    <div className="mb-4">
+                      <label className="block text-xs font-bold text-slate-300 mb-2">
+                        กรอกตัวเลข <span className="text-amber-400 font-black">{digitMode} หลัก (เลขไม่ซ้ำ)</span> ที่กลุ่มผู้ชนะส่งมา:
+                      </label>
+                      <div className="flex justify-center gap-3">
+                        {guessDigits.map((digit, idx) => (
+                          <div key={idx} className="relative">
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={1}
+                              value={digit}
+                              onChange={(e) => handleDigitChange(idx, e.target.value)}
+                              placeholder="?"
+                              className="w-16 h-20 text-3xl font-black text-center bg-slate-950 text-amber-400 border-2 border-slate-700 focus:border-amber-400 rounded-2xl shadow-inner focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                            />
+                            <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-slate-800 text-[10px] text-slate-400 px-2 py-0.5 rounded-full font-bold">
+                              หลักที่ {idx + 1}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Quick Keypad */}
+                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 mb-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[11px] text-slate-400 font-bold">กดเพื่อใส่เลขไว (ระบบกันเลขซ้ำให้อัตโนมัติ):</span>
+                        <button onClick={clearDigits} className="text-[11px] text-red-400 hover:underline font-bold">
+                          ล้างช่อง
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap justify-center gap-1.5">
+                        {inputNumbersList.map(num => (
+                          <button
+                            key={num}
+                            onClick={() => insertDigitToFirstEmpty(num)}
+                            disabled={guessDigits.includes(num)}
+                            className={`w-10 h-10 rounded-xl font-black text-base transition ${
+                              guessDigits.includes(num)
+                                ? 'bg-slate-900 text-slate-700 border border-slate-800 cursor-not-allowed'
+                                : 'bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-white border border-slate-700'
+                            }`}
+                          >
+                            {num}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Paywall Summary */}
+                    <div className="mb-4 bg-cyan-950/30 border border-cyan-800/40 rounded-xl p-3 flex items-center justify-between text-xs">
+                      <div>
+                        <span className="font-bold text-cyan-300 block">กลุ่มที่ขอซื้อคำใบ้เพิ่ม ({paywallBuyers.length} กลุ่ม):</span>
+                        <span className="text-slate-400 text-[11px]">
+                          {paywallBuyers.length > 0 
+                            ? paywallBuyers.map(id => teams.find(t => t.id === id)?.name).join(', ') 
+                            : 'ยังไม่มีกลุ่มอื่นสั่งซื้อ'}
+                        </span>
+                      </div>
+                      <div className="text-right font-black text-cyan-300">
+                        +{(paywallBuyers.length * infoUnlockFee)} 🪙
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button
+                        onClick={() => submitRound(false)}
+                        className="py-3.5 px-4 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-black rounded-xl text-base shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-95"
+                      >
+                        <IconCheck /> ยืนยันผล & ดูผลลับ
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          if (confirm('ยืนยันว่ากลุ่มนี้ขอใช้สิทธิ์ "ทายคำตอบสุดท้าย" (Final Strike) ใช่หรือไม่?')) {
+                            submitRound(true);
+                          }
+                        }}
+                        className="py-3.5 px-4 bg-purple-600 hover:bg-purple-500 text-white font-black rounded-xl text-base shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2 transition active:scale-95"
+                      >
+                        <IconTrophy /> ทายคำตอบสุดท้าย
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Public Board Feed */}
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-extrabold text-white text-base flex items-center gap-2">
+                        กระดานกลางสาธารณะ (สิ่งที่ทุกคนในห้องเห็น)
+                      </h3>
+                      <span className="text-xs text-slate-400 font-bold bg-slate-800 px-2.5 py-1 rounded-full">
+                        บันทึก {rounds.length} รอบ
+                      </span>
+                    </div>
+
+                    {rounds.length === 0 ? (
+                      <div className="text-center py-10 border-2 border-dashed border-slate-800 rounded-xl text-slate-500">
+                        <IconLock />
+                        <p className="text-sm font-bold mt-2">ยังไม่มีข้อมูลการทาย</p>
+                        <p className="text-xs">เมื่อกลุ่มชนะประมูลส่งเลข ข้อมูลตัวเลขจะขึ้นบนกระดานนี้ทันที</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {rounds.map(round => (
+                          <div 
+                            key={round.roundNum}
+                            className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-inner"
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-black text-slate-500 w-8">#{round.roundNum}</span>
+                              <div>
+                                <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                                  <span className={`w-2 h-2 rounded-full ${round.teamColor}`} />
+                                  {round.teamName}
+                                </span>
+                                <span className="text-[11px] text-slate-400">
+                                  จ่ายประมูล {round.bidAmount} 🪙
+                                  {round.cashbackAmount > 0 && (
+                                    <span className="text-emerald-400 ml-1 font-bold">
+                                      (คืน 50% = +{round.cashbackAmount}🪙)
+                                    </span>
+                                  )}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              {round.guess.map((d, i) => (
+                                <span 
+                                  key={i} 
+                                  className="w-8 h-8 flex items-center justify-center font-mono font-black text-base bg-slate-900 text-amber-300 rounded-lg border border-slate-700 shadow"
+                                >
+                                  {d}
+                                </span>
+                              ))}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => {
+                                  setLatestRoundResult(round);
+                                  setIsModalOpen(true);
+                                }}
+                                className="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border border-slate-700 transition"
+                              >
+                                <IconEye /> เปิดดูผลลับ
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {/* RULES MODAL */}
+          {isRulesModalOpen && (
+            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+              <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 text-slate-200 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+                <button 
+                  onClick={() => setIsRulesModalOpen(false)}
+                  className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white bg-slate-800 rounded-full"
+                >
+                  <IconX />
+                </button>
+
+                <div className="flex items-center gap-3 mb-5 border-b border-slate-800 pb-4">
+                  <div className="p-2.5 bg-amber-500/20 text-amber-400 rounded-2xl border border-amber-500/30">
+                    <IconBook />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-black text-white">คู่มือกติกา & เงื่อนไขของเกม</h2>
+                    <p className="text-xs text-slate-400">กติกาประมูลถอดรหัสลับ (Auction Codebreaker) สำหรับห้องเรียนครูหนึ่ง</p>
+                  </div>
+                </div>
+
+                <div className="space-y-4 text-sm">
+                  <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <h3 className="font-black text-amber-400 mb-1.5">1. เป้าหมาย & กฎเหล็กเลขไม่ซ้ำ</h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      • แต่ละกลุ่มเริ่มต้นด้วยเหรียญคนละ <span className="font-bold text-amber-300">20 เหรียญ (🪙)</span><br/>
+                      • ครูหนึ่งตั้งรหัสลับ <span className="font-bold text-amber-300">{digitMode} หลัก (ตัวเลขต้องไม่ซ้ำกันเด็ดขาด)</span><br/>
+                      • โหมด 2 หลักเหมาะสำหรับเด็กเล็ก (ป.1–ป.2) หรือเล่นแบบด่วน 2–3 นาทีจบ
+                    </p>
+                  </div>
+
+                  <div className="bg-emerald-950/40 p-4 rounded-2xl border border-emerald-500/40 shadow-inner">
+                    <h3 className="font-black text-emerald-300 flex items-center gap-2 mb-1.5">
+                      <IconSparkles /> 2. เงื่อนไขได้เหรียญคืน 50% (Cashback Reward)
+                    </h3>
+                    <p className="text-xs text-slate-200 leading-relaxed">
+                      • <span className="font-black text-emerald-300">ได้คืนตอนไหน?</span> เมื่อตัวเลขที่กลุ่มผู้ชนะส่งมา มีผลลัพธ์เป็น <span className="font-black text-white bg-emerald-700/80 px-1.5 py-0.5 rounded">"ถูกที่ (ถูกตำแหน่ง)" อย่างน้อย 1 ตัวขึ้นไป</span><br/>
+                      • ระบบจะคืนเหรียญประมูลให้ 50% ทันที
+                    </p>
+                  </div>
+
+                  <div className="bg-cyan-950/40 p-4 rounded-2xl border border-cyan-500/40">
+                    <h3 className="font-black text-cyan-300 mb-1.5">3. กลุ่มอื่นขอซื้อข้อมูลเพิ่ม (Pay-to-Unlock 1🪙)</h3>
+                    <p className="text-xs text-slate-200 leading-relaxed">
+                      • หากกลุ่มอื่นไม่ได้ชนะประมูล แต่อยากรู้ผลลัพธ์ของรอบนี้ สามารถจ่าย 1 เหรียญให้ครูหนึ่งเพื่อขอดูผลลับได้
+                    </p>
+                  </div>
+
+                  <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <h3 className="font-black text-amber-400 mb-1.5">4. เหรียญหมดทำอย่างไร? (เควสต์เลขด่วน)</h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      • กลุ่มที่เหรียญหมด สามารถทำโจทย์เลขด่วน 1 ข้อ เพื่อให้ครูกดปุ่ม <span className="text-emerald-400 font-bold">+2 เควสต์</span> เติมเหรียญกลับเข้าสู่เกม
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-slate-800">
+                  <button
+                    onClick={() => setIsRulesModalOpen(false)}
+                    className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-sm shadow-lg transition"
+                  >
+                    เข้าใจแล้ว เข้าสู่เกมเลย!
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SECRET RESULT MODAL */}
+          {isModalOpen && latestRoundResult && (
+            <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+              <div className="bg-slate-900 border-2 border-amber-500 rounded-3xl max-w-lg w-full p-6 text-center shadow-2xl relative">
+                <button 
+                  onClick={() => setIsModalOpen(false)}
+                  className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white bg-slate-800 rounded-full"
+                >
+                  <IconX />
+                </button>
+
+                <div className="inline-flex items-center gap-2 bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-black uppercase mb-3">
+                  แผ่นข้อมูลลับเฉพาะกลุ่มที่จ่ายเหรียญ
+                </div>
+
+                <h2 className="text-xl font-black text-white mb-1">
+                  ผลการวิเคราะห์ของ {latestRoundResult.teamName}
+                </h2>
+                <p className="text-xs text-slate-400 mb-4">
+                  ตัวเลขที่ส่ง: <span className="font-mono font-bold text-amber-300 text-sm">[ {latestRoundResult.guess.join(' - ')} ]</span>
+                </p>
+
+                <div className="grid grid-cols-2 gap-4 my-6">
+                  <div className="bg-gradient-to-b from-emerald-950/80 to-slate-950 border-2 border-emerald-500 rounded-2xl p-5 shadow-lg">
+                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest block mb-1">
+                      🎯 ถูกตำแหน่ง (ถูกที่)
+                    </span>
+                    <span className="text-6xl font-black text-emerald-300 tracking-tight block">
+                      {latestRoundResult.bulls}
+                    </span>
+                    <span className="text-[11px] text-emerald-500/80 font-semibold mt-1 block">
+                      เลขถูก & ตำแหน่งถูกต้อง
+                    </span>
+                  </div>
+
+                  <div className="bg-gradient-to-b from-amber-950/80 to-slate-950 border-2 border-amber-500 rounded-2xl p-5 shadow-lg">
+                    <span className="text-xs font-bold text-amber-400 uppercase tracking-widest block mb-1">
+                      🔄 สลับตำแหน่ง (ถูกตัว)
+                    </span>
+                    <span className="text-6xl font-black text-amber-300 tracking-tight block">
+                      {latestRoundResult.cows}
+                    </span>
+                    <span className="text-[11px] text-amber-500/80 font-semibold mt-1 block">
+                      มีเลขนี้อยู่ แต่ผิดตำแหน่ง
+                    </span>
+                  </div>
+                </div>
+
+                {latestRoundResult.cashbackAmount > 0 ? (
+                  <div className="bg-emerald-900/30 border border-emerald-500/40 rounded-xl p-3 text-xs text-emerald-300 mb-6 font-bold flex items-center justify-center gap-2">
+                    <IconSparkles />
+                    โบนัสทายโดนตำแหน่ง! ได้รับเหรียญประมูลคืน 50% = +{latestRoundResult.cashbackAmount} 🪙
+                  </div>
+                ) : (
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-500 mb-6 font-medium">
+                    รอบนี้ไม่มีเลขถูกตำแหน่ง จึงไม่ได้รับเงินคืน 50%
+                  </div>
+                )}
+
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="w-full py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-base shadow-lg transition"
+                >
+                  ปิดหน้าต่าง (เก็บเป็นความลับ)
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
