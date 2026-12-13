@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>เวทีทองภาษาไทย — เกมทายคำพจนานุกรม 50 ชุด</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Kanit', system-ui, -apple-system, sans-serif;
+      --font-body: 'Sarabun', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      font-family: var(--font-body);
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 50%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    @keyframes pulse-urgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .timer-urgent {
+      animation: pulse-urgent 0.65s ease-in-out infinite;
+      color: #f87171 !important;
+    }
+    @keyframes pop-in {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: pop-in 0.22s ease-out forwards;
+    }
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-amber-500/25 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl gold-gradient text-slate-950 flex items-center justify-center font-display font-extrabold text-xl shadow-md shadow-amber-500/20">
+          ท
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-lg sm:text-xl text-white leading-tight">
+            เวทีทองภาษาไทย <span class="gold-text">ทายคำพจนานุกรม</span>
+          </h1>
+          <p class="text-xs text-slate-400">เลือก 1 ใน 50 ชุดปริศนา • คำนำหน้าเดียวกัน 10 คำ (เรียงตามพจนานุกรม)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openSyncModal()" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-slate-900 text-slate-200 border-slate-700 hover:bg-slate-800">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="syncBadgeText">เชื่อมต่อ 2 จอ</span>
+        </button>
+
+        <button onclick="openImportModal()" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+          <span>📥</span>
+          <span>นำเข้าชุดคำ</span>
+        </button>
+
+        <button onclick="toggleMute()" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 transition">
+          <span id="muteIcon">🔊</span>
+          <span id="muteLabel" class="hidden sm:inline">เสียง: เปิด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== 1. MYSTERY BOARD (50 SETS) ==================== -->
+    <section id="screenBoard" class="space-y-6 animate-pop">
+      <!-- Remote Active Notice -->
+      <div id="remoteLockBanner" class="hidden bg-indigo-950/80 border border-indigo-500/40 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">📱</span>
+          <div>
+            <p class="font-display font-semibold text-indigo-100 text-sm">โหมดรีโมทครูเชื่อมต่อแล้ว</p>
+            <p class="text-xs text-indigo-300">กดเลือกหมายเลขชุดบนมือถือ เพื่อส่งคำถามขึ้นจอโปรเจกเตอร์ทันที (โปรเจกเตอร์จะซ่อนเฉลยอัตโนมัติ)</p>
+          </div>
+        </div>
+        <button onclick="disconnectPeer()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-900 text-indigo-100 border border-indigo-700 hover:bg-indigo-800">ตัดการเชื่อมต่อ</button>
+      </div>
+
+      <!-- Controls & Settings Bar -->
+      <div class="bg-slate-900/90 rounded-3xl border border-amber-500/25 p-5 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
+              <span class="text-amber-400">🎯</span> เลือกแผ่นป้ายปริศนา (50 ชุด)
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">แต่ละชุดซ่อนคำนำหน้าไว้ — นักเรียนเลือกเลขเอง แล้วช่วยกันตอบให้ครบ 10 คำในเวลาที่กำหนด!</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Time Limit -->
+            <div class="flex items-center gap-1.5 bg-slate-950/70 p-1.5 rounded-xl border border-slate-800">
+              <span class="text-xs text-slate-400 px-2 font-semibold">⏱️ เวลา:</span>
+              <button onclick="setTimeLimit(60)" data-time="60" class="opt-time btn-press px-2.5 py-1 rounded-lg text-xs font-bold transition">60s</button>
+              <button onclick="setTimeLimit(90)" data-time="90" class="opt-time btn-press px-2.5 py-1 rounded-lg text-xs font-bold transition">90s</button>
+              <button onclick="setTimeLimit(120)" data-time="120" class="opt-time btn-press px-2.5 py-1 rounded-lg text-xs font-bold transition">120s</button>
+              <button onclick="setTimeLimit(150)" data-time="150" class="opt-time btn-press px-2.5 py-1 rounded-lg text-xs font-bold transition">150s</button>
+            </div>
+
+            <!-- Hide Answer Toggle -->
+            <button id="btnToggleHideAnswer" onclick="toggleHideAnswer()" class="btn-press px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition">
+              <span id="hideAnswerLabel">👁️ แสดงเฉลย (ครูดู)</span>
+            </button>
+
+            <!-- Random Pick -->
+            <button onclick="pickRandomSet()" class="btn-press px-4 py-2 rounded-xl gold-gradient text-slate-950 font-display font-bold text-sm shadow-md shadow-amber-500/20 hover:brightness-105 transition">
+              🎲 สุ่มเลือก 1 ชุด
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 50 Mystery Tiles Grid -->
+      <div class="bg-slate-900/75 rounded-3xl border border-slate-800 p-4 sm:p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <span id="boardStatsText" class="text-xs font-semibold text-slate-400">ทั้งหมด 50 ชุด (ยังไม่เปิด 50 ชุด)</span>
+          <button onclick="resetPlayedBoard()" class="text-xs font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4">
+            🔄 รีเซ็ตกระดานทั้งหมด
+          </button>
+        </div>
+
+        <div id="mysteryGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2.5 sm:gap-3">
+          <!-- Populated dynamically: 50 mystery tiles -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ACTIVE GAME SCREEN ==================== -->
+    <section id="screenGame" class="hidden space-y-5 animate-pop">
+      <!-- Top HUD -->
+      <div class="bg-slate-900/95 rounded-3xl border border-amber-500/30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+        <div class="flex items-center gap-4">
+          <div class="text-center px-4 py-2 rounded-2xl bg-slate-950 border border-slate-800 min-w-[115px]">
+            <div class="text-[11px] font-bold text-slate-400 uppercase">เวลาที่เหลือ</div>
+            <div id="timerDisplay" class="font-display font-extrabold text-3xl sm:text-4xl text-amber-400 tabular-nums">01:30</div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-400 uppercase">ตอบถูกแล้ว</div>
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-400">
+              <span id="scoreDisplay">0</span> <span class="text-base font-semibold text-slate-500">/ <span id="totalTargetDisplay">10</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revealed Prefix Badge -->
+        <div class="order-first sm:order-none w-full sm:w-auto text-center px-6 py-2.5 rounded-2xl gold-gradient text-slate-950 shadow-lg shadow-amber-500/20">
+          <div id="activeSetNumberLabel" class="text-[11px] font-bold uppercase tracking-wider opacity-80">ชุดที่ 1 • คำนำหน้า</div>
+          <div id="activePrefixDisplay" class="font-display font-extrabold text-2xl sm:text-3xl leading-tight">สี...</div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnPause" onclick="togglePause()" class="btn-press px-4 py-2.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 font-display font-semibold text-sm transition">
+            ⏸️ พักเวลา
+          </button>
+          <button onclick="confirmQuitGame()" class="btn-press px-4 py-2.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 font-display font-semibold text-sm transition">
+            ⏹️ จบเกม
+          </button>
+        </div>
+      </div>
+
+      <!-- 10-Word Progress Pills -->
+      <div class="bg-slate-900/80 rounded-2xl border border-slate-800 p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-2 px-1">
+          <span id="queueStatusText" class="font-semibold text-slate-300">คำที่ 1 จาก 10 (เรียงตามพจนานุกรม ก–ฮ)</span>
+          <span>🟢 ถูก | 🟠 ข้าม (รอวนซ้ำ) | ⚪ ยังไม่ถึง</span>
+        </div>
+        <div id="queuePills" class="flex flex-wrap gap-2">
+          <!-- 10 pills -->
+        </div>
+      </div>
+
+      <!-- Question / Clue Card -->
+      <div class="relative bg-slate-900 rounded-3xl shadow-2xl border-2 border-amber-500/35 p-6 sm:p-10 min-h-[290px] flex flex-col justify-between">
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-sm rounded-3xl flex flex-col items-center justify-center text-white p-6">
+          <div class="text-5xl mb-3">⏸️</div>
+          <h3 class="font-display font-bold text-2xl mb-1">หยุดเวลาชั่วคราว</h3>
+          <p class="text-sm text-slate-400 mb-5">กดปุ่มด้านล่างเพื่อเล่นต่อ</p>
+          <button onclick="togglePause()" class="btn-press px-6 py-3 rounded-2xl gold-gradient text-slate-950 font-display font-bold text-base shadow-lg">
+            ▶️ เล่นต่อ
+          </button>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span id="qIndexBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              คำใบ้ที่ 1 / 10
+            </span>
+            <span id="qRetryBadge" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30">
+              🔁 วนกลับมาตอบใหม่
+            </span>
+          </div>
+
+          <div id="qText" class="font-display font-bold text-2xl sm:text-4xl text-white leading-snug sm:leading-snug break-words">
+            กำลังโหลดคำใบ้...
+          </div>
+        </div>
+
+        <!-- Answer Box (Visible when hideAnswer === false) -->
+        <div id="answerBox" class="mt-8 pt-5 border-t border-slate-800">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">เฉลย (สำหรับครูผู้คุมเกม)</div>
+          <div id="qAnswerText" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-400">
+            -
+          </div>
+        </div>
+
+        <!-- Hidden Answer Notice (Projector) -->
+        <div id="answerHiddenNotice" class="hidden mt-8 pt-4 border-t border-slate-800 text-sm text-slate-400 flex items-center gap-2">
+          <span>🙈</span>
+          <span>โหมดโปรเจกเตอร์: ซ่อนเฉลยบนหน้าจอนี้ (คำตอบขึ้นต้นด้วย <strong id="hiddenPrefixHint" class="text-amber-400">...</strong>)</span>
+        </div>
+      </div>
+
+      <!-- Judge Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button onclick="handleJudge(false)" class="btn-press py-5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-display font-bold text-xl sm:text-2xl shadow-lg shadow-amber-600/20 flex items-center justify-center gap-3 transition">
+          <span>⏭️</span>
+          <span>ข้าม / ผิด</span>
+          <span class="hidden sm:inline-block text-xs font-normal bg-amber-700/70 px-2 py-0.5 rounded-lg">Space / ⬅️</span>
+        </button>
+
+        <button onclick="handleJudge(true)" class="btn-press py-5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xl sm:text-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-3 transition">
+          <span>✅</span>
+          <span>ตอบถูก!</span>
+          <span class="hidden sm:inline-block text-xs font-normal bg-emerald-700/70 px-2 py-0.5 rounded-lg">Enter / ➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SUMMARY SCREEN ==================== -->
+    <section id="screenSummary" class="hidden space-y-6 animate-pop">
+      <div class="bg-slate-900 rounded-3xl border border-amber-500/30 p-6 sm:p-8 text-center shadow-2xl">
+        <div id="summaryEmoji" class="text-5xl mb-2">🏆</div>
+        <h2 id="summaryTitle" class="font-display font-extrabold text-2xl sm:text-3xl text-white">ยอดเยี่ยมมาก!</h2>
+        <p id="summarySubtitle" class="text-sm text-slate-400 mt-1">สรุปผลชุดคำนำหน้า</p>
+
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-xl mx-auto mt-6">
+          <div class="bg-emerald-950/60 border border-emerald-500/30 rounded-2xl p-4">
+            <div class="text-xs font-bold text-emerald-300">ตอบถูกทั้งหมด</div>
+            <div id="sumScore" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-400 mt-1">0/10</div>
+          </div>
+          <div class="bg-sky-950/60 border border-sky-500/30 rounded-2xl p-4">
+            <div class="text-xs font-bold text-sky-300">เวลาที่ใช้</div>
+            <div id="sumTimeUsed" class="font-display font-extrabold text-2xl sm:text-3xl text-sky-400 mt-1">0s</div>
+          </div>
+          <div class="bg-amber-950/60 border border-amber-500/30 rounded-2xl p-4">
+            <div class="text-xs font-bold text-amber-300">ความเร็วเฉลี่ย</div>
+            <div id="sumPace" class="font-display font-extrabold text-2xl sm:text-3xl text-amber-400 mt-1">-</div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="backToBoard()" class="btn-press px-6 py-3 rounded-2xl gold-gradient text-slate-950 font-display font-bold shadow-lg transition">
+            🎯 กลับไปเลือกชุดอื่น (กระดาน 50 ชุด)
+          </button>
+          <button onclick="replayCurrentSet()" class="btn-press px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-display font-bold transition">
+            🔄 เล่นชุดนี้ซ้ำอีกครั้ง
+          </button>
+        </div>
+      </div>
+
+      <!-- Dictionary Sorted Review -->
+      <div class="bg-slate-900 rounded-3xl border border-slate-800 p-5 sm:p-6">
+        <h3 class="font-display font-bold text-lg text-amber-300 mb-4">📖 เฉลยทั้ง 10 คำ (เรียงตามพจนานุกรมภาษาไทย ก–ฮ)</h3>
+        <div id="reviewList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: IMPORT CUSTOM SETS ==================== -->
+  <div id="modalImport" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-700 animate-pop">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg text-white">📥 เพิ่มชุดคำพจนานุกรมของครูเอง</h3>
+          <p class="text-xs text-slate-400">ใส่คำนำหน้า และรายการ "คำตอบ | คำใบ้" ระบบจะเรียงตามพจนานุกรมให้อัตโนมัติ</p>
+        </div>
+        <button onclick="closeImportModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">คำนำหน้า (เช่น แม่, น้ำ, ดาว)</label>
+            <input id="customPrefixInput" type="text" placeholder="เช่น ดอก" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+          <div class="flex items-end gap-2">
+            <label class="btn-press cursor-pointer flex-1 text-center px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold">
+              📁 นำเข้าไฟล์ CSV/JSON
+              <input type="file" accept=".csv,.txt,.json" class="hidden" onchange="handleImportFile(event)" />
+            </label>
+            <button onclick="downloadTemplateCsv()" class="btn-press px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
+              ⬇️ เทมเพลต
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">รายการคำ (รูปแบบ: คำตอบ | คำใบ้ — แนะนำ 10 บรรทัด)</label>
+          <textarea id="customItemsInput" rows="6" class="w-full rounded-2xl bg-slate-950 border border-slate-700 p-3 text-sm text-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="ดอกกุหลาบ | ดอกไม้มีหนาม สัญลักษณ์แห่งความรัก&#10;ดอกเบี้ย | เงินผลตอบแทนจากการฝากหรือกู้ยืม&#10;ดอกไม้ไฟ | ดอกไม้เพลิงที่จุดให้แตกเป็นประกายสวยงาม"></textarea>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-800 flex items-center justify-between bg-slate-950/60 rounded-b-3xl">
+        <button onclick="clearCustomSets()" class="text-xs font-semibold text-rose-400 hover:text-rose-300">🗑️ ล้างชุดที่เพิ่มเอง</button>
+        <div class="flex gap-2">
+          <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:bg-slate-800">ยกเลิก</button>
+          <button onclick="saveCustomSet()" class="btn-press px-5 py-2 rounded-xl gold-gradient text-slate-950 text-sm font-bold">💾 เพิ่มลงกระดาน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 2-DEVICE SYNC ==================== -->
+  <div id="modalSync" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-lg w-full shadow-2xl border border-slate-700 animate-pop overflow-hidden">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg text-white">📡 เชื่อมต่อ 2 อุปกรณ์ (โปรเจกเตอร์ + รีโมทครู)</h3>
+          <p class="text-xs text-slate-400">ฉายคำใบ้บนโปรเจกเตอร์ และดูเฉลย+กดตัดสินจากมือถือครู</p>
+        </div>
+        <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="p-4 rounded-2xl border border-slate-800 bg-slate-950/60 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-display font-bold text-white">📺 โหมดจอโปรเจกเตอร์ (iPad / คอมฯ)</div>
+              <div class="text-xs text-slate-400">สร้างรหัสห้อง 4 หลัก และซ่อนเฉลยบนหน้าจอนี้</div>
+            </div>
+            <button onclick="startProjectorMode()" class="btn-press px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">เปิดห้องรอรับ</button>
+          </div>
+          <div id="projectorCodeBox" class="hidden bg-slate-900 border border-emerald-500/40 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-400">รหัสห้องของคุณ</div>
+            <div id="projectorRoomCode" class="font-display font-extrabold text-3xl tracking-[0.25em] text-emerald-400 mt-1">----</div>
+            <div id="projectorConnStatus" class="text-xs font-semibold text-amber-400 mt-1">⏳ กำลังรอรีโมทครูเชื่อมต่อ...</div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-slate-800 bg-slate-950/60 space-y-3">
+          <div>
+            <div class="font-display font-bold text-white">📱 โหมดรีโมทครู (มือถือ)</div>
+            <div class="text-xs text-slate-400">กรอกรหัส 4 หลักจากโปรเจกเตอร์</div>
+          </div>
+          <div class="flex gap-2">
+            <input id="remoteCodeInput" type="text" maxlength="4" inputmode="numeric" placeholder="รหัส 4 หลัก" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-center font-display font-bold text-lg text-white tracking-widest focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <button onclick="connectRemoteMode()" class="btn-press px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">เชื่อมต่อ</button>
+          </div>
+          <div id="remoteConnStatus" class="text-xs text-slate-400"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM QUIT ==================== -->
+  <div id="modalConfirmQuit" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-700 animate-pop text-center">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="font-display font-bold text-lg text-white">ยืนยันการจบเกม?</h3>
+      <p class="text-sm text-slate-400 mt-1">ระบบจะสรุปผลคำที่ตอบไปแล้วทันที</p>
+      <div class="mt-5 flex gap-2 justify-center">
+        <button onclick="closeQuitModal()" class="btn-press px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold">เล่นต่อ</button>
+        <button onclick="executeQuitGame()" class="btn-press px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">จบเกมเลย</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 50 THAI DICTIONARY PREFIX SETS (10 WORDS EACH = 500 WORDS)
+    //    Sorted alphabetically by Thai dictionary collation (localeCompare 'th')
+    // =========================================================================
+    const RAW_SETS = [
+      { prefix: 'กล', items: [
+        ['กลไก', 'เครื่องจักรกลหรือระบบการทำงานที่ซับซ้อน'],
+        ['กลเกม', 'เล่ห์เหลี่ยมหรือชั้นเชิงในการชิงไหวชิงพริบ'],
+        ['กลฉ้อฉล', 'อุบายหรือเล่ห์เหลี่ยมที่ใช้โกงผู้อื่น'],
+        ['กลบท', 'คำประพันธ์ที่แต่งให้มีข้อบังคับแปลกกว่าธรรมดา'],
+        ['กลมเกลียว', 'ปรองดอง สามัคคีเป็นอันหนึ่งอันเดียวกัน'],
+        ['กลยุทธ์', 'วิธีการหรือแผนการต่อสู้เพื่อเอาชนะ'],
+        ['กลลวง', 'อุบายหลอกลวงให้หลงเชื่อ'],
+        ['กลศาสตร์', 'วิชาฟิสิกส์ว่าด้วยการเคลื่อนที่และแรง'],
+        ['กลอักษร', 'วิธีเขียนหนังสือให้เป็นความลับหรือซ่อนเงื่อน'],
+        ['กลอุบาย', 'แผนการหรือวิธีการอันแยบยล']
+      ]},
+      { prefix: 'กลาง', items: [
+        ['กลางเก่ากลางใหม่', 'ไม่เก่าทีเดียวและไม่ใหม่ทีเดียว'],
+        ['กลางคน', 'วัยระหว่างหนุ่มสาวกับวัยชรา'],
+        ['กลางคัน', 'ยังไม่ทันเสร็จหรือยังไม่ถึงที่สุดก็หยุดเสียก่อน'],
+        ['กลางคืน', 'เวลาตั้งแต่ค่ำจนถึงรุ่งเช้า'],
+        ['กลางแจ้ง', 'ที่โล่งไม่มีหลังคาคลุม'],
+        ['กลางเดือน', 'ระยะเวลาประมาณวันที่ 15 ของเดือน'],
+        ['กลางแปลง', 'การแสดงมหรสพในที่โล่งแจ้ง เช่น หนังกลางแปลง'],
+        ['กลางวัน', 'เวลาตั้งแต่สว่างจนถึงค่ำ'],
+        ['กลางหาว', 'ในอากาศอันเวิ้งว้าง กลางฟ้า'],
+        ['กลางใจเมือง', 'บริเวณศูนย์กลางของเมือง']
+      ]},
+      { prefix: 'กา', items: [
+        ['กากบาท', 'เครื่องหมายกากไขว้คล้ายรูปตีนกา (+) หรือ (×)'],
+        ['กาชาด', 'องค์กรบรรเทาทุกข์สากล ใช้เครื่องหมายกากบาทสีแดง'],
+        ['กาพย์', 'คำประพันธ์ชนิดหนึ่ง เช่น กาพย์ยานี 11'],
+        ['กาฝาก', 'พรรณไม้ที่เกาะอาศัยดูดอาหารจากต้นไม้อื่น'],
+        ['กาแฟ', 'เครื่องดื่มสีดำทำจากเมล็ดพืชคั่วบด มีคาเฟอีน'],
+        ['กามเทพ', 'เทพเจ้าแห่งความรัก มีธนูเป็นอาวุธ'],
+        ['กาละเทศะ', 'เวลาและสถานที่อันสมควร'],
+        ['กาแล็กซี', 'ระบบของดวงดาวจำนวนมหาศาล หรือดาราจักร'],
+        ['กาเหว่า', 'นกชนิดหนึ่ง ชอบแอบไข่ไว้ในรังนกกา'],
+        ['กาฬโรค', 'โรคระบาดร้ายแรงในอดีต มีหมัดหนูเป็นพาหะ']
+      ]},
+      { prefix: 'กิน', items: [
+        ['กินขาด', 'ชนะหรือดีกว่าอย่างเทียบไม่ติด'],
+        ['กินความ', 'มีความหมายครอบคลุมถึง'],
+        ['กินใจ', 'ซาบซึ้งใจ หรือติดใจขุ่นข้องอยู่ในใจ'],
+        ['กินตัว', 'ค่อยๆ สึกหรอหรือเสื่อมไปเอง'],
+        ['กินโต๊ะ', 'เลี้ยงอาหารร่วมโต๊ะ หรือรุมทำร้าย'],
+        ['กินแบ่ง', 'แบ่งผลประโยชน์กัน เช่น สลากกินแบ่ง'],
+        ['กินเปล่า', 'ได้ประโยชน์โดยไม่ต้องลงทุน'],
+        ['กินเมือง', 'ปกครองบ้านเมือง (คำโบราณ)'],
+        ['กินแรง', 'เอาเปรียบแรงงานผู้อื่น ไม่ช่วยทำงาน'],
+        ['กินแหนงแคลงใจ', 'ระแวงสงสัย ไม่ไว้วางใจกัน']
+      ]},
+      { prefix: 'แก้ว', items: [
+        ['แก้วขนเหล็ก', 'หินควอตซ์ใสมีเส้นแร่สีดำคล้ายเส้นผมอยู่ภายใน'],
+        ['แก้วกาแฟ', 'ภาชนะมีหูจับสำหรับใส่กาแฟดื่ม'],
+        ['แก้วตา', 'สิ่งอันเป็นที่รักยิ่ง หรือส่วนใสหน้าลูกตา'],
+        ['แก้วตาดวงใจ', 'ผู้เป็นที่รักและหวงแหนยิ่งดุจดวงตาและหัวใจ'],
+        ['แก้วน้ำ', 'ภาชนะใสหรือทึบสำหรับใส่น้ำดื่ม'],
+        ['แก้วมังกร', 'ผลไม้เปลือกสีชมพูอมแดง เนื้อสีขาวมีเมล็ดดำเล็กๆ'],
+        ['แก้วหน้าม้า', 'นางเอกในวรรณคดีพื้นบ้านที่มีใบหน้าเหมือนม้า'],
+        ['แก้วสารพัดนึก', 'แก้ววิเศษที่นึกอยากได้สิ่งใดก็สำเร็จดังปรารถนา'],
+        ['แก้วหู', 'เยื่อบางๆ ในช่องหูที่รับการสั่นสะเทือนของเสียง'],
+        ['แก้วแหวนเงินทอง', 'ทรัพย์สินมีค่าและเครื่องประดับ']
+      ]},
+      { prefix: 'ไก่', items: [
+        ['ไก่แก่แม่ปลาช่อน', 'หญิงที่มีอายุมากแต่มีมารยาจัด'],
+        ['ไก่แจ้', 'ไก่พันธุ์ขนาดเล็ก ตัวผู้สีสวย ขันเสียงแหลม'],
+        ['ไก่ชน', 'ไก่พันธุ์ที่เลี้ยงไว้สำหรับตีหรือชนกัน'],
+        ['ไก่ต่อ', 'ไก่ที่ฝึกไว้ล่อไก่ป่าให้เข้ามาติดบ่วง'],
+        ['ไก่ตาฟาง', 'อาการมองไม่ค่อยเห็นในเวลาพลบค่ำ'],
+        ['ไก่เถื่อน', 'ไก่ป่าที่ยังไม่เชื่อง'],
+        ['ไก่รองบ่อน', 'ผู้ที่อยู่ในฐานะตัวสำรองหรือผู้ถูกเปรียบ'],
+        ['ไก่เห็นตีนงู', 'ต่างฝ่ายต่างรู้ความลับหรือเล่ห์เหลี่ยมของกันและกัน'],
+        ['ไก่โห่', 'เวลาเช้ามืดที่ไก่เริ่มขัน'],
+        ['ไก่อ่อน', 'ผู้ที่ยังอ่อนประสบการณ์ สู้เขาไม่ได้']
+      ]},
+      { prefix: 'ขนม', items: [
+        ['ขนมครก', 'ขนมไทยทำจากแป้งและกะทิ หยอดในหลุมกระทะ'],
+        ['ขนมจีบ', 'ของว่างทำจากแป้งห่อไส้หมูหรือกุ้ง จีบปากแล้วนึ่ง'],
+        ['ขนมจีน', 'อาหารเส้นทำจากแป้งหมัก กินกับน้ำยาหรือแกง'],
+        ['ขนมชั้น', 'ขนมไทยเนื้อนุ่มเหนียว นึ่งซ้อนกันหลายชั้นสลับสี'],
+        ['ขนมต้ม', 'ขนมปั้นเป็นก้อนกลมไส้มะพร้าว ต้มสุกแล้วคลุกมะพร้าวขูด'],
+        ['ขนมถ้วย', 'ขนมไทยนึ่งในถ้วยตะไล มีหน้ากะทิเค็มมัน'],
+        ['ขนมเบื้อง', 'ขนมแป้งบางกรอบทาครีมและฝอยทอง พับครึ่ง'],
+        ['ขนมปัง', 'อาหารทำจากแป้งสาลีหมักยีสต์แล้วอบ'],
+        ['ขนมเปี๊ยะ', 'ขนมอบแบบจีน แป้งเป็นชั้นบางห่อไส้ถั่วหรือฟัก'],
+        ['ขนมหวาน', 'ของกินรสหวานที่รับประทานหลังอาหารคาว']
+      ]},
+      { prefix: 'ของ', items: [
+        ['ของขวัญ', 'สิ่งของที่มอบให้แก่กันในโอกาสพิเศษ'],
+        ['ของขลัง', 'สิ่งของที่เชื่อว่ามีอำนาจศักดิ์สิทธิ์คุ้มครอง'],
+        ['ของคาว', 'อาหารหลักที่มีรสเค็ม เผ็ด เปรี้ยว ไม่ใช่ของหวาน'],
+        ['ของชำร่วย', 'ของที่ระลึกขนาดเล็กแจกผู้มาร่วมงานมงคลหรืออวมงคล'],
+        ['ของต้องห้าม', 'สิ่งของที่กฎหมายหรือข้อบังคับห้ามมีหรือนำเข้า'],
+        ['ของฝาก', 'สิ่งของที่ซื้อหรือนำติดมือไปให้ผู้ที่เคารพรัก'],
+        ['ของมึนเมา', 'เครื่องดื่มหรือสารที่ทำให้ขาดสติ เช่น สุรา'],
+        ['ของเล่น', 'สิ่งของที่ทำขึ้นเพื่อให้เด็กเล่นเพลิดเพลิน'],
+        ['ของเสีย', 'สิ่งปฏิกูลหรือสิ่งที่ใช้งานไม่ได้แล้วต้องกำจัด'],
+        ['ของหวาน', 'อาหารหรือขนมที่มีรสหวาน']
+      ]},
+      { prefix: 'ข้าว', items: [
+        ['ข้าวกล้อง', 'ข้าวที่สีเอาเปลือกออกแต่ยังมีจมูกข้าวและเยื่อหุ้มเมล็ด'],
+        ['ข้าวเกรียบ', 'ขนมแผ่นบางทำจากแป้งผสมรสชาติต่างๆ ทอดให้พองกรอบ'],
+        ['ข้าวต้ม', 'ข้าวที่ต้มกับน้ำมากๆ จนเมล็ดบานนุ่ม'],
+        ['ข้าวตัง', 'ข้าวสุกที่ติดก้นกระทะจนเกรียม นำมาทอดกรอบ'],
+        ['ข้าวเปลือก', 'เมล็ดข้าวที่ยังมีเปลือกหุ้มอยู่ ยังไม่ได้สี'],
+        ['ข้าวเม่า', 'ข้าวเปลือกที่ยังไม่แก่จัด นำมาคั่วแล้วตำให้แบน'],
+        ['ข้าวสาร', 'เมล็ดข้าวที่สีเอาเปลือกออกแล้วแต่ยังไม่หุง'],
+        ['ข้าวหมาก', 'ข้าวเหนียวนึ่งหมักกับลูกแป้งจนมีรสหวานอมเปรี้ยว'],
+        ['ข้าวหลาม', 'ข้าวเหนียวใส่กะทิบรรจุในกระบอกไม้ไผ่แล้วเผา'],
+        ['ข้าวเหนียว', 'ข้าวที่มีเมล็ดขุ่น เวลานึ่งสุกจะเกาะตัวเหนียวหนึบ']
+      ]},
+      { prefix: 'คน', items: [
+        ['คนกลาง', 'ผู้ที่ทำหน้าที่ประสานงานหรือไกล่เกลี่ยระหว่างสองฝ่าย'],
+        ['คนไข้', 'ผู้ป่วยที่มารับการรักษาจากแพทย์'],
+        ['คนจรจัด', 'ผู้เร่ร่อนไม่มีที่อยู่อาศัยเป็นหลักแหล่ง'],
+        ['คนใช้', 'ลูกจ้างที่ทำงานรับใช้ในบ้าน'],
+        ['คนเถื่อน', 'คนป่าเถื่อน ไร้วัฒนธรรม หรือคนเข้าเมืองผิดกฎหมาย'],
+        ['คนทรง', 'ผู้ที่อ้างว่ามีวิญญาณหรือเทพเจ้าเข้าสิงร่าง'],
+        ['คนธรรพ์', 'ชาวสวรรค์พวกหนึ่งที่มีความเชี่ยวชาญด้านดนตรีและขับร้อง'],
+        ['คนพาล', 'คนชั่ว คนอันธพาล ที่ชอบก่อความเดือดร้อน'],
+        ['คนรัก', 'ผู้ที่มีความรักใคร่ผูกพันกันฉันชู้สาว'],
+        ['คนเห็นแก่ตัว', 'ผู้ที่คิดถึงแต่ประโยชน์ส่วนตน ไม่นึกถึงผู้อื่น']
+      ]},
+      { prefix: 'ความ', items: [
+        ['ความจำ', 'ความสามารถในการระลึกถึงเรื่องราวที่ผ่านมา'],
+        ['ความจริง', 'สิ่งที่เป็นอยู่จริง ไม่ใช่เรื่องเท็จ'],
+        ['ความเชื่อ', 'การยอมรับและมั่นใจในสิ่งใดสิ่งหนึ่งว่าจริงหรือศักดิ์สิทธิ์'],
+        ['ความดี', 'การกระทำที่ถูกต้องเหมาะสม เป็นประโยชน์'],
+        ['ความตาย', 'ภาวะที่สิ้นสุดชีวิต'],
+        ['ความถี่', 'จำนวนครั้งที่เกิดขึ้นในช่วงเวลาหนึ่ง'],
+        ['ความฝัน', 'ภาพหรือเรื่องราวที่เกิดขึ้นในจิตขณะนอนหลับ'],
+        ['ความลับ', 'เรื่องราวที่ปกปิดไว้ไม่ให้ผู้อื่นรู้'],
+        ['ความสุข', 'ความสบายกายสบายใจ ความยินดี'],
+        ['ความหวัง', 'ความปรารถนาหรือคาดหมายสิ่งที่ดีในอนาคต']
+      ]},
+      { prefix: 'คอ', items: [
+        ['คอขวด', 'จุดที่แคบลงทำให้การจราจรหรือการทำงานติดขัด'],
+        ['คอซอง', 'ผ้าผูกคอรูปสามเหลี่ยมของนักเรียนหญิงมัธยมต้น'],
+        ['คอตก', 'อาการก้มหน้าเสียใจ ผิดหวัง หรือหมดกำลังใจ'],
+        ['คอทองแดง', 'คนที่มีความสามารถในการดื่มสุราได้มากไม่เมาง่าย'],
+        ['คอพอก', 'โรคที่ต่อมไทรอยด์บริเวณลำคอโตผิดปกติ'],
+        ['คอม้า', 'ส่วนโค้งงอคล้ายคอของม้า เช่น ท่อคอห่าน/คอม้า'],
+        ['คอหอย', 'ช่องทางเดินหายใจและอาหารบริเวณลำคอ'],
+        ['คอแห้ง', 'อาการกระหายน้ำ หรือพูดจนเสียงแหบแห้ง'],
+        ['คอแข็ง', 'ดื้อดึงไม่ยอมอ่อนข้อ หรือดื่มเหล้าไม่เมาง่าย'],
+        ['คออ่อน', 'ดื่มเครื่องดื่มแอลกอฮอล์เพียงเล็กน้อยก็เมา']
+      ]},
+      { prefix: 'คำ', items: [
+        ['คำขวัญ', 'ถ้อยคำที่แต่งขึ้นเพื่อเตือนใจหรือเป็นคติประจำใจ'],
+        ['คำคม', 'ถ้อยคำที่กินใจ ลึกซึ้ง ชวนให้ขบคิด'],
+        ['คำถาม', 'ถ้อยคำที่เปล่งออกไปเพื่อต้องการคำตอบ'],
+        ['คำตอบ', 'ถ้อยคำที่ชี้แจงหรือไขข้อสงสัยของคำถาม'],
+        ['คำนำ', 'ข้อความเบื้องต้นที่ผู้เขียนกล่าวชี้แจงไว้หน้าหนังสือ'],
+        ['คำพังเพย', 'ถ้อยคำที่กล่าวเปรียบเทียบเพื่อให้ตีความเข้ากับเรื่อง'],
+        ['คำพิพากษา', 'คำตัดสินคดีของศาล'],
+        ['คำมั่นสัญญา', 'คำรับรองว่าจะทำตามที่ตกลงไว้อย่างแน่นอน'],
+        ['คำราชาศัพท์', 'ถ้อยคำสุภาพที่ใช้กับพระมหากษัตริย์และพระบรมวงศานุวงศ์'],
+        ['คำสั่ง', 'ถ้อยคำที่ผู้บังคับบัญชาสั่งให้ผู้น้อยปฏิบัติตาม']
+      ]},
+      { prefix: 'เงิน', items: [
+        ['เงินก้นถุง', 'เงินทุนสำรองที่เก็บไว้ติดตัวไม่ยอมใช้จ่ายจนหมด'],
+        ['เงินกู้', 'เงินที่ขอยืมมาใช้โดยมีกำหนดคืนพร้อมดอกเบี้ย'],
+        ['เงินขวัญถุง', 'เงินที่ผู้ใหญ่มอบให้เพื่อความเป็นสิริมงคล'],
+        ['เงินชดเชย', 'เงินที่จ่ายให้เพื่อทดแทนความเสียหายหรือการเลิกจ้าง'],
+        ['เงินเดือน', 'ค่าตอบแทนการทำงานที่จ่ายให้เป็นรายเดือน'],
+        ['เงินตรา', 'สิ่งที่รัฐกำหนดให้ใช้เป็นสื่อกลางในการแลกเปลี่ยน'],
+        ['เงินทอน', 'เงินส่วนที่เหลือคืนให้ผู้ซื้อเมื่อจ่ายเกินราคาสินค้า'],
+        ['เงินทุน', 'เงินที่นำมาใช้ในการประกอบกิจการหรือค้าขาย'],
+        ['เงินปันผล', 'ผลกำไรที่บริษัทแบ่งจ่ายให้แก่ผู้ถือหุ้น'],
+        ['เงินสด', 'ธนบัตรและเหรียญกษาปณ์ที่ใช้ชำระหนี้ได้ทันที']
+      ]},
+      { prefix: 'ใจ', items: [
+        ['ใจกว้าง', 'มีน้ำใจ เอื้อเฟื้อเผื่อแผ่ ไม่ตระหนี่'],
+        ['ใจแคบ', 'เห็นแก่ตัว ไม่ยอมรับฟังหรือแบ่งปันผู้อื่น'],
+        ['ใจจืดใจดำ', 'ขาดความเมตตากรุณา แล้งน้ำใจ'],
+        ['ใจดี', 'มีเมตตา กรุณา โอบอ้อมอารี'],
+        ['ใจดำ', 'ไม่มีความสงสาร แล้งน้ำใจ'],
+        ['ใจน้อย', 'ขี้งอน โกรธหรือน้อยใจง่าย'],
+        ['ใจบุญ', 'ชอบทำบุญสุนทาน ช่วยเหลือผู้อื่น'],
+        ['ใจเย็น', 'สงบ ควบคุมอารมณ์ได้ดี ไม่วู่วาม'],
+        ['ใจร้อน', 'รีบร้อน หุนหันพลันแล่น ไม่อดทนรอ'],
+        ['ใจหาย', 'รู้สึกตกใจและเสียดายเมื่อสิ่งรักจากไปหรือเกิดเหตุร้าย']
+      ]},
+      { prefix: 'ช้าง', items: [
+        ['ช้างงา', 'ช้างตัวผู้ที่มีงายาว'],
+        ['ช้างตกมัน', 'อาการของช้างตัวผู้ที่คลุ้มคลั่งดุร้ายเป็นฤดูกาล'],
+        ['ช้างเท้าหน้า', 'เปรียบเทียบสามีที่เป็นผู้นำครอบครัว'],
+        ['ช้างน้ำ', 'สัตว์ในนิยายขนาดจิ๋ว อาศัยอยู่ในน้ำ'],
+        ['ช้างป่า', 'ช้างที่อาศัยอยู่ตามธรรมชาติในป่า'],
+        ['ช้างเผือก', 'ช้างที่มีลักษณะมงคลสีอ่อน ถือเป็นช้างคู่บารมีกษัตริย์'],
+        ['ช้างพัง', 'ช้างตัวเมีย'],
+        ['ช้างพลาย', 'ช้างตัวผู้'],
+        ['ช้างสาร', 'ช้างใหญ่ที่มีกำลังมาก'],
+        ['ช้างเอราวัณ', 'ช้างทรงของพระอินทร์ มี 33 เศียร']
+      ]},
+      { prefix: 'ดาว', items: [
+        ['ดาวเคราะห์', 'เทห์ฟากฟ้าที่ไม่มีแสงในตัวเอง โคจรรอบดวงอาทิตย์'],
+        ['ดาวตก', 'สะเก็ดดาวที่พุ่งเข้าสู่ชั้นบรรยากาศโลกจนเกิดแสงสว่างวาบ'],
+        ['ดาวเทียม', 'วัตถุที่มนุษย์สร้างขึ้นส่งไปโคจรรอบโลก'],
+        ['ดาวนายร้อย', 'เครื่องหมายยศรูปดาวบนบ่าของนายทหารตำรวจชั้นสัญญาบัตร'],
+        ['ดาวประดับบ่า', 'เครื่องหมายแสดงยศตำแหน่งบนอินทรธนู'],
+        ['ดาวพุธ', 'ดาวเคราะห์ที่อยู่ใกล้ดวงอาทิตย์มากที่สุด'],
+        ['ดาวฤกษ์', 'ดวงดาวที่มีแสงสว่างและความร้อนในตัวเอง'],
+        ['ดาวเรือง', 'ดอกไม้สีเหลืองสด กลีบซ้อน นิยมใช้บูชาพระ'],
+        ['ดาวหาง', 'เทห์ฟากฟ้าประกอบด้วยน้ำแข็งและฝุ่น มีหางสว่างเมื่อเข้าใกล้ดวงอาทิตย์'],
+        ['ดาวเหนือ', 'ดาวฤกษ์ที่สว่างตรงทิศเหนือ ใช้บอกทิศในการเดินเรือ']
+      ]},
+      { prefix: 'ดิน', items: [
+        ['ดินขาว', 'ดินเนื้อละเอียดสีขาว ใช้ทำเครื่องปั้นดินเผาหรือพอร์ซเลน'],
+        ['ดินดาน', 'ชั้นดินแข็งทึบที่อยู่ใต้ผิวดิน รากไม้ไชยาก'],
+        ['ดินแดน', 'อาณาเขตหรือพื้นที่ของประเทศ'],
+        ['ดินทราย', 'ดินที่มีเม็ดทรายปนอยู่มาก ไม่อุ้มน้ำ'],
+        ['ดินน้ำลมไฟ', 'ธาตุทั้ง 4 ที่ประกอบกันเป็นร่างกายและธรรมชาติ'],
+        ['ดินปืน', 'สารผสมที่ใช้จุดระเบิดหรือขับดันกระสุนปืน'],
+        ['ดินพอกหางหมู', 'สำนวนหมายถึง การปล่อยงานคั่งค้างสะสมไว้จนมากเกินแก้'],
+        ['ดินสอ', 'เครื่องเขียนทำจากแท่งแกรไฟต์หุ้มไม้'],
+        ['ดินสอพอง', 'ดินมาร์ลสีขาวนวล ใช้ทำแป้งประหน้าหรือขัดโลหะ'],
+        ['ดินเหนียว', 'ดินเนื้อละเอียดมาก อุ้มน้ำได้ดี ใช้ปั้นหม้อ']
+      ]},
+      { prefix: 'ดี', items: [
+        ['ดีกรี', 'หน่วยวัดมุม อุณหภูมิ หรือความแรงของแอลกอฮอล์'],
+        ['ดีเกลือ', 'เกลือแร่รสขม ใช้เป็นยาระบาย'],
+        ['ดีซ่าน', 'อาการตัวเหลืองตาเหลืองเนื่องจากน้ำดีคั่ง'],
+        ['ดีเดือด', 'ดุเดือด เข้มข้น ถึงพริกถึงขิง'],
+        ['ดีแตก', 'สำนวนหมายถึง เปิดเผยความชั่วหรือธาตุแท้ออกมา'],
+        ['ดีบุก', 'โลหะสีเงินขาว อ่อนตัว หลอมละลายง่าย ใช้ทำตะกั่วบัดกรี'],
+        ['ดีปลี', 'พืชสมุนไพรผลเรียวเล็ก รสเผ็ดร้อน ใช้ปรุงยา'],
+        ['ดีพร้อม', 'เพียบพร้อมด้วยคุณสมบัติที่ดีทุกประการ'],
+        ['ดีหมี', 'ถุงน้ำดีของหมีที่นำมาทำยาแผนโบราณ'],
+        ['ดีอกดีใจ', 'แสดงอาการยินดีอย่างยิ่ง']
+      ]},
+      { prefix: 'ดู', items: [
+        ['ดูก่อน', 'คำขึ้นต้นในพุทธพจน์ เช่น ดูก่อนภิกษุทั้งหลาย'],
+        ['ดูแคลน', 'ดูถูก ดูหมิ่นว่าไม่มีความสามารถ'],
+        ['ดูงาน', 'ไปศึกษาสังเกตการณ์การทำงานของหน่วยงานอื่น'],
+        ['ดูใจ', 'คบหาศึกษาอุปนิสัยใจคอก่อนแต่งงาน หรือเยี่ยมผู้ใกล้เสียชีวิต'],
+        ['ดูดดื่ม', 'ซาบซึ้งตรึงใจอย่างยิ่ง'],
+        ['ดูถูก', 'เหยียดหยามว่าต่ำต้อยหรือไร้ค่า'],
+        ['ดูเบา', 'ประมาท คิดว่าเป็นเรื่องเล็กน้อย'],
+        ['ดูแล', 'เอาใจใส่ ปกปักรักษา'],
+        ['ดูหมิ่น', 'กล่าวหรือแสดงกิริยาเหยียดหยามให้เสื่อมเสียเกียรติ'],
+        ['ดูออก', 'มองเห็นเจตนาหรือความรู้สึกที่ซ่อนอยู่ได้']
+      ]},
+      { prefix: 'ต้น', items: [
+        ['ต้นกล้า', 'ต้นข้าวหรือพืชที่เพาะไว้เพื่อนำไปปักดำหรือปลูกต่อ'],
+        ['ต้นคิด', 'ผู้ริเริ่มความคิดขึ้นเป็นคนแรก'],
+        ['ต้นฉบับ', 'เอกสารหรือข้อเขียนดั้งเดิมก่อนนำไปตีพิมพ์'],
+        ['ต้นตอ', 'จุดเริ่มต้นหรือแหล่งที่มาของเรื่องราว'],
+        ['ต้นทุน', 'เงินหรือทรัพยากรที่ลงไปในการผลิตสินค้า'],
+        ['ต้นน้ำ', 'แหล่งกำเนิดของสายน้ำลำธาร'],
+        ['ต้นแบบ', 'แบบอย่างดั้งเดิมที่ใช้เป็นมาตรฐานในการทำตาม'],
+        ['ต้นไม้', 'พืชยืนต้นขนาดใหญ่มีลำต้นและกิ่งก้าน'],
+        ['ต้นเรื่อง', 'ที่มาของเรื่องราวหรือจุดเริ่มต้นของเหตุการณ์'],
+        ['ต้นเหตุ', 'สาเหตุแรกเริ่มที่ทำให้เกิดเรื่องขึ้น']
+      ]},
+      { prefix: 'ตา', items: [
+        ['ตากลม', 'ดวงตาที่มีลักษณะกลมโต'],
+        ['ตาข่าย', 'เชือกหรือด้ายที่ถักเป็นช่องๆ ใช้ดักปลาหรือกั้นสนาม'],
+        ['ตาขาว', 'ส่วนสีขาวของลูกตา หรือสำนวนแปลว่า ขี้ขลาด'],
+        ['ตาชั่ง', 'เครื่องมือสำหรับวัดน้ำหนัก'],
+        ['ตาตุ่ม', 'ปุ่มกระดูกที่นูนออกมาตรงข้อเท้าทั้งสองข้าง'],
+        ['ตาแดง', 'โรคเยื่อบุตาอักเสบทำให้ตาแดง'],
+        ['ตาปลา', 'ผิวหนังที่หนาและแข็งเป็นตุ่มคล้ายตาปลาบริเวณฝ่าเท้า'],
+        ['ตาฟาง', 'สายตาพร่ามัว มองไม่ชัดเจน'],
+        ['ตาแมว', 'ช่องเลนส์เล็กๆ ที่บานประตูสำหรับส่องดูคนภายนอก'],
+        ['ตาใส', 'ดวงตาแจ่มใสไร้เดียงสา']
+      ]},
+      { prefix: 'ทาง', items: [
+        ['ทางเข้า', 'ช่องทางสำหรับเดินหรือขับรถเข้าไป'],
+        ['ทางช้างเผือก', 'แถบฝ้าสีขาวของกลุ่มดาวจำนวนมหาศาลบนท้องฟ้ายามค่ำคืน'],
+        ['ทางด่วน', 'ถนนที่สร้างยกระดับหรือจำกัดทางเข้าออกเพื่อให้รถวิ่งเร็ว'],
+        ['ทางตัน', 'ซอยหรือถนนที่ปิดปลายทาง ไปต่อไม่ได้'],
+        ['ทางเท้า', 'ทางเดินริมถนนสำหรับคนเดิน (ฟุตบาท)'],
+        ['ทางน้ำ', 'เส้นทางสัญจรทางเรือตามแม่น้ำลำคลอง'],
+        ['ทางม้าลาย', 'แถบสีขาวสลับดำบนพื้นถนนสำหรับคนข้าม'],
+        ['ทางลัด', 'เส้นทางที่ย่นระยะให้สั้นกว่าปกติ'],
+        ['ทางสายกลาง', 'หลักธรรมมัชฌิมาปฏิปทา ไม่ตึงหรือหย่อนเกินไป'],
+        ['ทางออก', 'ช่องทางสำหรับออกไปภายนอก หรือวิธีแก้ปัญหา']
+      ]},
+      { prefix: 'ทอง', items: [
+        ['ทองคำ', 'โลหะธาตุสีเหลืองสุกปลั่ง มีค่าสูง ไม่เป็นสนิม'],
+        ['ทองคำขาว', 'โลหะมีค่าสีเงินขาว (แพลทินัม)'],
+        ['ทองคำเปลว', 'ทองคำที่ตีแผ่เป็นแผ่นบางเฉียบ ใช้ปิดพระพุทธรูป'],
+        ['ทองแดง', 'โลหะสีน้ำตาลแดง นำไฟฟ้าและความร้อนได้ดี'],
+        ['ทองแท้ไม่กลัวไฟ', 'สำนวนหมายถึง คนดีจริงย่อมไม่หวั่นเกรงการพิสูจน์'],
+        ['ทองม้วน', 'ขนมไทยแป้งบางกรอบม้วนเป็นแท่งกลม'],
+        ['ทองหยิบ', 'ขนมมงคลทำจากไข่แดงเชื่อม จับจีบใส่ถ้วยเล็กๆ'],
+        ['ทองหยอด', 'ขนมมงคลทำจากไข่แดงหยอดลงน้ำเชื่อมเป็นเม็ดกลมรี'],
+        ['ทองเหลือง', 'โลหะผสมระหว่างทองแดงกับสังกะสี สีเหลืองคล้ายทอง'],
+        ['ทองเอก', 'ขนมมงคลปั้นเป็นก้อนมีลาย ปิดทองคำเปลวด้านบน']
+      ]},
+      { prefix: 'ทำ', items: [
+        ['ทำขวัญ', 'พิธีเรียกขวัญเพื่อความเป็นสิริมงคล เช่น ทำขวัญนาค'],
+        ['ทำความสะอาด', 'ปัดกวาดเช็ดถูให้หมดจดปราศจากสิ่งสกปรก'],
+        ['ทำใจ', 'ระงับจิตใจให้ยอมรับความจริงหรือความสูญเสีย'],
+        ['ทำนาย', 'ทายเหตุการณ์ล่วงหน้า พยากรณ์'],
+        ['ทำบุญ', 'การทำความดีหรือถวายทานตามหลักศาสนา'],
+        ['ทำมาหากิน', 'ประกอบอาชีพเพื่อเลี้ยงชีพ'],
+        ['ทำลาย', 'ทำให้พังพินาศหรือสูญสิ้นไป'],
+        ['ทำวัตร', 'การสวดมนต์บูชาพระรัตนตรัยของพระสงฆ์เช้า-เย็น'],
+        ['ทำหมัน', 'การคุมกำเนิดถาวรในคนหรือสัตว์'],
+        ['ทำอาหาร', 'การปรุงวัตถุดิบให้เป็นของกิน']
+      ]},
+      { prefix: 'นัก', items: [
+        ['นักกีฬา', 'ผู้ที่เล่นหรือแข่งขันกีฬา'],
+        ['นักข่าว', 'ผู้ที่มีอาชีพหาข่าวและรายงานข่าวสาร'],
+        ['นักเขียน', 'ผู้ที่มีอาชีพแต่งหนังสือหรือบทความ'],
+        ['นักดนตรี', 'ผู้ที่มีความสามารถและอาชีพในการบรรเลงดนตรี'],
+        ['นักบวช', 'ผู้ที่ถือศีลและบำเพ็ญเพียรในศาสนาต่างๆ'],
+        ['นักบิน', 'ผู้ที่มีหน้าที่ควบคุมอากาศยาน'],
+        ['นักปราชญ์', 'ผู้ทรงความรู้และสติปัญญาอันลึกซึ้ง'],
+        ['นักเรียน', 'ผู้ที่กำลังศึกษาเล่าเรียนในสถานศึกษา'],
+        ['นักเลง', 'ผู้กล้าหาญใจถึง หรือผู้ที่ชอบก่อเหตุทะเลาะวิวาท'],
+        ['นักวิทยาศาสตร์', 'ผู้ที่ค้นคว้าวิจัยความรู้ทางวิทยาศาสตร์']
+      ]},
+      { prefix: 'น้ำ', items: [
+        ['น้ำกรด', 'สารเคมีที่มีฤทธิ์กัดกร่อนรุนแรง รสเปรี้ยว'],
+        ['น้ำค้าง', 'หยดน้ำที่เกิดจากการควบแน่นของไอน้ำบนใบไม้ยามเช้ามืด'],
+        ['น้ำใจ', 'ความเอื้อเฟื้อเผื่อแผ่ ความปรารถนาดีต่อผู้อื่น'],
+        ['น้ำชา', 'เครื่องดื่มที่ได้จากการชงใบชาแห้งกับน้ำร้อน'],
+        ['น้ำตก', 'สายน้ำที่ไหลตกลงมาจากหน้าผาสูง'],
+        ['น้ำตา', 'ของเหลวที่ไหลออกมาจากต่อมน้ำตาเวลาเสียใจหรือดีใจ'],
+        ['น้ำตาล', 'สารให้ความหวานสกัดจากอ้อยหรือมะพร้าว'],
+        ['น้ำท่วมปาก', 'สำนวนหมายถึง พูดไม่ออกเพราะเกรงจะมีภัยหรือเกรงใจ'],
+        ['น้ำปลา', 'เครื่องปรุงรสเค็มที่ได้จากการหมักปลากับเกลือ'],
+        ['น้ำผึ้ง', 'ของเหลวรสหวานที่ได้จากรังผึ้ง']
+      ]},
+      { prefix: 'บัว', items: [
+        ['บัวตูม', 'ดอกบัวที่ยังไม่บาน'],
+        ['บัวบก', 'พืชล้มลุกใบกลม ใช้คั้นน้ำดื่มแก้ช้ำใน'],
+        ['บัวบาน', 'ดอกบัวที่คลี่กลีบออกเต็มที่'],
+        ['บัวผัน', 'บัวสายพันธุ์หนึ่งดอกสีม่วงหรือชมพูอมฟ้า'],
+        ['บัวเผื่อน', 'บัวดอกเล็กสีขาวหรือคราม มีกลิ่นหอม'],
+        ['บัวรดน้ำ', 'ภาชนะมีพวยและหัวฝักบัวสำหรับรดน้ำต้นไม้'],
+        ['บัวลอย', 'ขนมไทยปั้นแป้งเป็นเม็ดกลมเล็กๆ ต้มในน้ำกะทิหวาน'],
+        ['บัวสาย', 'บัวที่ก้านดอกยาวอ่อน นำสายมาแกงหรือกินสดกับน้ำพริก'],
+        ['บัวหลวง', 'บัวขนาดใหญ่ดอกสีชมพูหรือขาว นิยมใช้พับกลีบบูชาพระ'],
+        ['บัวหิมะ', 'พืชหัวคล้ายมันแกวรสหวานกรอบ หรือครีมสมุนไพรแก้แผลไฟไหม้']
+      ]},
+      { prefix: 'บ้าน', items: [
+        ['บ้านเกิด', 'ถิ่นฐานภูมิลำเนาที่เกิด'],
+        ['บ้านเช่า', 'บ้านที่เจ้าของเปิดให้ผู้อื่นจ่ายเงินอยู่อาศัยชั่วคราว'],
+        ['บ้านจัดสรร', 'โครงการหมู่บ้านที่สร้างขายเป็นแปลงพร้อมที่ดิน'],
+        ['บ้านนอก', 'ชนบท พื้นที่ห่างไกลจากตัวเมือง'],
+        ['บ้านพัก', 'ที่อยู่อาศัยชั่วคราวหรือที่พักตากอากาศ'],
+        ['บ้านแฝด', 'บ้านสองหลังที่มีผนังด้านหนึ่งติดกัน'],
+        ['บ้านเมือง', 'ประเทศชาติ อาณาจักร'],
+        ['บ้านเรือน', 'ที่อยู่อาศัยของผู้คนทั่วไป'],
+        ['บ้านเล็ก', 'บ้านหลังรอง หรือคำเรียกภรรยาน้อย'],
+        ['บ้านใหญ่', 'บ้านหลังหลัก หรือคฤหาสน์ของตระกูล']
+      ]},
+      { prefix: 'ปาก', items: [
+        ['ปากกา', 'เครื่องเขียนที่ใช้น้ำหมึก'],
+        ['ปากแข็ง', 'ไม่ยอมรับสารภาพแม้จะมีหลักฐาน'],
+        ['ปากจัด', 'พูดจาเกรี้ยวกราด ด่าว่าผู้อื่นเก่ง'],
+        ['ปากตลาด', 'พูดจาหยาบคายและเสียงดังเหมือนแม่ค้าในตลาด'],
+        ['ปากเปียกปากแฉะ', 'พูดตักเตือนซ้ำแล้วซ้ำเล่าแต่ไม่ฟัง'],
+        ['ปากเปล่า', 'พูดด้วยวาจาโดยไม่มีเอกสารเป็นลายลักษณ์อักษร'],
+        ['ปากพล่อย', 'พูดจาไม่ยั้งคิด จนอาจเกิดผลเสีย'],
+        ['ปากว่าตาขยิบ', 'พูดอย่างหนึ่งแต่ทำอีกอย่างหนึ่ง'],
+        ['ปากสว่าง', 'เก็บความลับไม่อยู่ ชอบนำเรื่องไปพูดต่อ'],
+        ['ปากหวาน', 'พูดจาไพเราะอ่อนหวานเอาใจผู้อื่น']
+      ]},
+      { prefix: 'ปืน', items: [
+        ['ปืนกล', 'ปืนที่ยิงกระสุนออกไปได้อย่างต่อเนื่องรวดเร็ว'],
+        ['ปืนแก๊ป', 'ปืนโบราณที่ใช้ดินปืนและแก๊ปจุดระเบิดจากปากกระบอก'],
+        ['ปืนฉีดน้ำ', 'ของเล่นพลาสติกสำหรับฉีดน้ำในเทศกาลสงกรานต์'],
+        ['ปืนพก', 'ปืนขนาดเล็กที่พกพาติดตัวได้'],
+        ['ปืนไฟ', 'ปืนโบราณที่ใช้ไฟจี้ชนวนเพื่อยิง'],
+        ['ปืนยาว', 'ปืนที่มีลำกล้องยาวต้องประทับบ่ายิง'],
+        ['ปืนลม', 'ปืนที่ใช้แรงดันอากาศอัดเพื่อยิงลูกกระสุน'],
+        ['ปืนสั้น', 'ปืนขนาดเล็กใช้ยิงด้วยมือเดียวหรือสองมือ'],
+        ['ปืนใหญ่', 'อาวุธหนักขนาดใหญ่ใช้ยิงทำลายเป้าหมายระยะไกล'],
+        ['ปืนอัดลม', 'ปืนของเล่นหรือปืนกีฬาที่ใช้แรงลมดันลูกกระสุน']
+      ]},
+      { prefix: 'ปลา', items: [
+        ['ปลากระป๋อง', 'ปลาปรุงสุกในซอสมะเขือเทศบรรจุกระป๋อง'],
+        ['ปลากัด', 'ปลาสวยงามขนาดเล็กหางยาว นิสัยดุร้ายกัดกันได้'],
+        ['ปลาเข็ม', 'ปลาขนาดเล็กตัวเรียว มีจะงอยปากแหลมยาวเหมือนเข็ม'],
+        ['ปลาช่อน', 'ปลาน้ำจืดตัวกลมยาว นิยมทำแกงส้มหรือปลาช่อนลุยสวน'],
+        ['ปลาดุก', 'ปลาน้ำจืดไม่มีเกล็ด มีหนวดและเงี่ยงแหลม'],
+        ['ปลาตะเพียน', 'ปลาน้ำจืดตัวแบนมีเกล็ดสีเงิน นิยมนำใบลานมาสานเป็นรูปปลา'],
+        ['ปลาทู', 'ปลาทะเลตัวแบนรี นิยมนำมานึ่งใส่เข่ง'],
+        ['ปลานิล', 'ปลาน้ำจืดเลี้ยงง่าย เนื้ออร่อย รัชกาลที่ 9 ทรงนำมาเผยแพร่'],
+        ['ปลาหมึก', 'สัตว์ทะเลมีหนวด ไม่มีกระดูกสันหลัง พ่นหมึกสีดำได้'],
+        ['ปลาไหล', 'ปลาน้ำจืดลำตัวกลมยาวคล้ายงู ผิวลื่น']
+      ]},
+      { prefix: 'ผี', items: [
+        ['ผีกองกอย', 'ผีป่าตามความเชื่อ มีขาเดียว เดินกระโดดและร้อง กองกอย'],
+        ['ผีกระสือ', 'ผีผู้หญิงตามความเชื่อ มีแต่หัวกับไส้ลอยหากินกลางคืน'],
+        ['ผีตองเหลือง', 'ชื่อเรียกกลุ่มชาติพันธุ์มลาบรีที่อาศัยเพิงพักใบตองในป่า'],
+        ['ผีถ้วยแก้ว', 'การเล่นไสยศาสตร์โดยใช้ถ้วยแก้วเลื่อนไปตามตัวอักษร'],
+        ['ผีบ้านผีเรือน', 'วิญญาณบรรพบุรุษหรือสิ่งศักดิ์สิทธิ์ที่คุ้มครองบ้าน'],
+        ['ผีปอบ', 'ผีตามความเชื่อภาคอีสานที่ชอบสิงสู่กินตับไตไส้พุง'],
+        ['ผีพุ่งไต้', 'ดาวตกที่สว่างเป็นทางยาวบนท้องฟ้าเวลากลางคืน'],
+        ['ผีเปรต', 'ผีรูปร่างสูงใหญ่ ปากเท่ารูเข็ม มีความหิวโหยตลอดเวลา'],
+        ['ผีเสื้อ', 'แมลงมีปีกสีสันสวยงาม เจริญเติบโตจากหนอนและดักแด้'],
+        ['ผีอำ', 'อาการขยับตัวไม่ได้ขณะกึ่งหลับกึ่งตื่น']
+      ]},
+      { prefix: 'ผ้า', items: [
+        ['ผ้าก๊อซ', 'ผ้าโปร่งสะอาดใช้สำหรับปิดแผลทางการแพทย์'],
+        ['ผ้าขนหนู', 'ผ้าเนื้อฟูซับน้ำได้ดี ใช้เช็ดตัวหลังอาบน้ำ'],
+        ['ผ้าขาวม้า', 'ผ้าทอลายตารางสารพัดประโยชน์ นิยมคาดเอวหรือพาดบ่า'],
+        ['ผ้าขี้ริ้ว', 'ผ้าเก่าที่ใช้เช็ดถูสิ่งสกปรก หรือชื่อเรียกส่วนกระเพาะวัว'],
+        ['ผ้าคลุม', 'ผืนผ้าที่ใช้ห่มคลุมไหล่หรือคลุมศีรษะ'],
+        ['ผ้าซิ่น', 'ผ้านุ่งของผู้หญิงในภาคเหนือและภาคอีสาน'],
+        ['ผ้าถุง', 'ผ้านุ่งเย็บติดกันเป็นถุงสำหรับสวมใส่'],
+        ['ผ้าปูโต๊ะ', 'ผ้าผืนใหญ่สำหรับปูทับหน้าโต๊ะอาหาร'],
+        ['ผ้าป่า', 'ประเพณีถวายผ้าจีวรแด่พระสงฆ์โดยนำไปวางไว้เสมือนในป่า'],
+        ['ผ้าไหม', 'ผ้าเนื้อละเอียดเงางาม ทอจากเส้นใยของรังไหม']
+      ]},
+      { prefix: 'พระ', items: [
+        ['พระครู', 'สมณศักดิ์ของพระสงฆ์ชั้นสัญญาบัตรระดับหนึ่ง'],
+        ['พระจันทร์', 'ดวงจันทร์บริวารของโลกที่ส่องสว่างยามค่ำคืน'],
+        ['พระเจ้า', 'ผู้สร้างโลกและจักรวาลตามความเชื่อทางศาสนา'],
+        ['พระไตรปิฎก', 'คัมภีร์หลักทางพระพุทธศาสนา แบ่งเป็น 3 หมวด'],
+        ['พระนอน', 'พระพุทธรูปปางไสยาสน์'],
+        ['พระบรมราโชวาท', 'คำสั่งสอนอันประเสริฐของพระมหากษัตริย์'],
+        ['พระมหากษัตริย์', 'ประมุขสูงสุดของประเทศที่ปกครองด้วยระบอบราชาธิปไตย'],
+        ['พระอาทิตย์', 'ดวงอาทิตย์ ศูนย์กลางของระบบสุริยะ'],
+        ['พระอินทร์', 'เทวราชผู้เป็นใหญ่ในสวรรค์ชั้นดาวดึงส์ กายสีเขียว'],
+        ['พระเอก', 'ตัวละครเอกฝ่ายชายในละครหรือภาพยนตร์']
+      ]},
+      { prefix: 'พริก', items: [
+        ['พริกขี้หนู', 'พริกเม็ดเล็กมากแต่มีรสเผ็ดจัด'],
+        ['พริกชี้ฟ้า', 'พริกเม็ดยาวใหญ่ ปลายชี้ขึ้นฟ้า นิยมใช้ปรุงแต่งสีอาหาร'],
+        ['พริกไทย', 'เครื่องเทศเม็ดกลมเล็กสีดำหรือขาว รสเผ็ดร้อนฉุน'],
+        ['พริกน้ำปลา', 'เครื่องปรุงรสทำจากน้ำปลาซอยพริกและกระเทียมใส่ลงไป'],
+        ['พริกป่น', 'พริกแห้งที่คั่วและบดจนละเอียดเป็นผง'],
+        ['พริกเผา', 'น้ำพริกที่นำพริกแห้ง หอม กระเทียม มาคั่วตำผัดกับน้ำมัน'],
+        ['พริกหยวก', 'พริกผลใหญ่สีเขียวอ่อน ไม่ค่อยเผ็ด นิยมยัดไส้หมูสับ'],
+        ['พริกหวาน', 'พริกผลใหญ่ทรงระฆัง มีสีเขียว แดง เหลือง ไม่มีรสเผ็ด'],
+        ['พริกแห้ง', 'พริกสุกที่นำไปตากแดดจนแห้ง'],
+        ['พริกเหลือง', 'พริกเม็ดใหญ่สีเหลืองสด นิยมใช้ทำน้ำส้มพริกดอง']
+      ]},
+      { prefix: 'พ่อ', items: [
+        ['พ่อค้า', 'ผู้ชายที่ประกอบอาชีพซื้อขายสินค้า'],
+        ['พ่อครัว', 'ผู้ชายที่ทำหน้าที่ปรุงอาหาร'],
+        ['พ่อตา', 'บิดาของภรรยา'],
+        ['พ่อทูนหัว', 'คำเรียกผู้ชายที่รักใคร่เอ็นดูมากเสมือนบิดา'],
+        ['พ่อบ้าน', 'หัวหน้าครอบครัวฝ่ายชาย หรือผู้ดูแลจัดการงานในบ้าน'],
+        ['พ่อบุญธรรม', 'ชายที่รับเลี้ยงดูบุตรของผู้อื่นเป็นบุตรของตนตามกฎหมาย'],
+        ['พ่อมด', 'ผู้ชายที่มีเวทมนตร์คาถาตามนิยาย'],
+        ['พ่อแม่', 'บิดาและมารดาผู้ให้กำเนิด'],
+        ['พ่อเลี้ยง', 'สามีใหม่ของมารดา หรือคำเรียกคหบดีทางภาคเหนือ'],
+        ['พ่อสื่อ', 'ผู้ชายที่ทำหน้าที่ติดต่อชักนำให้ชายหญิงรักกัน']
+      ]},
+      { prefix: 'ฟ้า', items: [
+        ['ฟ้าคราม', 'ท้องฟ้าที่มีสีน้ำเงินเข้มสดใส'],
+        ['ฟ้าทะลายโจร', 'สมุนไพรไทยรสขมจัด ใช้แก้ไข้หวัดและเจ็บคอ'],
+        ['ฟ้าผ่า', 'ปรากฏการณ์ประจุไฟฟ้าจากเมฆฟาดลงสู่พื้นดิน'],
+        ['ฟ้ามุ่ย', 'กล้วยไม้ป่าดอกสีม่วงอมฟ้า พบมากทางภาคเหนือ'],
+        ['ฟ้าร้อง', 'เสียงดังสนั่นที่เกิดจากการขยายตัวของอากาศหลังฟ้าแลบ'],
+        ['ฟ้าแลบ', 'แสงสว่างวาบที่เกิดจากประจุไฟฟ้าในก้อนเมฆ'],
+        ['ฟ้าสาง', 'เวลาเช้ามืดที่ท้องฟ้าเริ่มมีแสงสว่าง'],
+        ['ฟ้าหญิง', 'คำเรียกพระนามสมเด็จพระเจ้าลูกเธอ เจ้าฟ้าหญิง'],
+        ['ฟ้าหลังฝน', 'สำนวนหมายถึง เหตุการณ์ที่ดีขึ้นหลังผ่านพ้นวิกฤต'],
+        ['ฟ้าเหลือง', 'อาการหน้ามืดตาลายใกล้จะเป็นลม']
+      ]},
+      { prefix: 'ไฟ', items: [
+        ['ไฟฉาย', 'อุปกรณ์ให้แสงสว่างแบบพกพา ใช้ถ่านไฟฉาย'],
+        ['ไฟแช็ก', 'อุปกรณ์ขนาดเล็กสำหรับจุดไฟ'],
+        ['ไฟแดง', 'สัญญาณไฟจราจรสีแดงที่สั่งให้รถหยุด'],
+        ['ไฟดับ', 'ภาวะที่กระแสไฟฟ้าขัดข้องทำให้มืดทั่วบริเวณ'],
+        ['ไฟธาตุ', 'ธาตุไฟในร่างกายที่ช่วยย่อยอาหารและให้ความอบอุ่น'],
+        ['ไฟป่า', 'เพลิงไหม้ที่ลุกลามในพื้นที่ป่าธรรมชาติ'],
+        ['ไฟพะเนียง', 'ดอกไม้ไฟชนิดหนึ่งที่จุดแล้วพุ่งประกายไฟขึ้นสูงเป็นลำ'],
+        ['ไฟฟ้า', 'พลังงานรูปแบบหนึ่งที่เกิดจากการเคลื่อนที่ของอิเล็กตรอน'],
+        ['ไฟเย็น', 'ดอกไม้ไฟแท่งเล็กที่ถือเล่นได้ เกิดประกายไฟสวยงามไม่ร้อนจัด'],
+        ['ไฟไหม้', 'อัคคีภัย เพลิงที่ลุกไหม้อาคารบ้านเรือน']
+      ]},
+      { prefix: 'ม้า', items: [
+        ['ม้ากระดก', 'เครื่องเล่นในสนามเด็กเล่น ลักษณะเป็นคานยาววางพาดจุดหมุน'],
+        ['ม้าขาว', 'ม้าสีขาว หรือเปรียบผู้ที่มาช่วยกอบกู้สถานการณ์ยามวิกฤต'],
+        ['ม้าแข่ง', 'ม้าพันธุ์ดีที่ฝึกไว้สำหรับวิ่งแข่งขันในสนาม'],
+        ['ม้านั่ง', 'เก้าอี้ตัวยาวสำหรับนั่งได้หลายคน'],
+        ['ม้าน้ำ', 'ปลาทะเลขนาดเล็กส่วนหัวคล้ายม้า ตัวผู้เป็นฝ่ายตั้งท้อง'],
+        ['ม้าพยศ', 'ม้าที่ดื้อดึงไม่ยอมให้คนขี่บังคับ'],
+        ['ม้าลาย', 'สัตว์เลี้ยงลูกด้วยนมคล้ายม้า ลำตัวมีลายแถบขาวสลับดำ'],
+        ['ม้าเร็ว', 'คนส่งข่าวในสมัยโบราณที่ขี่ม้าเดินทางอย่างรวดเร็ว'],
+        ['ม้าหมุน', 'เครื่องเล่นในสวนสนุกที่หมุนเป็นวงกลมมีรูปม้าให้ขี่'],
+        ['ม้าหิน', 'โต๊ะและม้านั่งที่ทำจากหินขัด นิยมตั้งไว้ในสวน']
+      ]},
+      { prefix: 'มือ', items: [
+        ['มือขวา', 'มือข้างขวา หรือผู้ช่วยคนสนิทที่ไว้วางใจได้มากที่สุด'],
+        ['มือซ้าย', 'มือข้างซ้าย'],
+        ['มือถือ', 'โทรศัพท์เคลื่อนที่ หรือกระเป๋าใบเล็กสำหรับถือ'],
+        ['มือปืน', 'ผู้รับจ้างใช้อาวุธปืนสังหารผู้อื่น'],
+        ['มือเปล่า', 'ไม่มีอาวุธ ไม่มีเครื่องมือ หรือไม่มีสิ่งของติดมือมา'],
+        ['มือสอง', 'สิ่งของที่เคยผ่านการใช้งานมาแล้ว'],
+        ['มือสะอาด', 'ผู้ที่ทำงานด้วยความซื่อสัตย์สุจริต ไม่ทุจริต'],
+        ['มือหนัก', 'ทำสิ่งของตกแตกหักง่าย หรือลงโทษรุนแรง'],
+        ['มือใหม่', 'ผู้ที่เพิ่งเริ่มต้นฝึกหัดทำงานหรือขับรถ'],
+        ['มืออาชีพ', 'ผู้ที่มีความชำนาญและยึดถือเป็นอาชีพอย่างแท้จริง']
+      ]},
+      { prefix: 'แม่', items: [
+        ['แม่ค้า', 'ผู้หญิงที่มีอาชีพขายสินค้า'],
+        ['แม่ครัว', 'ผู้หญิงที่ทำหน้าที่ปรุงอาหาร'],
+        ['แม่ทัพ', 'ผู้บัญชาการทหารสูงสุดในกองทัพ'],
+        ['แม่น้ำ', 'ลำน้ำสายใหญ่ที่เกิดจากลำธารหลายสายไหลมารวมกัน'],
+        ['แม่แบบ', 'ต้นแบบมาตรฐานที่ใช้เป็นหลักในการลอกเลียนแบบ'],
+        ['แม่บ้าน', 'ผู้หญิงที่ดูแลจัดการงานบ้าน'],
+        ['แม่พิมพ์', 'แบบสำหรับหล่อสิ่งของ หรือคำเปรียบเทียบถึงครู'],
+        ['แม่มด', 'หญิงที่มีเวทมนตร์คาถา ขี่ไม้กวาดได้ตามนิยาย'],
+        ['แม่ยาย', 'มารดาของภรรยา'],
+        ['แม่เหล็ก', 'วัตถุที่มีอำนาจในการดึงดูดเหล็กและโลหะบางชนิด']
+      ]},
+      { prefix: 'ไม้', items: [
+        ['ไม้กวาด', 'เครื่องมือสำหรับกวาดพื้นทำความสะอาด'],
+        ['ไม้ขีดไฟ', 'ก้านไม้เล็กๆ ที่ปลายชุบสารเคมีสำหรับจุดไฟ'],
+        ['ไม้ค้ำยัน', 'อุปกรณ์ช่วยพยุงตัวในการเดินสำหรับผู้บาดเจ็บขา'],
+        ['ไม้จิ้มฟัน', 'ไม้ปลายแหลมอันเล็กสำหรับแคะเศษอาหารตามซอกฟัน'],
+        ['ไม้ตาย', 'กลยุทธ์หรือท่าไม้เด็ดที่เก็บไว้ใช้ตัดสินแพ้ชนะ'],
+        ['ไม้ตีพริก', 'สากตำน้ำพริกที่ทำจากไม้'],
+        ['ไม้เท้า', 'ไม้ยาวสำหรับถือค้ำยันเวลาเดิน'],
+        ['ไม้บรรทัด', 'เครื่องมือวัดความยาวและใช้ทาบขีดเส้นตรง'],
+        ['ไม้ประดับ', 'พันธุ์ไม้ที่ปลูกไว้เพื่อความสวยงาม'],
+        ['ไม้เรียว', 'ก้านไม้เล็กเรียวยาวที่ใช้เฆี่ยนตีเพื่อลงโทษ']
+      ]},
+      { prefix: 'รถ', items: [
+        ['รถกระบะ', 'รถยนต์ที่มีส่วนท้ายเปิดโล่งสำหรับบรรทุกสิ่งของ'],
+        ['รถเก๋ง', 'รถยนต์นั่งส่วนบุคคลที่มีหลังคาปิดมิดชิด'],
+        ['รถจักรยาน', 'รถสองล้อที่ใช้แรงคนถีบขับเคลื่อน'],
+        ['รถถัง', 'รถหุ้มเกราะติดปืนใหญ่และตีนตะขาบใช้ในการรบ'],
+        ['รถทัวร์', 'รถโดยสารขนาดใหญ่ปรับอากาศสำหรับเดินทางไกล'],
+        ['รถบรรทุก', 'รถขนาดใหญ่ใช้ขนส่งสินค้าหนัก'],
+        ['รถพยาบาล', 'รถที่ติดตั้งอุปกรณ์กู้ชีพสำหรับรับส่งผู้ป่วยฉุกเฉิน'],
+        ['รถไฟ', 'ขบวนรถที่วิ่งบนรางเหล็ก'],
+        ['รถไฟฟ้า', 'รถไฟที่ขับเคลื่อนด้วยพลังงานไฟฟ้า'],
+        ['รถเมล์', 'รถโดยสารประจำทางที่วิ่งตามเส้นทางในเมือง']
+      ]},
+      { prefix: 'ลม', items: [
+        ['ลมกรด', 'กระแสลมที่พัดแรงและเร็วมาก หรือฉายานักวิ่งที่เร็วมาก'],
+        ['ลมค้า', 'ลมประจำถิ่นที่พัดสม่ำเสมอในเขตร้อน ใช้ในการเดินเรือสมัยก่อน'],
+        ['ลมจับ', 'อาการหน้ามืดเป็นลมหมดสติไปชั่วคราว'],
+        ['ลมแดด', 'ภาวะฉุกเฉินที่ร่างกายร้อนจัดเกินไปจากการตากแดด (ฮีตสโตรก)'],
+        ['ลมบกลมทะเล', 'ลมประจำเวลาที่พัดสลับทิศระหว่างกลางวันกับกลางคืนริมฝั่ง'],
+        ['ลมปาก', 'คำพูดที่ไม่มีหลักฐานยืนยัน เชื่อถือไม่ค่อยได้'],
+        ['ลมเพชรหึง', 'อาการหึงหวงอย่างรุนแรงจนหน้ามืดตามัว'],
+        ['ลมมรสุม', 'ลมประจำฤดูที่พัดเปลี่ยนทิศทาง ทำให้เกิดฤดูฝนและฤดูแล้ง'],
+        ['ลมหายใจ', 'อากาศที่สูดเข้าและระบายออกจากปอดเพื่อดำรงชีวิต'],
+        ['ลมหนาว', 'กระแสลมเย็นที่พัดมาจากทิศเหนือในฤดูหนาว']
+      ]},
+      { prefix: 'ลูก', items: [
+        ['ลูกกรง', 'ซี่เหล็กหรือไม้ที่ทำเป็นรั้วกั้นหรือหน้าต่างกันขโมย'],
+        ['ลูกกวาด', 'ขนมหวานเม็ดเล็กแข็ง มีสีสันและกลิ่นหอม'],
+        ['ลูกคิด', 'เครื่องมือคำนวณแบบโบราณของจีน ประกอบด้วยรางและเม็ดกลม'],
+        ['ลูกช้าง', 'คำแทนตัวเองเวลาบนบานสิ่งศักดิ์สิทธิ์ด้วยความนอบน้อม'],
+        ['ลูกชิ้น', 'อาหารทำจากเนื้อสัตว์บดปรุงรสปั้นเป็นก้อนกลมต้มสุก'],
+        ['ลูกน้อง', 'ผู้ใต้บังคับบัญชา ผู้ที่ทำงานอยู่ภายใต้คำสั่ง'],
+        ['ลูกน้ำ', 'ตัวอ่อนของยุงที่อาศัยอยู่ในน้ำ หรือเครื่องหมายจุลภาค (,)'],
+        ['ลูกบาศก์', 'รูปทรงสามมิติที่มีหน้าเป็นสี่เหลี่ยมจัตุรัสเท่ากันทั้ง 6 ด้าน'],
+        ['ลูกเสือ', 'องค์กรเยาวชนที่ฝึกอบรมระเบียบวินัยและการบำเพ็ญประโยชน์'],
+        ['ลูกหลง', 'กระสุนปืนที่พลาดเป้าไปโดนผู้ที่ไม่เกี่ยวข้อง']
+      ]},
+      { prefix: 'สี', items: [
+        ['สีข้าง', 'บริเวณด้านข้างของลำตัวช่วงซี่โครง'],
+        ['สีซอ', 'การเล่นเครื่องดนตรีไทยประเภทเครื่องสี (หรือสำนวนสีซอให้ควายฟัง)'],
+        ['สีดา', 'นางเอกในวรรณคดีเรื่องรามเกียรติ์ มเหสีของพระราม'],
+        ['สีแดง', 'แม่สีโทนร้อน สีของเลือดหรือดอกชบา'],
+        ['สีเทา', 'สีผสมระหว่างสีดำกับสีขาว'],
+        ['สีผึ้ง', 'ขี้ผึ้งผสมน้ำมันหอมใช้ทาริมฝีปากไม่ให้แห้งแตก'],
+        ['สีสวาด', 'สีเทาอมฟ้า คล้ายสีขนแมวโคราช'],
+        ['สีสัน', 'ความงดงามของสีต่างๆ หรือความมีชีวิตชีวา'],
+        ['สีสุก', 'ชื่อพันธุ์ไม้ไผ่ชนิดหนึ่ง ลำปล้องหนาแข็งแรง'],
+        ['สีหมอก', 'สีเทาคล้ายหมอก (ชื่อม้าคู่ใจของขุนแผน)']
+      ]},
+      { prefix: 'เสือ', items: [
+        ['เสือโคร่ง', 'เสือขนาดใหญ่ที่สุดในตระกูลแมว ลำตัวสีส้มมีลายพาดกลอนสีดำ'],
+        ['เสือซ่อนเล็บ', 'คนเก่งที่มีความสามารถแต่ไม่ชอบโอ้อวด'],
+        ['เสือดำ', 'เสือดาวที่มีขนสีดำสนิท'],
+        ['เสือดาว', 'เสือขนาดกลาง ลำตัวมีลายจุดเป็นดอกคล้ายลายขยุก'],
+        ['เสือเตี้ย', 'แมลงจำพวกด้วง หรือสมญาผู้ตัวเล็กแต่เก่งกล้า'],
+        ['เสือป่า', 'กองกำลังอาสาสมัครพลเรือนที่รัชกาลที่ 6 ทรงจัดตั้งขึ้น'],
+        ['เสือผอม', 'คนเคยมีอำนาจหรือร่ำรวยที่ตกอับลง (สำนวนเสือผอม)'],
+        ['เสือผู้หญิง', 'ผู้ชายที่เจ้าชู้ เกี้ยวพาราสีผู้หญิงเก่ง'],
+        ['เสือร้องไห้', 'เนื้อวัวส่วนอกติดมันที่นำมาย่างจนหอมนุ่ม'],
+        ['เสือสมิง', 'เสือในตำนานที่เชื่อว่ากลายร่างเป็นคนได้']
+      ]},
+      { prefix: 'หมอ', items: [
+        ['หมอกฎหมาย', 'ผู้เชี่ยวชาญด้านกฎหมาย ทนายความ'],
+        ['หมอความ', 'ผู้ว่าความแทนลูกความในศาล (ทนายความ)'],
+        ['หมอดู', 'ผู้ทำนายโชคชะตาจากวันเดือนปีเกิดหรือลายมือ'],
+        ['หมอตำแย', 'หญิงพื้นบ้านที่ทำหน้าที่ช่วยทำคลอดในสมัยก่อน'],
+        ['หมอนวด', 'ผู้ที่มีความชำนาญในการนวดคลายเส้นเพื่อรักษาอาการปวดเมื่อย'],
+        ['หมอผี', 'ผู้ประกอบพิธีกรรมทางไสยศาสตร์เพื่อขับไล่ภูตผี'],
+        ['หมอฟัน', 'ทันตแพทย์ ผู้รักษาโรคเกี่ยวกับฟันและช่องปาก'],
+        ['หมอยา', 'ผู้ปรุงยาสมุนไพรหรือเภสัชกร'],
+        ['หมอลำ', 'ศิลปินขับร้องเพลงพื้นบ้านภาคอีสานคู่กับเสียงแคน'],
+        ['หมอหลวง', 'แพทย์ประจำราชสำนักที่ถวายการรักษาพระมหากษัตริย์']
+      ]},
+      { prefix: 'หัว', items: [
+        ['หัวกะทิ', 'น้ำกะทิที่คั้นครั้งแรก มีความเข้มข้นมันที่สุด หรือคนฉลาดที่สุด'],
+        ['หัวเข่า', 'ข้อต่อบริเวณกลางขาด้านหน้า'],
+        ['หัวใจ', 'อวัยวะสำคัญที่ทำหน้าที่สูบฉีดโลหิตไปเลี้ยงร่างกาย'],
+        ['หัวแถว', 'ผู้ที่ยืนอยู่ตำแหน่งหน้าสุดของแถว'],
+        ['หัวโต', 'คำเรียกเด็กที่มีความรับผิดชอบเกินตัว หรือลักษณะศีรษะใหญ่'],
+        ['หัวป่าก์', 'พ่อครัวแม่ครัวเอกที่มีฝีมือปรุงอาหารชั้นเลิศ'],
+        ['หัวปลี', 'ดอกของต้นกล้วยที่มีกาบสีม่วงแดงหุ้มซ้อนกัน'],
+        ['หัวเมือง', 'เมืองสำคัญที่อยู่นอกเขตเมืองหลวงในสมัยโบราณ'],
+        ['หัวเราะ', 'การแสดงอารมณ์ขบขันหรือเบิกบานใจออกมาทางเสียงและสีหน้า'],
+        ['หัวหอม', 'พืชหัวกลิ่นฉุน กลีบซ้อนเป็นชั้น ใช้ปรุงอาหาร']
+      ]}
+    ];
+
+    // Sort items inside every set by Thai dictionary order (ก-ฮ)
+    const thaiCollator = new Intl.Collator('th');
+    RAW_SETS.forEach(s => {
+      s.items.sort((a, b) => thaiCollator.compare(a[0], b[0]));
+    });
+    // Also sort the 50 sets themselves by Thai dictionary order of their prefix
+    RAW_SETS.sort((a, b) => thaiCollator.compare(a.prefix, b.prefix));
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    const CUSTOM_STORAGE_KEY = 'thai_golden_stage_custom_sets_v1';
+    const PLAYED_STORAGE_KEY = 'thai_golden_stage_played_v1';
+
+    let customSets = [];
+    let playedIndices = new Set();
+    try {
+      const savedCustom = localStorage.getItem(CUSTOM_STORAGE_KEY);
+      if (savedCustom) customSets = JSON.parse(savedCustom) || [];
+      const savedPlayed = localStorage.getItem(PLAYED_STORAGE_KEY);
+      if (savedPlayed) playedIndices = new Set(JSON.parse(savedPlayed) || []);
+    } catch (e) {}
+
+    const state = {
+      timeLimit: 90,
+      hideAnswer: false,
+      muted: false,
+      currentSetIdx: 0,
+      currentPrefix: '',
+      playing: false,
+      paused: false,
+      queue: [], // { id, word, clue, status: 'pending'|'correct'|'skipped', retried: false }
+      remainingTime: 90,
+      timerInterval: null,
+      score: 0,
+      // Sync
+      syncMode: 'none',
+      peer: null,
+      conn: null,
+      roomCode: ''
+    };
+
+    function getAllSets() {
+      return [...RAW_SETS, ...customSets];
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO SFX
+    // =========================================================================
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+    function playTone(freq, duration, type = 'sine', gainVal = 0.15, delay = 0) {
+      if (state.muted) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+    function sfxReveal() {
+      playTone(440, 0.1, 'triangle', 0.15, 0);
+      playTone(554.37, 0.12, 'triangle', 0.16, 0.08);
+      playTone(659.25, 0.22, 'triangle', 0.18, 0.16);
+    }
+    function sfxCorrect() {
+      playTone(523.25, 0.1, 'triangle', 0.18, 0);
+      playTone(659.25, 0.1, 'triangle', 0.18, 0.07);
+      playTone(783.99, 0.22, 'triangle', 0.2, 0.14);
+    }
+    function sfxWrong() {
+      playTone(220, 0.14, 'sawtooth', 0.12, 0);
+      playTone(170, 0.2, 'sawtooth', 0.12, 0.11);
+    }
+    function sfxTick() {
+      playTone(880, 0.05, 'sine', 0.08, 0);
+    }
+    function sfxTimeUp() {
+      playTone(440, 0.18, 'square', 0.12, 0);
+      playTone(349.23, 0.2, 'square', 0.12, 0.18);
+      playTone(261.63, 0.45, 'square', 0.14, 0.38);
+    }
+    function sfxVictory() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        playTone(f, 0.25, 'triangle', 0.18, idx * 0.1);
+      });
+    }
+    function toggleMute() {
+      ensureAudio();
+      state.muted = !state.muted;
+      document.getElementById('muteIcon').textContent = state.muted ? '🔇' : '🔊';
+      document.getElementById('muteLabel').textContent = state.muted ? 'เสียง: ปิด' : 'เสียง: เปิด';
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white border border-slate-700',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-500 text-slate-950',
+        error: 'bg-rose-600 text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-xl text-sm font-semibold animate-pop ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 4. MYSTERY BOARD (50 SETS)
+    // =========================================================================
+    function renderBoard() {
+      const sets = getAllSets();
+      const unplayedCount = sets.filter((_, i) => !playedIndices.has(i)).length;
+      document.getElementById('boardStatsText').textContent =
+        `ทั้งหมด ${sets.length} ชุด (ยังไม่เปิด ${unplayedCount} ชุด • เปิดแล้ว ${playedIndices.size} ชุด)`;
+
+      // Time buttons
+      document.querySelectorAll('.opt-time').forEach(btn => {
+        const active = Number(btn.dataset.time) === state.timeLimit;
+        btn.className = `opt-time btn-press px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+          active ? 'gold-gradient text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      // Hide Answer Toggle
+      const btnHide = document.getElementById('btnToggleHideAnswer');
+      const lblHide = document.getElementById('hideAnswerLabel');
+      if (state.hideAnswer) {
+        btnHide.className = 'btn-press px-3.5 py-2 rounded-xl border border-indigo-500/50 bg-indigo-950 text-indigo-200 text-xs font-bold flex items-center gap-2 transition';
+        lblHide.textContent = '🙈 ซ่อนเฉลย (โปรเจกเตอร์)';
+      } else {
+        btnHide.className = 'btn-press px-3.5 py-2 rounded-xl border border-emerald-500/50 bg-emerald-950 text-emerald-200 text-xs font-bold flex items-center gap-2 transition';
+        lblHide.textContent = '👁️ แสดงเฉลย (ครูดู)';
+      }
+
+      // 50 Mystery Tiles — NEVER show unplayed prefix words!
+      const grid = document.getElementById('mysteryGrid');
+      grid.innerHTML = '';
+      sets.forEach((s, idx) => {
+        const isPlayed = playedIndices.has(idx);
+        const btn = document.createElement('button');
+        btn.onclick = () => startSet(idx);
+        if (isPlayed) {
+          btn.className = 'btn-press aspect-square rounded-2xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 flex flex-col items-center justify-center p-1 transition opacity-65';
+          btn.innerHTML = `
+            <span class="text-[10px] text-slate-400 font-bold">#${idx + 1}</span>
+            <span class="font-display font-bold text-sm sm:text-base text-emerald-400 truncate max-w-full">${s.prefix}...</span>
+            <span class="text-[9px] text-slate-500">เล่นแล้ว</span>
+          `;
+        } else {
+          btn.className = 'btn-press aspect-square rounded-2xl border-2 border-amber-500/40 bg-gradient-to-br from-slate-800 to-slate-900 hover:border-amber-400 hover:from-amber-500/20 hover:to-slate-800 flex flex-col items-center justify-center p-1 shadow-md transition group';
+          btn.innerHTML = `
+            <span class="font-display font-extrabold text-xl sm:text-2xl gold-text group-hover:scale-110 transition">${idx + 1}</span>
+            <span class="text-[10px] text-slate-400 font-semibold mt-0.5">ชุดปริศนา</span>
+          `;
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function setTimeLimit(sec) {
+      state.timeLimit = sec;
+      renderBoard();
+    }
+
+    function toggleHideAnswer() {
+      if (state.syncMode === 'projector') {
+        showToast('โหมดโปรเจกเตอร์ล็อกการซ่อนเฉลยอัตโนมัติ', 'warn');
+        return;
+      }
+      if (state.syncMode === 'remote') {
+        showToast('โหมดรีโมทครูล็อกการแสดงเฉลยอัตโนมัติ', 'warn');
+        return;
+      }
+      state.hideAnswer = !state.hideAnswer;
+      renderBoard();
+    }
+
+    function pickRandomSet() {
+      const sets = getAllSets();
+      const unplayed = sets.map((_, i) => i).filter(i => !playedIndices.has(i));
+      const pool = unplayed.length > 0 ? unplayed : sets.map((_, i) => i);
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      startSet(chosen);
+    }
+
+    function resetPlayedBoard() {
+      playedIndices.clear();
+      try {
+        localStorage.removeItem(PLAYED_STORAGE_KEY);
+      } catch (e) {}
+      renderBoard();
+      showToast('รีเซ็ตกระดาน 50 ชุดเรียบร้อย!', 'info');
+    }
+
+    // =========================================================================
+    // 5. ACTIVE GAME ENGINE
+    // =========================================================================
+    function startSet(idx, remotePayload = null) {
+      ensureAudio();
+      sfxReveal();
+
+      if (remotePayload) {
+        state.currentSetIdx = remotePayload.setIdx;
+        state.currentPrefix = remotePayload.prefix;
+        state.timeLimit = remotePayload.timeLimit;
+        state.queue = remotePayload.queue;
+      } else {
+        const sets = getAllSets();
+        const chosen = sets[idx];
+        if (!chosen) return;
+        state.currentSetIdx = idx;
+        state.currentPrefix = chosen.prefix;
+        // Already sorted in Thai dictionary order!
+        state.queue = chosen.items.map((pair, i) => ({
+          id: i + 1,
+          word: pair[0],
+          clue: pair[1],
+          status: 'pending',
+          retried: false
+        }));
+
+        playedIndices.add(idx);
+        try {
+          localStorage.setItem(PLAYED_STORAGE_KEY, JSON.stringify([...playedIndices]));
+        } catch (e) {}
+
+        if (state.syncMode === 'remote' && state.conn && state.conn.open) {
+          state.conn.send({
+            type: 'START_SET',
+            setIdx: idx,
+            prefix: chosen.prefix,
+            timeLimit: state.timeLimit,
+            queue: state.queue
+          });
+        }
+      }
+
+      state.playing = true;
+      state.paused = false;
+      state.score = 0;
+      state.remainingTime = state.timeLimit;
+
+      document.getElementById('screenBoard').classList.add('hidden');
+      document.getElementById('screenSummary').classList.add('hidden');
+      document.getElementById('screenGame').classList.remove('hidden');
+
+      document.getElementById('activeSetNumberLabel').textContent = `ชุดที่ ${state.currentSetIdx + 1} • คำนำหน้า`;
+      document.getElementById('activePrefixDisplay').textContent = `${state.currentPrefix}...`;
+      document.getElementById('hiddenPrefixHint').textContent = `${state.currentPrefix}...`;
+      document.getElementById('totalTargetDisplay').textContent = state.queue.length;
+      document.getElementById('pauseOverlay').classList.add('hidden');
+
+      renderGameState();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        if (!state.playing || state.paused) return;
+        state.remainingTime--;
+        updateTimerDisplay();
+        if (state.remainingTime <= 10 && state.remainingTime > 0) {
+          sfxTick();
+        }
+        if (state.remainingTime <= 0) {
+          clearInterval(state.timerInterval);
+          sfxTimeUp();
+          finishGame(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timerDisplay');
+      const m = Math.floor(Math.max(0, state.remainingTime) / 60);
+      const s = Math.max(0, state.remainingTime) % 60;
+      el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (state.remainingTime <= 10 && state.remainingTime > 0) {
+        el.classList.add('timer-urgent');
+      } else {
+        el.classList.remove('timer-urgent');
+      }
+    }
+
+    function getNextPendingIndex() {
+      return state.queue.findIndex(item => item.status !== 'correct');
+    }
+
+    function renderGameState() {
+      document.getElementById('scoreDisplay').textContent = state.score;
+
+      const pillsWrap = document.getElementById('queuePills');
+      pillsWrap.innerHTML = '';
+      const currentIdx = getNextPendingIndex();
+
+      state.queue.forEach((item, idx) => {
+        const pill = document.createElement('div');
+        let cls = 'bg-slate-800 text-slate-400 border-slate-700';
+        if (item.status === 'correct') cls = 'bg-emerald-600 text-white border-emerald-500';
+        else if (item.status === 'skipped') cls = 'bg-amber-500 text-slate-950 border-amber-400';
+        if (idx === currentIdx) cls += ' ring-2 ring-white ring-offset-1 ring-offset-slate-900 scale-110';
+
+        pill.className = `w-8 h-8 rounded-lg border text-xs font-bold flex items-center justify-center transition ${cls}`;
+        pill.textContent = item.id;
+        pillsWrap.appendChild(pill);
+      });
+
+      if (currentIdx === -1) {
+        finishGame(false);
+        return;
+      }
+
+      const currentItem = state.queue[currentIdx];
+      const remCount = state.queue.filter(i => i.status !== 'correct').length;
+      document.getElementById('queueStatusText').textContent = `คำที่ ${currentItem.id} / ${state.queue.length} (เหลืออีก ${remCount} คำ • เรียงตามพจนานุกรม)`;
+      document.getElementById('qIndexBadge').textContent = `คำใบ้ที่ ${currentItem.id} / ${state.queue.length}`;
+      document.getElementById('qRetryBadge').classList.toggle('hidden', !currentItem.retried);
+      document.getElementById('qText').textContent = currentItem.clue;
+      document.getElementById('qAnswerText').textContent = currentItem.word;
+
+      document.getElementById('answerBox').classList.toggle('hidden', state.hideAnswer);
+      document.getElementById('answerHiddenNotice').classList.toggle('hidden', !state.hideAnswer);
+    }
+
+    function handleJudge(isCorrect, fromRemote = false) {
+      if (!state.playing || state.paused) return;
+      const currentIdx = getNextPendingIndex();
+      if (currentIdx === -1) return;
+
+      const item = state.queue[currentIdx];
+      if (isCorrect) {
+        item.status = 'correct';
+        state.score++;
+        sfxCorrect();
+      } else {
+        item.status = 'skipped';
+        item.retried = true;
+        sfxWrong();
+        state.queue.splice(currentIdx, 1);
+        state.queue.push(item);
+      }
+
+      if (!fromRemote && state.conn && state.conn.open) {
+        state.conn.send({ type: 'JUDGE', isCorrect });
+      }
+
+      if (state.queue.filter(i => i.status !== 'correct').length === 0) {
+        finishGame(false);
+      } else {
+        renderGameState();
+      }
+    }
+
+    function togglePause(fromRemote = false) {
+      if (!state.playing) return;
+      state.paused = !state.paused;
+      document.getElementById('pauseOverlay').classList.toggle('hidden', !state.paused);
+      document.getElementById('btnPause').textContent = state.paused ? '▶️ เล่นต่อ' : '⏸️ พักเวลา';
+      if (!fromRemote && state.conn && state.conn.open) {
+        state.conn.send({ type: 'PAUSE', paused: state.paused });
+      }
+    }
+
+    function confirmQuitGame() {
+      document.getElementById('modalConfirmQuit').classList.remove('hidden');
+    }
+    function closeQuitModal() {
+      document.getElementById('modalConfirmQuit').classList.add('hidden');
+    }
+    function executeQuitGame(fromRemote = false) {
+      closeQuitModal();
+      if (!fromRemote && state.conn && state.conn.open) {
+        state.conn.send({ type: 'QUIT' });
+      }
+      finishGame(false);
+    }
+
+    function finishGame(timedOut) {
+      state.playing = false;
+      clearInterval(state.timerInterval);
+
+      const timeUsed = Math.max(1, state.timeLimit - Math.max(0, state.remainingTime));
+      const total = state.queue.length;
+      const pct = total > 0 ? Math.round((state.score / total) * 100) : 0;
+
+      document.getElementById('screenGame').classList.add('hidden');
+      document.getElementById('screenSummary').classList.remove('hidden');
+
+      document.getElementById('summarySubtitle').textContent = `ชุดที่ ${state.currentSetIdx + 1} • คำนำหน้า "${state.currentPrefix}..."`;
+      document.getElementById('sumScore').textContent = `${state.score}/${total}`;
+      document.getElementById('sumTimeUsed').textContent = `${timeUsed}s`;
+      document.getElementById('sumPace').textContent = state.score > 0 ? `${(timeUsed / state.score).toFixed(1)}s/คำ` : '-';
+
+      if (pct >= 80) {
+        document.getElementById('summaryEmoji').textContent = '🏆';
+        document.getElementById('summaryTitle').textContent = pct === 100 ? 'สุดยอด! กวาดเรียบครบ 10 คำ!' : 'ยอดเยี่ยมมาก!';
+        sfxVictory();
+        try { confetti({ particleCount: 100, spread: 75, origin: { y: 0.6 } }); } catch (e) {}
+      } else if (pct >= 50) {
+        document.getElementById('summaryEmoji').textContent = '👏';
+        document.getElementById('summaryTitle').textContent = timedOut ? 'หมดเวลา! ทำได้ดีมาก' : 'เยี่ยมมาก!';
+      } else {
+        document.getElementById('summaryEmoji').textContent = '💪';
+        document.getElementById('summaryTitle').textContent = 'มาดูเฉลยเรียงตามพจนานุกรมกันเลย!';
+      }
+
+      // Sort back by dictionary order (id 1..10)
+      const sorted = [...state.queue].sort((a, b) => a.id - b.id);
+      const reviewList = document.getElementById('reviewList');
+      reviewList.innerHTML = '';
+      sorted.forEach(item => {
+        const isOk = item.status === 'correct';
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border ${isOk ? 'bg-emerald-950/40 border-emerald-500/40' : 'bg-amber-950/30 border-amber-500/30'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-display font-extrabold text-lg ${isOk ? 'text-emerald-400' : 'text-amber-300'}">${item.id}. ${item.word}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isOk ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+              ${isOk ? '✅ ตอบถูก' : '⏭️ ยังไม่ผ่าน'}
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">${item.clue}</p>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+
+    function backToBoard() {
+      document.getElementById('screenSummary').classList.add('hidden');
+      document.getElementById('screenBoard').classList.remove('hidden');
+      renderBoard();
+    }
+    function replayCurrentSet() {
+      startSet(state.currentSetIdx);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!state.playing || state.paused) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'ArrowRight' || e.code === 'Enter') {
+        e.preventDefault();
+        handleJudge(true);
+      } else if (e.code === 'ArrowLeft' || e.code === 'Space') {
+        e.preventDefault();
+        handleJudge(false);
+      }
+    });
+
+    // =========================================================================
+    // 6. IMPORT CUSTOM SETS
+    // =========================================================================
+    function openImportModal() {
+      document.getElementById('modalImport').classList.remove('hidden');
+    }
+    function closeImportModal() {
+      document.getElementById('modalImport').classList.add('hidden');
+    }
+
+    function saveCustomSet() {
+      const prefix = document.getElementById('customPrefixInput').value.trim();
+      const raw = document.getElementById('customItemsInput').value.trim();
+      if (!prefix || !raw) {
+        showToast('กรุณากรอกคำนำหน้าและรายการคำ', 'warn');
+        return;
+      }
+      const lines = raw.split(/\r?\n/).filter(l => l.trim());
+      const items = [];
+      lines.forEach(line => {
+        const parts = line.split(/\s*\|\s*|\t|,/);
+        if (parts.length >= 2 && parts[0].trim() && parts[1].trim()) {
+          items.push([parts[0].trim(), parts.slice(1).join(' ').trim()]);
+        }
+      });
+      if (items.length === 0) {
+        showToast('รูปแบบไม่ถูกต้อง กรุณาใช้ คำตอบ | คำใบ้', 'warn');
+        return;
+      }
+      items.sort((a, b) => thaiCollator.compare(a[0], b[0]));
+      customSets.push({ prefix, items });
+      try {
+        localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customSets));
+      } catch (e) {}
+      document.getElementById('customPrefixInput').value = '';
+      document.getElementById('customItemsInput').value = '';
+      closeImportModal();
+      renderBoard();
+      showToast(`เพิ่มชุดคำ "${prefix}..." (${items.length} คำ) สำเร็จ!`, 'success');
+    }
+
+    function handleImportFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = ev.target.result;
+        if (file.name.endsWith('.json')) {
+          try {
+            const data = JSON.parse(text);
+            if (Array.isArray(data)) {
+              data.forEach(s => {
+                if (s.prefix && Array.isArray(s.items)) {
+                  s.items.sort((a, b) => thaiCollator.compare(a[0], b[0]));
+                  customSets.push(s);
+                }
+              });
+              localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customSets));
+              closeImportModal();
+              renderBoard();
+              showToast('นำเข้าไฟล์ JSON สำเร็จ!', 'success');
+            }
+          } catch (err) {
+            showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+          }
+        } else {
+          document.getElementById('customItemsInput').value = text;
+          showToast('โหลดข้อความจากไฟล์แล้ว กรุณาระบุคำนำหน้าและกดบันทึก', 'info');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function clearCustomSets() {
+      customSets = [];
+      try { localStorage.removeItem(CUSTOM_STORAGE_KEY); } catch (e) {}
+      renderBoard();
+      closeImportModal();
+      showToast('ล้างชุดคำที่เพิ่มเองทั้งหมดแล้ว', 'info');
+    }
+
+    function downloadTemplateCsv() {
+      const csv = '\uFEFFดอกกุหลาบ | ดอกไม้มีหนาม สัญลักษณ์แห่งความรัก\nดอกเบี้ย | เงินผลตอบแทนจากการฝากหรือกู้ยืม\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'golden_stage_thai_template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 7. 2-DEVICE PEERJS SYNC
+    // =========================================================================
+    function openSyncModal() { document.getElementById('modalSync').classList.remove('hidden'); }
+    function closeSyncModal() { document.getElementById('modalSync').classList.add('hidden'); }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncBadgeText');
+      if (state.syncMode === 'projector') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        txt.textContent = `โปรเจกเตอร์ (${state.roomCode})`;
+      } else if (state.syncMode === 'remote') {
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-pulse';
+        txt.textContent = `รีโมทครู (${state.roomCode})`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        txt.textContent = 'เชื่อมต่อ 2 จอ';
+      }
+    }
+
+    function disconnectPeer() {
+      try {
+        if (state.conn) state.conn.close();
+        if (state.peer) state.peer.destroy();
+      } catch (e) {}
+      state.peer = null;
+      state.conn = null;
+      state.syncMode = 'none';
+      state.roomCode = '';
+      document.getElementById('remoteLockBanner').classList.add('hidden');
+      document.getElementById('projectorCodeBox').classList.add('hidden');
+      updateSyncBadge();
+      renderBoard();
+    }
+
+    function startProjectorMode() {
+      if (typeof Peer === 'undefined') {
+        showToast('ไม่สามารถโหลดระบบ PeerJS ได้', 'error');
+        return;
+      }
+      disconnectPeer();
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      state.roomCode = code;
+      state.syncMode = 'projector';
+      state.hideAnswer = true;
+      renderBoard();
+
+      document.getElementById('projectorCodeBox').classList.remove('hidden');
+      document.getElementById('projectorRoomCode').textContent = code;
+      document.getElementById('projectorConnStatus').textContent = '⏳ กำลังเปิดห้อง...';
+
+      try {
+        const peer = new Peer(`thai-vetithong-${code}`);
+        state.peer = peer;
+        peer.on('open', () => {
+          document.getElementById('projectorConnStatus').textContent = '⏳ พร้อมเชื่อมต่อ! กรอกรหัสนี้บนมือถือครู';
+          updateSyncBadge();
+        });
+        peer.on('connection', (conn) => {
+          state.conn = conn;
+          document.getElementById('projectorConnStatus').textContent = '✅ เชื่อมต่อรีโมทครูสำเร็จ!';
+          closeSyncModal();
+          showToast('เชื่อมต่อรีโมทครูสำเร็จ!', 'success');
+
+          conn.on('data', (data) => {
+            if (!data || !data.type) return;
+            if (data.type === 'START_SET') startSet(data.setIdx, data);
+            else if (data.type === 'JUDGE') handleJudge(data.isCorrect, true);
+            else if (data.type === 'PAUSE') togglePause(true);
+            else if (data.type === 'QUIT') executeQuitGame(true);
+          });
+        });
+      } catch (e) {
+        showToast('WebRTC ไม่พร้อมใช้งาน', 'error');
+      }
+    }
+
+    function connectRemoteMode() {
+      if (typeof Peer === 'undefined') {
+        showToast('ไม่สามารถโหลดระบบ PeerJS ได้', 'error');
+        return;
+      }
+      const code = document.getElementById('remoteCodeInput').value.trim();
+      if (!/^\d{4}$/.test(code)) {
+        showToast('กรุณากรอกรหัส 4 หลัก', 'warn');
+        return;
+      }
+      disconnectPeer();
+      state.roomCode = code;
+      state.syncMode = 'remote';
+      state.hideAnswer = false;
+      renderBoard();
+
+      const statusEl = document.getElementById('remoteConnStatus');
+      statusEl.textContent = '⏳ กำลังเชื่อมต่อ...';
+
+      try {
+        const peer = new Peer();
+        state.peer = peer;
+        peer.on('open', () => {
+          const conn = peer.connect(`thai-vetithong-${code}`);
+          state.conn = conn;
+          conn.on('open', () => {
+            statusEl.textContent = '✅ เชื่อมต่อสำเร็จ!';
+            document.getElementById('remoteLockBanner').classList.remove('hidden');
+            updateSyncBadge();
+            closeSyncModal();
+            showToast('เชื่อมต่อโปรเจกเตอร์สำเร็จ!', 'success');
+          });
+          conn.on('data', (data) => {
+            if (!data || !data.type) return;
+            if (data.type === 'JUDGE') handleJudge(data.isCorrect, true);
+            else if (data.type === 'PAUSE') togglePause(true);
+            else if (data.type === 'QUIT') executeQuitGame(true);
+          });
+        });
+      } catch (e) {
+        statusEl.textContent = '❌ เชื่อมต่อไม่สำเร็จ';
+      }
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>
