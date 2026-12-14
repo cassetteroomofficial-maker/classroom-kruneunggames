@@ -1,0 +1,2034 @@
+html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, user-scalable=yes">
+  <title>SPEED HUNT - ศึกประลองตาไว</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    /* Custom Scrollbar for 2D Board Navigation */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.85);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.65);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(129, 140, 248, 0.9);
+    }
+
+    /* Jittered Slot Grid Nodes (Mathematically Zero-Overlap Circles) */
+    .scatter-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+      touch-action: manipulation;
+    }
+    .scatter-node:active {
+      transform: translate(-50%, -50%) scale(0.91);
+    }
+    .node-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.05;
+      padding: 4px;
+      border: 2.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    @keyframes popCircleClaim {
+      0% { transform: translate(-50%, -50%) scale(0.75); }
+      60% { transform: translate(-50%, -50%) scale(1.1); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    .claimed-anim {
+      animation: popCircleClaim 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      z-index: 10;
+    }
+
+    /* Non-Overlapping Responsive Cards for Word Hunt & IPST Match */
+    .vocab-card {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+      max-width: 100%;
+      word-break: break-word;
+    }
+    .vocab-card:active {
+      transform: scale(0.94);
+    }
+    @keyframes popCardClaim {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .card-claimed-anim {
+      animation: popCardClaim 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-950 via-indigo-950/60 to-slate-950 text-slate-100">
+
+  <!-- =======================================================================
+       TOP GLOBAL NAVIGATION BAR
+       ======================================================================= -->
+  <header class="w-full px-4 py-3 bg-slate-950/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between sticky top-0 z-40">
+    <div onclick="confirmGoHome()" class="flex items-center gap-2.5 cursor-pointer group">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-amber-400 flex items-center justify-center font-black text-slate-950 text-lg shadow-lg group-hover:scale-105 transition">
+        ⚡
+      </div>
+      <div>
+        <h1 class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-indigo-200 to-amber-300 bg-clip-text text-transparent leading-none">
+          SPEED HUNT
+        </h1>
+        <p class="text-[10px] text-slate-400 font-medium">ศึกประลองตาไว Real-Time</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Sound Toggle -->
+      <button type="button" id="btn-sound-toggle" onclick="toggleSound()" title="เปิด/ปิดเสียง" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200 transition">
+        🔊 เสียง
+      </button>
+      <!-- Online Cloud Config Modal Trigger -->
+      <button type="button" onclick="toggleFirebaseModal(true)" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-xs font-bold text-indigo-200 flex items-center gap-1.5 transition">
+        <span id="conn-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="conn-status-text">โหมดในเครื่อง / ออนไลน์</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-11/12 max-w-md"></div>
+
+  <!-- =======================================================================
+       VIEW 1: LANDING SCREEN (HOST VS PLAYER)
+       ======================================================================= -->
+  <main id="view-landing" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="max-w-3xl w-full space-y-6 text-center">
+      <div class="inline-flex flex-wrap justify-center items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
+        <span>🎯 คณิตศาสตร์ (ลำดับ/อนุกรม)</span>
+        <span>•</span>
+        <span>🔤 อักษร ก-ฮ / A-Z</span>
+        <span>•</span>
+        <span>🧪 คลังคำศัพท์ สสวท.</span>
+      </div>
+
+      <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+        กระดานเดียว แย่งกันกด<br>
+        <span class="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">วัดความไวและไหวพริบทั้งห้อง</span>
+      </h2>
+      <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
+        เปิดจอกลางขึ้นโปรเจกเตอร์หรือ iPad แล้วให้ผู้เล่นเข้าจากมือถือด้วยรหัส 4 หลัก ตัวเลขกระจายตัวแบบไม่ซ้อนทับกัน 100% เลื่อนกวาดหาได้รอบทิศทาง!
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <!-- Create Room (Host) -->
+        <button type="button" onclick="initHostLobby()" class="glass-panel p-6 rounded-3xl text-left hover:border-indigo-400/60 hover:bg-indigo-950/40 transition group shadow-xl">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600/30 border border-indigo-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+            🖥️
+          </div>
+          <h3 class="text-xl font-extrabold text-white mb-1">สร้างห้องเกม (จอกลาง / ครู)</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            ตั้งค่าโจทย์ตัวเลข ลำดับเลขคณิต-เรขาคณิต เลือกคลังคำศัพท์ สสวท. หรือเพิ่มโจทย์เอง และคุมจังหวะเกม
+          </p>
+          <div class="mt-4 inline-flex items-center text-xs font-bold text-indigo-300 group-hover:translate-x-1 transition">
+            เปิดห้องรับรหัส 4 หลัก →
+          </div>
+        </button>
+
+        <!-- Join Room (Player) -->
+        <button type="button" onclick="showJoinView()" class="glass-panel p-6 rounded-3xl text-left hover:border-amber-400/60 hover:bg-amber-950/30 transition group shadow-xl">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/25 border border-amber-400/40 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+            📱
+          </div>
+          <h3 class="text-xl font-extrabold text-white mb-1">เข้าร่วมเกม (มือถือผู้เล่น)</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            กรอกรหัสห้อง 4 หลัก ตั้งชื่อ เลือกสีประจำตัว แล้วเตรียมนิ้วให้พร้อมแย่งกันกดบนกระดาน!
+          </p>
+          <div class="mt-4 inline-flex items-center text-xs font-bold text-amber-300 group-hover:translate-x-1 transition">
+            กรอกรหัสเข้าห้อง →
+          </div>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       VIEW 2: PLAYER JOIN SCREEN
+       ======================================================================= -->
+  <section id="view-player-join" class="hidden flex-1 flex flex-col items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-6 rounded-3xl space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold text-white">📱 เข้าร่วมห้องแข่งขัน</h2>
+        <button type="button" onclick="showView('view-landing')" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800">← กลับ</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">รหัสห้อง 4 หลัก (ดูที่จอกลาง)</label>
+          <input type="text" id="join-room-code" maxlength="4" inputmode="numeric" placeholder="เช่น 4829" class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-indigo-400/40 text-center text-2xl font-black tracking-[0.35em] text-amber-300 focus:outline-none focus:border-amber-400">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">ชื่อเล่นของคุณ (แสดงบนวงกลมเมื่อกดได้)</label>
+          <input type="text" id="join-player-name" maxlength="12" placeholder="พิมพ์ชื่อของคุณ..." class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-white/15 text-base font-bold text-white focus:outline-none focus:border-indigo-400">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-2">เลือกสีวงกลมประจำตัว (16 สีตัดกันชัดเจน)</label>
+          <div id="player-color-picker" class="grid grid-cols-8 gap-2"></div>
+        </div>
+
+        <button type="button" onclick="joinRoomAsPlayer()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/25 active:scale-98 transition">
+          🚀 เข้าสู่ห้องรอเล่น
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 3: PLAYER WAITING ROOM
+       ======================================================================= -->
+  <section id="view-player-wait" class="hidden flex-1 flex flex-col items-center justify-center p-4 text-center">
+    <div class="glass-panel max-w-md w-full p-6 rounded-3xl space-y-5 shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+        ✅ เชื่อมต่อห้อง <span id="wait-room-code" class="font-mono text-sm">----</span> สำเร็จ
+      </div>
+
+      <div class="flex flex-col items-center gap-2 py-2">
+        <div id="wait-player-avatar" class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-black shadow-xl border-4 border-white/30">
+          ?
+        </div>
+        <h3 id="wait-player-name" class="text-xl font-extrabold text-white">ชื่อผู้เล่น</h3>
+        <p class="text-xs text-slate-400">กำลังรอคนเปิดห้อง (Host) กดเริ่มเกม...</p>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/10 text-left">
+        <div class="text-xs font-bold text-slate-300 mb-2">ผู้เล่นในห้องตอนนี้ (<span id="wait-player-count">1</span> คน):</div>
+        <div id="wait-players-list" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <button type="button" onclick="leaveRoomToHome()" class="text-xs text-rose-400 hover:text-rose-300 underline">
+        ออกจากห้องนี้
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 4: HOST SETUP & LOBBY SCREEN
+       ======================================================================= -->
+  <section id="view-host-setup" class="hidden flex-1 p-3 sm:p-5 max-w-6xl w-full mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- Left 8 Cols: Game Mode & Rules Configuration -->
+      <div class="lg:col-span-8 glass-panel p-4 sm:p-6 rounded-3xl space-y-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">⚙️ ตั้งค่าเกม (Host Control)</h2>
+            <p class="text-xs text-slate-400">เลือกโหมดการเล่น ปรับความยาก และสุ่มกระดานใหม่ได้ทุกตา</p>
+          </div>
+          <button type="button" onclick="confirmGoHome()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">✕ ปิดห้อง</button>
+        </div>
+
+        <!-- 2 Main Mode Tabs -->
+        <div class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-950/90 border border-white/10">
+          <button type="button" id="tab-mode-seq" onclick="switchHostMode('sequence')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow transition">
+            🔢 1. โหมดไล่ลำดับ (Sequence)
+          </button>
+          <button type="button" id="tab-mode-vocab" onclick="switchHostMode('vocab')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-slate-300 hover:text-white transition">
+            📚 2. ล่าคำศัพท์ & จับคู่ สสวท.
+          </button>
+        </div>
+
+        <!-- ===== PANEL A: SEQUENCE MODE ===== -->
+        <div id="panel-sequence" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-indigo-200 mb-2">เลือกรูปแบบลำดับที่ต้องการแข่งขัน:</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="selectSeqType('range')" data-seq="range" class="seq-type-btn p-3 rounded-2xl border border-indigo-400 bg-indigo-500/25 text-left transition">
+                <div class="font-bold text-white text-sm">ตัวเลขกำหนดช่วงเอง</div>
+                <div class="text-[11px] text-slate-300">เช่น 1–25, 1–50, 1–100</div>
+              </button>
+              <button type="button" onclick="selectSeqType('arithmetic')" data-seq="arithmetic" class="seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
+                <div class="font-bold text-white text-sm">ลำดับเลขคณิต</div>
+                <div class="text-[11px] text-slate-400">เพิ่ม/ลด ทีละ d (+2, +3, -5)</div>
+              </button>
+              <button type="button" onclick="selectSeqType('geometric')" data-seq="geometric" class="seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
+                <div class="font-bold text-white text-sm">ลำดับเรขาคณิต</div>
+                <div class="text-[11px] text-slate-400">คูณเพิ่มทีละ r (a₁ · rⁿ⁻¹)</div>
+              </button>
+              <button type="button" onclick="selectSeqType('powers')" data-seq="powers" class="seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
+                <div class="font-bold text-white text-sm">เลขยกกำลัง (2ⁿ–9ⁿ)</div>
+                <div class="text-[11px] text-slate-400">2, 4, 8, 16, 32...</div>
+              </button>
+              <button type="button" onclick="selectSeqType('squares')" data-seq="squares" class="seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
+                <div class="font-bold text-white text-sm">กำลังสองสมบูรณ์</div>
+                <div class="text-[11px] text-slate-400">1, 4, 9, 16, 25...</div>
+              </button>
+              <button type="button" onclick="selectSeqType('primes')" data-seq="primes" class="seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
+                <div class="font-bold text-white text-sm">จำนวนเฉพาะ</div>
+                <div class="text-[11px] text-slate-400">2, 3, 5, 7, 11, 13...</div>
+              </button>
+              <button type="button" onclick="selectSeqType('alpha_en')" data-seq="alpha_en" class="seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
+                <div class="font-bold text-white text-sm">อักษร A – Z</div>
+                <div class="text-[11px] text-slate-400">ภาษาอังกฤษ 26 ตัว</div>
+              </button>
+              <button type="button" onclick="selectSeqType('alpha_th')" data-seq="alpha_th" class="seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
+                <div class="font-bold text-white text-sm">พยัญชนะไทย ก – ฮ (44 ตัว)</div>
+                <div class="text-[11px] text-slate-400">ท้าทายความจำลำดับ ฎ ฏ ฐ ฑ ฒ ณ</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Sub-options for Sequence -->
+          <div id="seq-params-box" class="p-4 rounded-2xl bg-slate-900/80 border border-white/10 space-y-3">
+            <!-- Range Params -->
+            <div id="param-range" class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">เลขเริ่มต้น</label>
+                <input type="number" id="inp-range-start" value="1" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">เลขสิ้นสุด (สูงสุด 150)</label>
+                <input type="number" id="inp-range-end" value="50" max="150" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+            </div>
+
+            <!-- Arithmetic Params -->
+            <div id="param-arithmetic" class="hidden grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">พจน์แรก (a₁)</label>
+                <input type="number" id="inp-arith-a1" value="2" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">ผลต่างร่วม (d)</label>
+                <input type="number" id="inp-arith-d" value="3" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">จำนวนพจน์ (n)</label>
+                <input type="number" id="inp-arith-n" value="25" min="5" max="100" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+            </div>
+
+            <!-- Geometric Params -->
+            <div id="param-geometric" class="hidden grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">พจน์แรก (a₁)</label>
+                <input type="number" id="inp-geo-a1" value="3" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">อัตราส่วนร่วม (r)</label>
+                <input type="number" id="inp-geo-r" value="2" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">จำนวนพจน์ (n)</label>
+                <input type="number" id="inp-geo-n" value="10" min="3" max="15" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+            </div>
+
+            <!-- Powers Params -->
+            <div id="param-powers" class="hidden grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">เลือกฐานเลขยกกำลัง (2 ถึง 9)</label>
+                <select id="inp-power-base" onchange="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+                  <option value="2">ฐาน 2 (2¹, 2², 2³...)</option>
+                  <option value="3">ฐาน 3 (3¹, 3², 3³...)</option>
+                  <option value="4">ฐาน 4 (4¹, 4², 4³...)</option>
+                  <option value="5">ฐาน 5 (5¹, 5², 5³...)</option>
+                  <option value="6">ฐาน 6 (6¹, 6², 6³...)</option>
+                  <option value="7">ฐาน 7 (7¹, 7², 7³...)</option>
+                  <option value="8">ฐาน 8 (8¹, 8², 8³...)</option>
+                  <option value="9">ฐาน 9 (9¹, 9², 9³...)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">จำนวนพจน์ (n)</label>
+                <input type="number" id="inp-power-n" value="10" min="4" max="12" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+              </div>
+            </div>
+
+            <!-- Squares Params -->
+            <div id="param-squares" class="hidden">
+              <label class="block text-xs text-slate-300 mb-1">จำนวนพจน์กำลังสองสมบูรณ์ (1² ถึง N²)</label>
+              <input type="number" id="inp-sq-n" value="20" min="5" max="40" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+            </div>
+
+            <!-- Primes Params -->
+            <div id="param-primes" class="hidden">
+              <label class="block text-xs text-slate-300 mb-1">จำนวนเฉพาะไม่เกินเลขใด (เช่น 100 มี 25 ตัว)</label>
+              <input type="number" id="inp-prime-max" value="100" min="10" max="300" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
+            </div>
+
+            <!-- Sequence Preview Pill -->
+            <div class="pt-1 border-t border-white/10 flex items-center justify-between text-xs">
+              <span class="text-slate-400">ตัวอย่างลำดับ:</span>
+              <span id="seq-preview-text" class="font-mono font-bold text-amber-300 truncate max-w-[70%]">1, 2, 3, 4, 5 ... 50 (50 ตัว)</span>
+            </div>
+          </div>
+
+          <!-- Board Style Choice -->
+          <div>
+            <label class="block text-xs font-bold text-indigo-200 mb-2">สไตล์การจัดวางกระดาน (รับประกันไม่ซ้อนทับกัน 100%):</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="selectBoardLayout('scatter')" id="btn-layout-scatter" class="p-3 rounded-2xl border border-indigo-400 bg-indigo-500/25 text-left transition">
+                <div class="font-bold text-white text-xs sm:text-sm">🎲 สุ่มตัวเล็ก-ตัวใหญ่กระจาย</div>
+                <div class="text-[11px] text-slate-300">พรางตา ท้าทาย เปลี่ยนตำแหน่งทุกตา</div>
+              </button>
+              <button type="button" onclick="selectBoardLayout('grid')" id="btn-layout-grid" class="p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
+                <div class="font-bold text-white text-xs sm:text-sm">▦ ตารางมาตรฐาน (Grid)</div>
+                <div class="text-[11px] text-slate-400">เรียงช่องเท่ากัน กดง่ายสำหรับเด็กเล็ก</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PANEL B: VOCAB & IPST MATCH MODE ===== -->
+        <div id="panel-vocab" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-indigo-200 mb-1.5">1. เลือกคลังความรู้ (สสวท.) หรือชุดโจทย์ที่บันทึกไว้:</label>
+              <select id="ipst-preset-select" onchange="loadIpstPreset()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-indigo-400/40 text-white text-sm font-medium">
+                <optgroup label="ประถมศึกษา (ป.4 - ป.6)">
+                  <option value="elem_math">ประถม: แม่สูตรคูณ & การแปลงหน่วยพื้นฐาน</option>
+                  <option value="elem_eng">ประถม: คำศัพท์ภาษาอังกฤษในชีวิตประจำวัน (สัตว์/ผลไม้/อาชีพ)</option>
+                </optgroup>
+                <optgroup label="มัธยมศึกษาตอนต้น (ม.1 - ม.3)">
+                  <option value="m_math">ม.ต้น: สมการเชิงเส้น & รากที่สอง (คิดเลขเร็ว)</option>
+                  <option value="m_sci_elem">ม.ต้น: สัญลักษณ์ธาตุพื้นฐาน 20 ตัวแรก (สสวท.)</option>
+                  <option value="m_sci_cell">ม.ต้น: โครงสร้างและหน้าที่ของเซลล์พืช-สัตว์</option>
+                </optgroup>
+                <optgroup label="มัธยมศึกษาตอนปลาย (ม.4 - ม.6)">
+                  <option value="h_phys">ม.ปลาย (ฟิสิกส์): ปริมาณทางฟิสิกส์ และหน่วย SI</option>
+                  <option value="h_chem">ม.ปลาย (เคมี): ไอออนหลายอะตอม & หมู่ฟังก์ชันเคมีอินทรีย์</option>
+                  <option value="h_bio">ม.ปลาย (ชีววิทยา): คำศัพท์ชีววิทยา & ระบบร่างกาย</option>
+                </optgroup>
+                <optgroup id="saved-custom-optgroup" label="⭐ ชุดโจทย์ของคุณที่บันทึกไว้ในเครื่อง"></optgroup>
+                <option value="custom">✍️ พิมพ์ / วางชุดคำศัพท์ใหม่เองด้านล่าง</option>
+              </select>
+            </div>
+            <button type="button" id="btn-delete-custom-preset" onclick="deleteSelectedCustomPreset()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 border border-rose-500/40 text-rose-300 text-xs font-bold shrink-0">
+              🗑️ ลบชุดที่เลือก
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-400/35 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs sm:text-sm font-bold text-amber-300">
+                2. เพิ่ม / แก้ไขชุดคำศัพท์หรือโจทย์เอง (วางจาก Excel/Word ได้เลย):
+              </label>
+              <span id="vocab-count-badge" class="text-xs font-bold text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-lg">0 ข้อ</span>
+            </div>
+            <p class="text-[11px] text-slate-300">
+              • พิมพ์แบบจับคู่ใช้เครื่องหมาย <code class="text-amber-300 font-bold">=</code> คั่น เช่น <code class="text-indigo-200">แรงโน้มถ่วง = นิวตัน (N)</code><br>
+              • หรือพิมพ์คำศัพท์เดี่ยวบรรทัดละ 1 คำ ระบบจะจัดวางแบบไม่ซ้อนทับให้ทันที
+            </p>
+            <textarea id="vocab-bulk-input" rows="5" oninput="parseVocabInput()" placeholder="ตัวอย่างแบบจับคู่:&#10;ความต้านทานไฟฟ้า = โอห์ม (Ω)&#10;กำลังไฟฟ้า = วัตต์ (W)&#10;&#10;หรือพิมพ์คำศัพท์เดี่ยวบรรทัดละ 1 คำ:&#10;Mitochondria&#10;Chloroplast" class="w-full p-3 rounded-2xl bg-slate-950/90 border border-white/20 text-xs sm:text-sm text-slate-100 font-mono focus:border-amber-400 focus:outline-none"></textarea>
+
+            <!-- Save Custom Preset Bar -->
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <input type="text" id="custom-preset-title" placeholder="ตั้งชื่อชุดโจทย์ (เช่น ฟิสิกส์ ม.4 บทที่ 2)..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none">
+              <button type="button" onclick="saveCustomPresetToLocal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition shrink-0">
+                💾 บันทึกชุดโจทย์นี้ลงเครื่อง
+              </button>
+            </div>
+          </div>
+
+          <!-- Teacher Pacing & Display Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-white/10">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">จังหวะการปล่อยโจทย์:</label>
+              <select id="vocab-pacing-mode" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs sm:text-sm text-white font-semibold">
+                <option value="auto">⚡ อัตโนมัติ (เจอปุ๊บ เปลี่ยนคำถัดไปทันที)</option>
+                <option value="manual">🧑‍🏫 ครูคุมจังหวะ (รอครูอธิบาย แล้วกดปุ่ม "คำถัดไป")</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">การแสดงโจทย์เป้าหมาย:</label>
+              <select id="vocab-prompt-visibility" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs sm:text-sm text-white font-semibold">
+                <option value="host_only">🖥️ จอกลางเท่านั้น (บังคับมองโปรเจกเตอร์)</option>
+                <option value="both">📱 แสดงทั้งจอกลางและจอมือถือ (เหมาะเล่นออนไลน์)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Room Code & Connected Players Lobby -->
+      <div class="lg:col-span-4 glass-panel p-5 rounded-3xl flex flex-col justify-between space-y-5 shadow-xl">
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-600/30 to-purple-600/20 border border-indigo-400/40 text-center">
+            <div class="text-xs font-bold text-indigo-200 uppercase tracking-wider">รหัสห้องเข้าร่วมเกม (Room Code)</div>
+            <div id="host-room-code" class="text-5xl font-black text-amber-300 tracking-[0.2em] my-2 font-mono">----</div>
+            <p class="text-[11px] text-slate-300">เปิดเว็บนี้ในมือถือหรือแท็บใหม่ แล้วกรอกรหัส 4 หลักนี้</p>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">ผู้เล่นในห้อง (<span id="lobby-player-count">0</span> คน)</span>
+            <button type="button" onclick="addDemoBotPlayer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-[11px] font-bold text-amber-300 transition">
+              + เพิ่มบอททดสอบ
+            </button>
+          </div>
+
+          <div id="lobby-players-container" class="min-h-[160px] max-h-[260px] overflow-y-auto p-3 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2">
+            <div class="text-xs text-slate-500 text-center py-8">ยังไม่มีผู้เล่นเข้ามา...<br>กด "+ เพิ่มบอททดสอบ" เพื่อลองเล่นคนเดียวได้</div>
+          </div>
+        </div>
+
+        <button type="button" onclick="startHostGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-lg shadow-xl shadow-emerald-500/25 active:scale-98 transition">
+          🚀 เริ่มเกมทันที!
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 5: HOST ACTIVE GAME BOARD (PROJECTOR / IPAD VIEW)
+       ======================================================================= -->
+  <section id="view-host-game" class="hidden flex-1 p-3 sm:p-4 max-w-[1440px] w-full mx-auto flex flex-col lg:flex-row gap-4">
+    <!-- Left 75%: Target Prompt + Controls + Shared Board -->
+    <div class="flex-1 flex flex-col gap-3 min-w-0">
+      <!-- Top Control & Target Prompt Banner -->
+      <div class="glass-panel p-3 sm:p-4 rounded-3xl flex flex-wrap items-center justify-between gap-3">
+        <div class="flex-1 min-w-[200px]">
+          <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">🎯 โจทย์เป้าหมายปัจจุบัน (มองจอกลาง)</div>
+          <div id="host-current-prompt" class="text-xl sm:text-3xl font-black text-white mt-0.5 break-words">
+            เริ่มต้นที่ตัวแรก (1)
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Manual Teacher Next Button -->
+          <button type="button" id="btn-host-next-word" onclick="hostManualNextPrompt()" class="hidden px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg animate-pulse">
+            ➡️ ปล่อยคำถัดไป
+          </button>
+
+          <button type="button" onclick="reshuffleHostBoard()" class="px-3.5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow transition">
+            🔄 สุ่มกระดานใหม่
+          </button>
+
+          <button type="button" onclick="endHostGame()" class="px-3.5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm shadow transition">
+            🏁 จบเกม
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Shared Board Area -->
+      <div class="flex-1 glass-panel rounded-3xl relative overflow-hidden min-h-[460px] sm:min-h-[580px] flex flex-col">
+        <div class="px-3 py-1.5 bg-slate-900/85 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 shrink-0">
+          <span>ความคืบหน้า: <strong id="host-progress-text" class="text-emerald-400">0 / 0</strong> <span class="hidden sm:inline text-slate-400">(เลื่อนได้ 4 ทิศทาง)</span></span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="adjustBoardZoom('host', -0.15)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-bold text-white">➖ ย่อ</button>
+            <span id="host-zoom-label" class="font-mono text-indigo-300 w-11 text-center">100%</span>
+            <button type="button" onclick="adjustBoardZoom('host', 0.15)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 font-bold text-white">➕ ขยาย</button>
+            <button type="button" onclick="fitBoardToViewport('host')" class="px-2 py-0.5 rounded bg-indigo-600/60 hover:bg-indigo-500 text-white font-semibold">พอดีจอ</button>
+          </div>
+        </div>
+        <div id="host-board-scroll" class="flex-1 w-full h-full overflow-auto p-3">
+          <div id="host-board-container" class="relative origin-top-left transition-transform duration-150"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right 25%: Live Leaderboard -->
+    <aside class="w-full lg:w-80 glass-panel p-4 rounded-3xl flex flex-col gap-3 shrink-0">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+        <h3 class="font-extrabold text-base text-amber-300">🏆 ตารางคะแนนสด</h3>
+        <span id="host-timer-text" class="font-mono text-xs font-bold text-slate-300 bg-slate-900 px-2.5 py-1 rounded-lg">00:00</span>
+      </div>
+      <div id="host-leaderboard-list" class="flex-1 space-y-2 max-h-[480px] overflow-y-auto"></div>
+    </aside>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 6: PLAYER ACTIVE GAME BOARD (MOBILE 2D PAN & TOUCH VIEWPORT)
+       ======================================================================= -->
+  <section id="view-player-game" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+    <!-- Compact Top Status Bar (44px) -->
+    <div class="px-3 py-2 bg-slate-900/95 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="player-hud-dot" class="w-3.5 h-3.5 rounded-full shrink-0 border border-white"></span>
+        <span id="player-hud-name" class="font-extrabold text-xs sm:text-sm text-white truncate">ผู้เล่น</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 text-xs font-bold">
+        <span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-200">อันดับ #<span id="player-hud-rank">1</span></span>
+        <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300"><span id="player-hud-score">0</span> แต้ม</span>
+      </div>
+    </div>
+
+    <!-- Optional Prompt Banner on Player Phone (Shown if Host enables "Both Screens") -->
+    <div id="player-prompt-banner" class="hidden px-3 py-1.5 bg-indigo-950/90 border-b border-indigo-400/30 text-center shrink-0">
+      <span class="text-[10px] text-indigo-300 block">เป้าหมายปัจจุบัน:</span>
+      <span id="player-current-prompt" class="text-sm sm:text-base font-extrabold text-amber-300">...</span>
+    </div>
+
+    <!-- Main 2D Pannable Touch Board -->
+    <div id="player-board-viewport" class="flex-1 relative overflow-auto bg-gradient-to-b from-slate-900 to-slate-950">
+      <div id="player-board-container" class="relative origin-top-left transition-transform duration-150"></div>
+    </div>
+
+    <!-- Anti-Spam Freeze Overlay (2 Seconds on Wrong Tap) -->
+    <div id="player-freeze-overlay" class="hidden fixed inset-0 z-50 bg-rose-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+      <div class="text-5xl mb-3">❄️</div>
+      <h3 class="text-2xl font-black text-white mb-1">กดผิดช่อง! แช่แข็งชั่วคราว</h3>
+      <p class="text-sm text-rose-200 mb-3">ตั้งสติแล้วดูโจทย์ให้ชัวร์ก่อนกดนะครับ</p>
+      <div id="freeze-countdown-text" class="text-4xl font-black text-amber-300 font-mono">2.0s</div>
+    </div>
+
+    <!-- Floating Zoom & Fit Controls (Bottom Left) -->
+    <div class="fixed bottom-4 left-4 z-50 flex items-center gap-1 bg-slate-900/95 backdrop-blur-md p-1.5 rounded-2xl border border-white/15 shadow-xl">
+      <button type="button" onclick="adjustBoardZoom('player', -0.15)" class="w-8 h-8 rounded-xl bg-slate-800 active:bg-slate-700 text-white font-black text-base flex items-center justify-center">−</button>
+      <span id="player-zoom-label" class="text-[11px] font-mono font-bold text-indigo-300 w-10 text-center">100%</span>
+      <button type="button" onclick="adjustBoardZoom('player', 0.15)" class="w-8 h-8 rounded-xl bg-slate-800 active:bg-slate-700 text-white font-black text-base flex items-center justify-center">+</button>
+      <button type="button" onclick="fitBoardToViewport('player')" class="px-2 h-8 rounded-xl bg-indigo-600/80 active:bg-indigo-500 text-white font-bold text-[10px]">พอดีจอ</button>
+    </div>
+
+    <!-- Floating Trophy Button (Bottom Right) -->
+    <button type="button" onclick="togglePlayerLeaderboardModal(true)" class="fixed bottom-4 right-4 z-50 px-4 py-3 rounded-2xl bg-indigo-600/95 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-2xl shadow-indigo-600/50 border border-indigo-300/30 flex items-center gap-1.5 active:scale-95 transition">
+      🏆 อันดับ
+    </button>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 7: GAME OVER PODIUM SCREEN
+       ======================================================================= -->
+  <section id="view-gameover" class="hidden flex-1 flex flex-col items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full p-6 rounded-3xl text-center space-y-5 shadow-2xl">
+      <div class="text-5xl">🏆</div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white">สรุปผลการแข่งขัน!</h2>
+      <p id="gameover-summary-sub" class="text-xs text-slate-300">ใช้เวลาทั้งหมด 00:00</p>
+
+      <div id="gameover-podium-list" class="space-y-2.5 text-left max-h-[320px] overflow-y-auto p-2"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button type="button" id="btn-play-again-host" onclick="backToHostLobby()" class="hidden flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg">
+          🔄 ตั้งค่าเล่นรอบถัดไป
+        </button>
+        <button type="button" onclick="leaveRoomToHome()" class="flex-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
+          🏠 กลับหน้าหลัก
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MODAL 1: PLAYER LEADERBOARD POPUP
+       ======================================================================= -->
+  <div id="modal-player-leaderboard" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-sm w-full p-5 rounded-3xl space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+        <h3 class="font-extrabold text-base text-amber-300">🏆 อันดับคะแนนปัจจุบัน</h3>
+        <button type="button" onclick="togglePlayerLeaderboardModal(false)" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="modal-leaderboard-body" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+      <button type="button" onclick="togglePlayerLeaderboardModal(false)" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">
+        กลับไปกดต่อ
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: FIREBASE REALTIME DATABASE CONFIG (CROSS-DEVICE PLAY)
+       ======================================================================= -->
+  <div id="modal-firebase-config" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-5 rounded-3xl space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+        <h3 class="font-extrabold text-base text-white">🌐 เชื่อมต่อเล่นข้ามเครื่อง (ออนไลน์)</h3>
+        <button type="button" onclick="toggleFirebaseModal(false)" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        • <strong>ค่าเริ่มต้น (ไม่ต้องตั้งค่า):</strong> เล่นข้ามแท็บ/หน้าต่างในเครื่องเดียวกันได้ทันที<br>
+        • <strong>เล่นข้ามมือถือคนละเครื่อง (iPad + มือถือนักเรียน):</strong> วางลิงก์ Firebase Realtime Database URL (ลงท้ายด้วย <code class="text-amber-300">.firebaseio.com</code> หรือ <code class="text-amber-300">.firebasedatabase.app</code>)
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Firebase Realtime Database URL:</label>
+        <input type="url" id="inp-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-xs text-white focus:border-indigo-400 focus:outline-none">
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="saveFirebaseConfig()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm">
+          บันทึกและเชื่อมต่อ
+        </button>
+        <button type="button" onclick="clearFirebaseConfig()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
+          ใช้โหมดในเครื่อง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       APPLICATION LOGIC & MULTIPLAYER ENGINE
+       ======================================================================= -->
+  <script>
+    /* =========================================================================
+       1. HIGH-CONTRAST 16 PLAYER COLORS & IPST CURRICULUM PRESETS
+       ========================================================================= */
+    const PLAYER_COLORS = [
+      { name: 'แดงสด', hex: '#ef4444', text: '#ffffff' },
+      { name: 'น้ำเงิน', hex: '#3b82f6', text: '#ffffff' },
+      { name: 'เขียวมรกต', hex: '#10b981', text: '#ffffff' },
+      { name: 'เหลืองทอง', hex: '#f59e0b', text: '#090d16' },
+      { name: 'ม่วงไวโอเล็ต', hex: '#8b5cf6', text: '#ffffff' },
+      { name: 'ชมพูบานเย็น', hex: '#ec4899', text: '#ffffff' },
+      { name: 'ฟ้าคราม', hex: '#06b6d4', text: '#090d16' },
+      { name: 'ส้มแสด', hex: '#f97316', text: '#ffffff' },
+      { name: 'เขียวมะนาว', hex: '#84cc16', text: '#090d16' },
+      { name: 'ครามเข้ม', hex: '#6366f1', text: '#ffffff' },
+      { name: 'กุหลาบ', hex: '#f43f5e', text: '#ffffff' },
+      { name: 'เขียวน้ำทะเล', hex: '#14b8a6', text: '#090d16' },
+      { name: 'เหลืองเลมอน', hex: '#eab308', text: '#090d16' },
+      { name: 'ม่วงกล้วยไม้', hex: '#d946ef', text: '#ffffff' },
+      { name: 'ฟ้าสกาย', hex: '#0ea5e9', text: '#ffffff' },
+      { name: 'ปะการัง', hex: '#fb7185', text: '#090d16' }
+    ];
+
+    const IPST_PRESETS = {
+      elem_math: `7 × 8 = 56
+9 × 6 = 54
+12 × 12 = 144
+1 กิโลเมตร = 1,000 เมตร
+1 ชั่วโมง = 60 นาที
+1 กิโลกรัม = 1,000 กรัม
+ครึ่งหนึ่งของ 90 = 45
+25 × 4 = 100
+15 + 28 = 43
+100 - 37 = 63
+360 ÷ 9 = 40
+มุมฉากกี่องศา = 90 องศา`,
+
+      elem_eng: `Elephant = ช้าง
+Giraffe = ยีราฟ
+Butterfly = ผีเสื้อ
+Strawberry = สตรอว์เบอร์รี
+Pineapple = สับปะรด
+Doctor = หมอ
+Engineer = วิศวกร
+Teacher = คุณครู
+Library = ห้องสมุด
+Hospital = โรงพยาบาล
+Mountain = ภูเขา
+Rainbow = รุ้งกินน้ำ`,
+
+      m_math: `2x + 3 = 11 → x คือ = 4
+3x - 5 = 10 → x คือ = 5
+รากที่สองของ 144 = 12
+รากที่สองของ 169 = 13
+รากที่สองของ 225 = 15
+(-8) + (-5) = -13
+(-6) × (-7) = 42
+(-48) ÷ 6 = -8
+2³ + 3² = 17
+มุมภายในสามเหลี่ยมรวมกัน = 180 องศา
+พื้นที่วงกลม = πr²
+ทฤษฎีบทพีทาโกรัส = c² = a² + b²`,
+
+      m_sci_elem: `H = ไฮโดรเจน
+He = ฮีเลียม
+Li = ลิเทียม
+C = คาร์บอน
+N = ไนโตรเจน
+O = ออกซิเจน
+F = ฟลูออรีน
+Ne = นีออน
+Na = โซเดียม
+Mg = แมกนีเซียม
+Al = อะลูมิเนียม
+Si = ซิลิคอน
+P = ฟอสฟอรัส
+S = กำมะถัน
+Cl = คลอรีน
+K = โพแทสเซียม
+Ca = แคลเซียม
+Fe = เหล็ก`,
+
+      m_sci_cell: `แหล่งสร้างพลังงานของเซลล์ = ไมโทคอนเดรีย
+แหล่งสังเคราะห์ด้วยแสง = คลอโรพลาสต์
+ควบคุมการทำงานของเซลล์ = นิวเคลียส
+แหล่งสังเคราะห์โปรตีน = ไรโบโซม
+คัดเลือกสารผ่านเข้าออกเซลล์ = เยื่อหุ้มเซลล์
+สร้างความแข็งแรงให้เซลล์พืช = ผนังเซลล์
+ถุงเก็บสะสมน้ำและอาหาร = แวคิวโอล
+บรรจุและส่งออกโปรตีน = กอลจิบอดี`,
+
+      h_phys: `หน่วย SI ของแรง = นิวตัน (N)
+หน่วย SI ของพลังงานและงาน = จูล (J)
+หน่วย SI ของกำลัง = วัตต์ (W)
+หน่วย SI ของความดัน = ปาสคาล (Pa)
+หน่วย SI ของความถี่ = เฮิรตซ์ (Hz)
+หน่วย SI ของประจุไฟฟ้า = คูลอมบ์ (C)
+หน่วย SI ของความต่างศักย์ = โวลต์ (V)
+หน่วย SI ของความต้านทาน = โอห์ม (Ω)
+หน่วย SI ของสนามแม่เหล็ก = เทสลา (T)
+อัตราการเปลี่ยนแปลงความเร็ว = ความเร่ง (a)
+ผลคูณมวลกับความเร็ว = โมเมนตัม (p)`,
+
+      h_chem: `SO₄²⁻ = ซัลเฟตไอออน
+NO₃⁻ = ไนเตรตไอออน
+CO₃²⁻ = คาร์บอเนตไอออน
+NH₄⁺ = แอมโมเนียมไอออน
+OH⁻ = ไฮดรอกไซด์ไอออน
+PO₄³⁻ = ฟอสเฟตไอออน
+หมู่ -COOH = คาร์บอกซิล
+หมู่ -OH (อินทรีย์) = ไฮดรอกซิล
+หมู่ -NH₂ = อะมิโน
+หมู่ -CHO = คาร์บอกซาลดีไฮด์
+สารละลาย pH น้อยกว่า 7 = กรด
+สารละลาย pH มากกว่า 7 = เบส`,
+
+      h_bio: `การแบ่งเซลล์เพื่อสืบพันธุ์ = Meiosis
+การแบ่งเซลล์ร่างกาย = Mitosis
+ฮอร์โมนลดระดับน้ำตาลในเลือด = Insulin
+ฮอร์โมนเพิ่มระดับน้ำตาลในเลือด = Glucagon
+เอนไซม์ย่อยแป้งในปาก = Amylase
+เอนไซม์ย่อยโปรตีนในกระเพาะ = Pepsin
+เม็ดเลือดแดงทำหน้าที่ = ลำเลียงออกซิเจน
+เกล็ดเลือดทำหน้าที่ = ช่วยให้เลือดแข็งตัว
+หน่วยย่อยของโปรตีน = กรดอะมิโน
+หน่วยย่อยของ DNA = นิวคลีโอไทด์
+สมองส่วนควบคุมการทรงตัว = Cerebellum
+พลังงานที่ได้จากการหายใจระดับเซลล์ = 36-38 ATP`
+    };
+
+    const THAI_CONSONANTS = [
+      'ก','ข','ฃ','ค','ฅ','ฆ','ง','จ','ฉ','ช','ซ','ฌ','ญ','ฎ','ฏ','ฐ','ฑ','ฒ','ณ',
+      'ด','ต','ถ','ท','ธ','น','บ','ป','ผ','ฝ','พ','ฟ','ภ','ม','ย','ร','ล','ว',
+      'ศ','ษ','ส','ห','ฬ','อ','ฮ'
+    ];
+
+    /* =========================================================================
+       2. GLOBAL STATE & SOUND SYNTHESIZER (WEB AUDIO API)
+       ========================================================================= */
+    let role = null; // 'host' | 'player'
+    let currentRoomCode = '';
+    let myPlayerId = localStorage.getItem('sh_player_id') || ('p_' + Math.random().toString(36).substring(2, 9));
+    localStorage.setItem('sh_player_id', myPlayerId);
+
+    let hostMode = 'sequence'; // 'sequence' | 'vocab'
+    let seqType = 'range';
+    let boardLayout = 'scatter'; // 'scatter' | 'grid'
+    let parsedVocabItems = [];
+    let selectedColorIdx = 0;
+    let hostZoom = 1.0;
+    let playerZoom = 1.0;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let gameTimerInterval = null;
+    let botInterval = null;
+    let isFrozen = false;
+
+    let roomState = {
+      code: '',
+      status: 'lobby', // 'lobby' | 'playing' | 'ended'
+      mode: 'sequence',
+      isLongText: false,
+      boardW: 1040,
+      boardH: 1040,
+      pacingMode: 'auto',
+      promptVisibility: 'host_only',
+      waitingForTeacherNext: false,
+      currentIndex: 0,
+      startTime: 0,
+      endTime: 0,
+      items: [],
+      players: {}
+    };
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'claim') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.16, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.36);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound-toggle').textContent = soundEnabled ? '🔊 เสียง' : '🔇 ปิดเสียง';
+    }
+
+    /* =========================================================================
+       3. DUAL-SYNC ENGINE (LOCAL MULTI-TAB + OPTIONAL FIREBASE RTDB)
+       ========================================================================= */
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('speed_hunt_channel') : null;
+    let firebaseDbUrl = localStorage.getItem('sh_firebase_url') || '';
+    let firebasePollTimer = null;
+
+    function updateConnBadge() {
+      const dot = document.getElementById('conn-status-dot');
+      const txt = document.getElementById('conn-status-text');
+      if (firebaseDbUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        txt.textContent = 'ออนไลน์ข้ามเครื่อง';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = 'โหมดในเครื่อง / ออนไลน์';
+      }
+    }
+
+    function toggleFirebaseModal(show) {
+      document.getElementById('inp-firebase-url').value = firebaseDbUrl;
+      document.getElementById('modal-firebase-config').classList.toggle('hidden', !show);
+    }
+
+    function saveFirebaseConfig() {
+      let url = document.getElementById('inp-firebase-url').value.trim().replace(/\/+$/, '');
+      if (!url.startsWith('https://')) {
+        showToast('กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย https://', 'error');
+        return;
+      }
+      firebaseDbUrl = url;
+      localStorage.setItem('sh_firebase_url', url);
+      updateConnBadge();
+      toggleFirebaseModal(false);
+      showToast('บันทึกการเชื่อมต่อออนไลน์เรียบร้อย!', 'success');
+    }
+
+    function clearFirebaseConfig() {
+      firebaseDbUrl = '';
+      localStorage.removeItem('sh_firebase_url');
+      updateConnBadge();
+      toggleFirebaseModal(false);
+      showToast('สลับกลับเป็นโหมดทดสอบในเครื่องแล้ว', 'info');
+    }
+
+    async function pushRoomStateToCloud(stateObj) {
+      if (!stateObj.code) return;
+      localStorage.setItem('sh_room_' + stateObj.code, JSON.stringify(stateObj));
+      if (bc) bc.postMessage({ type: 'ROOM_UPDATE', code: stateObj.code, state: stateObj });
+
+      if (firebaseDbUrl) {
+        try {
+          await fetch(`${firebaseDbUrl}/speed_hunt_rooms/${stateObj.code}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(stateObj)
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function fetchRoomState(code) {
+      if (firebaseDbUrl) {
+        try {
+          const res = await fetch(`${firebaseDbUrl}/speed_hunt_rooms/${code}.json`);
+          const data = await res.json();
+          if (data && data.code) return data;
+        } catch (e) {}
+      }
+      const raw = localStorage.getItem('sh_room_' + code);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    async function sendPlayerAction(actionPayload) {
+      if (role === 'host') {
+        processActionOnHost(actionPayload);
+        return;
+      }
+      if (bc) bc.postMessage({ type: 'PLAYER_ACTION', code: currentRoomCode, action: actionPayload });
+      if (firebaseDbUrl) {
+        try {
+          const actionId = 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          await fetch(`${firebaseDbUrl}/speed_hunt_actions/${currentRoomCode}/${actionId}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(actionPayload)
+          });
+        } catch (e) {}
+      }
+    }
+
+    if (bc) {
+      bc.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg || msg.code !== currentRoomCode) return;
+        if (msg.type === 'ROOM_UPDATE' && role === 'player') {
+          applyRoomStateToPlayer(msg.state);
+        } else if (msg.type === 'PLAYER_ACTION' && role === 'host') {
+          processActionOnHost(msg.action);
+        }
+      };
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (role === 'player' && ev.key === 'sh_room_' + currentRoomCode && ev.newValue) {
+        applyRoomStateToPlayer(JSON.parse(ev.newValue));
+      }
+    });
+
+    function startCloudSyncLoop() {
+      if (firebasePollTimer) clearInterval(firebasePollTimer);
+      if (!firebaseDbUrl) return;
+      firebasePollTimer = setInterval(async () => {
+        if (!currentRoomCode) return;
+        if (role === 'host') {
+          try {
+            const res = await fetch(`${firebaseDbUrl}/speed_hunt_actions/${currentRoomCode}.json`);
+            const actions = await res.json();
+            if (actions) {
+              await fetch(`${firebaseDbUrl}/speed_hunt_actions/${currentRoomCode}.json`, { method: 'DELETE' });
+              Object.values(actions).forEach(act => processActionOnHost(act));
+            }
+          } catch (e) {}
+        } else if (role === 'player') {
+          const latest = await fetchRoomState(currentRoomCode);
+          if (latest) applyRoomStateToPlayer(latest);
+        }
+      }, 650);
+    }
+
+    /* =========================================================================
+       4. NAVIGATION, ZOOM & FIT VIEWPORT HELPERS
+       ========================================================================= */
+    function showView(viewId) {
+      ['view-landing', 'view-player-join', 'view-player-wait', 'view-host-setup', 'view-host-game', 'view-player-game', 'view-gameover'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800/95 border-indigo-400/50 text-white',
+        success: 'bg-emerald-900/95 border-emerald-400/60 text-emerald-100',
+        error: 'bg-rose-900/95 border-rose-400/60 text-rose-100'
+      };
+      el.className = `px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function confirmGoHome() {
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      if (botInterval) clearInterval(botInterval);
+      if (firebasePollTimer) clearInterval(firebasePollTimer);
+      role = null;
+      currentRoomCode = '';
+      showView('view-landing');
+    }
+
+    function leaveRoomToHome() {
+      confirmGoHome();
+    }
+
+    function adjustBoardZoom(who, delta) {
+      if (who === 'host') {
+        hostZoom = Math.min(1.6, Math.max(0.35, Number((hostZoom + delta).toFixed(2))));
+        document.getElementById('host-zoom-label').textContent = Math.round(hostZoom * 100) + '%';
+        document.getElementById('host-board-container').style.transform = `scale(${hostZoom})`;
+      } else {
+        playerZoom = Math.min(1.6, Math.max(0.35, Number((playerZoom + delta).toFixed(2))));
+        document.getElementById('player-zoom-label').textContent = Math.round(playerZoom * 100) + '%';
+        document.getElementById('player-board-container').style.transform = `scale(${playerZoom})`;
+      }
+    }
+
+    function fitBoardToViewport(who) {
+      const boardW = roomState.boardW || 1040;
+      const boardH = roomState.boardH || 1040;
+      if (who === 'host') {
+        const scrollEl = document.getElementById('host-board-scroll');
+        const availW = Math.max(300, scrollEl.clientWidth - 28);
+        const availH = Math.max(300, scrollEl.clientHeight - 28);
+        const fitScale = Math.min(1.0, availW / boardW, availH / boardH);
+        hostZoom = Math.max(0.35, Number(fitScale.toFixed(2)));
+        document.getElementById('host-zoom-label').textContent = Math.round(hostZoom * 100) + '%';
+        document.getElementById('host-board-container').style.transform = `scale(${hostZoom})`;
+      } else {
+        const viewEl = document.getElementById('player-board-viewport');
+        const availW = Math.max(280, viewEl.clientWidth - 16);
+        const availH = Math.max(320, viewEl.clientHeight - 16);
+        const fitScale = Math.min(1.0, availW / boardW, availH / boardH);
+        playerZoom = Math.max(0.35, Number(fitScale.toFixed(2)));
+        document.getElementById('player-zoom-label').textContent = Math.round(playerZoom * 100) + '%';
+        document.getElementById('player-board-container').style.transform = `scale(${playerZoom})`;
+      }
+    }
+
+    /* =========================================================================
+       5. HOST LOBBY & CONFIGURATION LOGIC
+       ========================================================================= */
+    function initHostLobby() {
+      role = 'host';
+      currentRoomCode = Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById('host-room-code').textContent = currentRoomCode;
+
+      roomState = {
+        code: currentRoomCode,
+        status: 'lobby',
+        mode: 'sequence',
+        isLongText: false,
+        boardW: 1040,
+        boardH: 1040,
+        pacingMode: 'auto',
+        promptVisibility: 'host_only',
+        waitingForTeacherNext: false,
+        currentIndex: 0,
+        startTime: 0,
+        endTime: 0,
+        items: [],
+        players: {}
+      };
+
+      updateSequencePreview();
+      refreshCustomPresetDropdown();
+      loadIpstPreset();
+      renderLobbyPlayers();
+      pushRoomStateToCloud(roomState);
+      startCloudSyncLoop();
+      showView('view-host-setup');
+    }
+
+    function switchHostMode(mode) {
+      hostMode = mode;
+      const isSeq = mode === 'sequence';
+      document.getElementById('panel-sequence').classList.toggle('hidden', !isSeq);
+      document.getElementById('panel-vocab').classList.toggle('hidden', isSeq);
+
+      document.getElementById('tab-mode-seq').className = isSeq
+        ? 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow transition'
+        : 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-slate-300 hover:text-white transition';
+
+      document.getElementById('tab-mode-vocab').className = !isSeq
+        ? 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow transition'
+        : 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-slate-300 hover:text-white transition';
+    }
+
+    function selectSeqType(type) {
+      seqType = type;
+      document.querySelectorAll('.seq-type-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-seq') === type;
+        btn.className = isSelected
+          ? 'seq-type-btn p-3 rounded-2xl border border-indigo-400 bg-indigo-500/25 text-left transition'
+          : 'seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition';
+      });
+
+      ['range', 'arithmetic', 'geometric', 'powers', 'squares', 'primes'].forEach(p => {
+        document.getElementById(`param-${p}`).classList.toggle('hidden', p !== type);
+      });
+      updateSequencePreview();
+    }
+
+    function selectBoardLayout(layout) {
+      boardLayout = layout;
+      document.getElementById('btn-layout-scatter').className = layout === 'scatter'
+        ? 'p-3 rounded-2xl border border-indigo-400 bg-indigo-500/25 text-left transition'
+        : 'p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition';
+      document.getElementById('btn-layout-grid').className = layout === 'grid'
+        ? 'p-3 rounded-2xl border border-indigo-400 bg-indigo-500/25 text-left transition'
+        : 'p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition';
+    }
+
+    function generateSequenceList() {
+      const list = [];
+      if (seqType === 'range') {
+        let s = parseInt(document.getElementById('inp-range-start').value, 10);
+        let e = parseInt(document.getElementById('inp-range-end').value, 10);
+        if (isNaN(s)) s = 1;
+        if (isNaN(e)) e = 25;
+        if (e < s) [s, e] = [e, s];
+        if (e - s + 1 > 150) e = s + 149;
+        for (let i = s; i <= e; i++) list.push(i.toString());
+      } else if (seqType === 'arithmetic') {
+        const a1 = parseInt(document.getElementById('inp-arith-a1').value, 10) || 1;
+        const d = parseInt(document.getElementById('inp-arith-d').value, 10) || 2;
+        const n = Math.min(100, Math.max(3, parseInt(document.getElementById('inp-arith-n').value, 10) || 20));
+        for (let i = 0; i < n; i++) list.push((a1 + i * d).toString());
+      } else if (seqType === 'geometric') {
+        const a1 = parseFloat(document.getElementById('inp-geo-a1').value) || 2;
+        const r = parseFloat(document.getElementById('inp-geo-r').value) || 2;
+        const n = Math.min(15, Math.max(3, parseInt(document.getElementById('inp-geo-n').value, 10) || 8));
+        for (let i = 0; i < n; i++) {
+          const val = a1 * Math.pow(r, i);
+          list.push(Number.isInteger(val) ? val.toLocaleString('en-US') : Number(val.toFixed(4)).toString());
+        }
+      } else if (seqType === 'powers') {
+        const base = parseInt(document.getElementById('inp-power-base').value, 10) || 2;
+        const n = Math.min(12, Math.max(3, parseInt(document.getElementById('inp-power-n').value, 10) || 10));
+        for (let i = 1; i <= n; i++) list.push(Math.pow(base, i).toLocaleString('en-US'));
+      } else if (seqType === 'squares') {
+        const n = Math.min(40, Math.max(4, parseInt(document.getElementById('inp-sq-n').value, 10) || 15));
+        for (let i = 1; i <= n; i++) list.push((i * i).toString());
+      } else if (seqType === 'primes') {
+        const maxVal = Math.min(300, Math.max(10, parseInt(document.getElementById('inp-prime-max').value, 10) || 100));
+        for (let num = 2; num <= maxVal; num++) {
+          let isP = true;
+          for (let j = 2; j * j <= num; j++) {
+            if (num % j === 0) { isP = false; break; }
+          }
+          if (isP) list.push(num.toString());
+        }
+      } else if (seqType === 'alpha_en') {
+        for (let c = 65; c <= 90; c++) list.push(String.fromCharCode(c));
+      } else if (seqType === 'alpha_th') {
+        list.push(...THAI_CONSONANTS);
+      }
+      return list;
+    }
+
+    function updateSequencePreview() {
+      const seq = generateSequenceList();
+      const head = seq.slice(0, 5).join(', ');
+      const tail = seq.length > 5 ? ` ... ${seq[seq.length - 1]}` : '';
+      document.getElementById('seq-preview-text').textContent = `${head}${tail} (${seq.length} ตัว)`;
+    }
+
+    /* =========================================================================
+       6. CUSTOM PRESETS & VOCAB PARSER
+       ========================================================================= */
+    function getSavedCustomPresets() {
+      try {
+        return JSON.parse(localStorage.getItem('speed_hunt_custom_presets') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function refreshCustomPresetDropdown() {
+      const optgroup = document.getElementById('saved-custom-optgroup');
+      const saved = getSavedCustomPresets();
+      const keys = Object.keys(saved);
+      if (keys.length === 0) {
+        optgroup.innerHTML = `<option disabled>(ยังไม่มีชุดโจทย์ที่บันทึกไว้)</option>`;
+      } else {
+        optgroup.innerHTML = keys.map(k => `<option value="saved::${escapeHtml(k)}">⭐ ${escapeHtml(k)} (${saved[k].split('\n').filter(Boolean).length} ข้อ)</option>`).join('');
+      }
+    }
+
+    function saveCustomPresetToLocal() {
+      const title = document.getElementById('custom-preset-title').value.trim();
+      const content = document.getElementById('vocab-bulk-input').value.trim();
+      if (!title) {
+        showToast('กรุณาตั้งชื่อชุดโจทย์ก่อนกดบันทึก', 'error');
+        return;
+      }
+      if (!content) {
+        showToast('กรุณาใส่รายการคำศัพท์หรือโจทย์ก่อนบันทึก', 'error');
+        return;
+      }
+      const saved = getSavedCustomPresets();
+      saved[title] = content;
+      localStorage.setItem('speed_hunt_custom_presets', JSON.stringify(saved));
+      refreshCustomPresetDropdown();
+      const sel = document.getElementById('ipst-preset-select');
+      sel.value = 'saved::' + title;
+      document.getElementById('btn-delete-custom-preset').classList.remove('hidden');
+      showToast(`บันทึกชุดโจทย์ "${title}" ลงเครื่องเรียบร้อย!`, 'success');
+    }
+
+    function deleteSelectedCustomPreset() {
+      const val = document.getElementById('ipst-preset-select').value;
+      if (!val.startsWith('saved::')) return;
+      const title = val.replace('saved::', '');
+      const saved = getSavedCustomPresets();
+      delete saved[title];
+      localStorage.setItem('speed_hunt_custom_presets', JSON.stringify(saved));
+      refreshCustomPresetDropdown();
+      document.getElementById('ipst-preset-select').value = 'custom';
+      document.getElementById('btn-delete-custom-preset').classList.add('hidden');
+      showToast(`ลบชุดโจทย์ "${title}" แล้ว`, 'info');
+    }
+
+    function loadIpstPreset() {
+      const key = document.getElementById('ipst-preset-select').value;
+      const delBtn = document.getElementById('btn-delete-custom-preset');
+      if (key.startsWith('saved::')) {
+        const title = key.replace('saved::', '');
+        const saved = getSavedCustomPresets();
+        if (saved[title]) {
+          document.getElementById('vocab-bulk-input').value = saved[title];
+          document.getElementById('custom-preset-title').value = title;
+        }
+        delBtn.classList.remove('hidden');
+      } else {
+        delBtn.classList.add('hidden');
+        if (key !== 'custom' && IPST_PRESETS[key]) {
+          document.getElementById('vocab-bulk-input').value = IPST_PRESETS[key];
+        }
+      }
+      parseVocabInput();
+    }
+
+    function parseVocabInput() {
+      const raw = document.getElementById('vocab-bulk-input').value;
+      const lines = raw.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+      parsedVocabItems = lines.map(line => {
+        if (line.includes('=')) {
+          const parts = line.split('=');
+          const q = parts[0].trim();
+          const a = parts.slice(1).join('=').trim();
+          return { prompt: q, answer: a || q };
+        } else if (line.includes('|')) {
+          const parts = line.split('|');
+          return { prompt: parts[0].trim(), answer: (parts[1] || parts[0]).trim() };
+        }
+        return { prompt: `หาคำว่า: "${line}"`, answer: line };
+      });
+      document.getElementById('vocab-count-badge').textContent = `${parsedVocabItems.length} ข้อ`;
+    }
+
+    /* =========================================================================
+       7. MATHEMATICALLY ZERO-OVERLAP BOARD GENERATOR
+          (JITTERED SLOT GRID + CIRCLE-CIRCLE SEPARATION PASS)
+       ========================================================================= */
+    function generateBoardItems() {
+      let rawItems = [];
+      if (hostMode === 'sequence') {
+        const seq = generateSequenceList();
+        rawItems = seq.map((val, idx) => ({
+          id: 'item_' + idx,
+          order: idx,
+          prompt: idx === 0 ? `เริ่มต้นที่ตัวแรก (${val})` : `ตัวถัดไปตามลำดับ`,
+          answer: val
+        }));
+      } else {
+        parseVocabInput();
+        if (parsedVocabItems.length < 3) {
+          showToast('กรุณาใส่คำศัพท์อย่างน้อย 3 ข้อ', 'error');
+          return null;
+        }
+        const shuffled = [...parsedVocabItems].sort(() => Math.random() - 0.5);
+        rawItems = shuffled.map((obj, idx) => ({
+          id: 'item_' + idx,
+          order: idx,
+          prompt: obj.prompt,
+          answer: obj.answer
+        }));
+      }
+
+      const count = rawItems.length;
+      const isLongText = (hostMode === 'vocab') || rawItems.some(it => it.answer.length > 5);
+      roomState.isLongText = isLongText;
+
+      // Word Hunt / Long Text: Zero-Overlap Responsive Flex Cards
+      if (isLongText) {
+        roomState.boardW = 920;
+        roomState.boardH = 600;
+        const displayOrder = rawItems.map((_, i) => i).sort(() => Math.random() - 0.5);
+        return rawItems.map((item, idx) => {
+          const r = Math.random();
+          const scale = r < 0.3 ? 0.92 : (r < 0.75 ? 1.0 : 1.12);
+          return {
+            ...item,
+            x: 0,
+            y: 0,
+            diameter: 72,
+            displayOrder: displayOrder[idx],
+            sizeScale: Number(scale.toFixed(2)),
+            claimedBy: null
+          };
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // JITTERED SLOT GRID + PHYSICS SEPARATION (GUARANTEED 0% OVERLAP)
+      // Each item gets its own dedicated non-overlapping slot cell (104x104px)
+      // -----------------------------------------------------------------------
+      const cols = Math.ceil(Math.sqrt(count));
+      const rows = Math.ceil(count / cols);
+      const cellSize = 104; // Generous cell size (Large circle = 90px + 14px guaranteed buffer)
+      const boardW = cols * cellSize;
+      const boardH = rows * cellSize;
+
+      roomState.boardW = boardW;
+      roomState.boardH = boardH;
+
+      // Shuffle slot indices so numbers are scattered across the entire board
+      const slotIndices = Array.from({ length: cols * rows }, (_, i) => i).sort(() => Math.random() - 0.5);
+
+      const nodes = rawItems.map((item, idx) => {
+        const slotIdx = slotIndices[idx];
+        const r = Math.floor(slotIdx / cols);
+        const c = slotIdx % cols;
+
+        const centerX = (c + 0.5) * cellSize;
+        const centerY = (r + 0.5) * cellSize;
+
+        if (boardLayout === 'grid') {
+          return {
+            item,
+            pxX: centerX,
+            pxY: centerY,
+            diameter: 76,
+            radius: 38
+          };
+        }
+
+        // Dynamic Scatter: 3 distinct sizes (Small: 54px, Medium: 72px, Large: 90px)
+        const randSize = Math.random();
+        const diameter = randSize < 0.35 ? 54 : (randSize < 0.75 ? 72 : 90);
+        const radius = diameter / 2;
+
+        // Safe slack inside this exact slot cell (keeps >= 6px margin from cell edges)
+        const maxOffset = Math.max(0, (cellSize - diameter) / 2 - 6);
+        const offsetX = (Math.random() * 2 - 1) * maxOffset;
+        const offsetY = (Math.random() * 2 - 1) * maxOffset;
+
+        return {
+          item,
+          pxX: centerX + offsetX,
+          pxY: centerY + offsetY,
+          diameter,
+          radius
+        };
+      });
+
+      // Extra Circle-Circle Physics Separation Pass (guarantees >= 12px buffer between every pair)
+      const minBuffer = 12;
+      for (let iter = 0; iter < 6; iter++) {
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i];
+            const b = nodes[j];
+            const dx = b.pxX - a.pxX;
+            const dy = b.pxY - a.pxY;
+            const dist = Math.hypot(dx, dy) || 0.01;
+            const minDist = a.radius + b.radius + minBuffer;
+            if (dist < minDist) {
+              const push = (minDist - dist) / 2;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              a.pxX = Math.min(boardW - a.radius - 6, Math.max(a.radius + 6, a.pxX - nx * push));
+              a.pxY = Math.min(boardH - a.radius - 6, Math.max(a.radius + 6, a.pxY - ny * push));
+              b.pxX = Math.min(boardW - b.radius - 6, Math.max(b.radius + 6, b.pxX + nx * push));
+              b.pxY = Math.min(boardH - b.radius - 6, Math.max(b.radius + 6, b.pxY + ny * push));
+            }
+          }
+        }
+      }
+
+      return nodes.map(n => ({
+        ...n.item,
+        x: Number(((n.pxX / boardW) * 100).toFixed(3)),
+        y: Number(((n.pxY / boardH) * 100).toFixed(3)),
+        diameter: n.diameter,
+        sizeScale: Number((n.diameter / 72).toFixed(2)),
+        claimedBy: null
+      }));
+    }
+
+    /* =========================================================================
+       8. PLAYER JOIN & LOBBY ACTIONS
+       ========================================================================= */
+    function showJoinView() {
+      const picker = document.getElementById('player-color-picker');
+      picker.innerHTML = PLAYER_COLORS.map((c, idx) => `
+        <button type="button" onclick="pickPlayerColor(${idx})" data-cidx="${idx}"
+          class="color-opt w-8 h-8 rounded-full border-2 ${idx === selectedColorIdx ? 'border-white scale-110 ring-2 ring-amber-300' : 'border-transparent opacity-80'} transition"
+          style="background:${c.hex}" title="${c.name}"></button>
+      `).join('');
+
+      const savedName = localStorage.getItem('sh_player_name');
+      if (savedName) document.getElementById('join-player-name').value = savedName;
+      showView('view-player-join');
+    }
+
+    function pickPlayerColor(idx) {
+      selectedColorIdx = idx;
+      document.querySelectorAll('.color-opt').forEach((el, i) => {
+        el.className = `color-opt w-8 h-8 rounded-full border-2 ${i === idx ? 'border-white scale-110 ring-2 ring-amber-300' : 'border-transparent opacity-80'} transition`;
+      });
+    }
+
+    async function joinRoomAsPlayer() {
+      const code = document.getElementById('join-room-code').value.trim();
+      const name = document.getElementById('join-player-name').value.trim();
+
+      if (code.length !== 4) {
+        showToast('กรุณากรอกรหัสห้อง 4 หลัก', 'error');
+        return;
+      }
+      if (!name) {
+        showToast('กรุณาตั้งชื่อเล่นก่อนเข้าห้อง', 'error');
+        return;
+      }
+
+      const existingState = await fetchRoomState(code);
+      if (!existingState) {
+        showToast('ไม่พบห้องรหัสนี้ กรุณาตรวจสอบรหัสกับจอกลาง', 'error');
+        return;
+      }
+
+      role = 'player';
+      currentRoomCode = code;
+      localStorage.setItem('sh_player_name', name);
+
+      const colorObj = PLAYER_COLORS[selectedColorIdx] || PLAYER_COLORS[0];
+      const playerObj = {
+        id: myPlayerId,
+        name: name,
+        colorHex: colorObj.hex,
+        textHex: colorObj.text,
+        score: 0
+      };
+
+      await sendPlayerAction({ type: 'JOIN', player: playerObj });
+      startCloudSyncLoop();
+
+      document.getElementById('wait-room-code').textContent = code;
+      document.getElementById('wait-player-name').textContent = name;
+      const av = document.getElementById('wait-player-avatar');
+      av.style.background = colorObj.hex;
+      av.style.color = colorObj.text;
+      av.textContent = name.charAt(0).toUpperCase();
+
+      applyRoomStateToPlayer(existingState);
+      if (existingState.status !== 'playing') {
+        showView('view-player-wait');
+      }
+    }
+
+    function addDemoBotPlayer() {
+      const botNames = ['น้องภูมิ', 'ต้นกล้า', 'ใบเฟิร์น', 'ข้าวปั้น', 'น้ำใส', 'เจมส์'];
+      const usedNames = Object.values(roomState.players).map(p => p.name);
+      const availName = botNames.find(n => !usedNames.includes(n)) || ('บอท_' + Math.floor(Math.random() * 99));
+      const colorObj = PLAYER_COLORS[Object.keys(roomState.players).length % PLAYER_COLORS.length];
+
+      const botId = 'bot_' + Math.random().toString(36).slice(2, 7);
+      roomState.players[botId] = {
+        id: botId,
+        name: availName,
+        colorHex: colorObj.hex,
+        textHex: colorObj.text,
+        score: 0,
+        isBot: true
+      };
+      renderLobbyPlayers();
+      pushRoomStateToCloud(roomState);
+      showToast(`เพิ่มบอท "${availName}" เข้าห้องแล้ว`, 'info');
+    }
+
+    function renderLobbyPlayers() {
+      const list = Object.values(roomState.players || {});
+      document.getElementById('lobby-player-count').textContent = list.length;
+      const container = document.getElementById('lobby-players-container');
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">ยังไม่มีผู้เล่นเข้ามา...<br>กด "+ เพิ่มบอททดสอบ" เพื่อลองเล่นคนเดียวได้</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-white/10">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full border border-white/40" style="background:${p.colorHex}"></span>
+            <span class="font-bold text-xs sm:text-sm text-white">${escapeHtml(p.name)}</span>
+            ${p.isBot ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">BOT</span>' : ''}
+          </div>
+          <button type="button" onclick="kickPlayer('${p.id}')" class="text-xs text-rose-400 hover:text-rose-300">ลบ</button>
+        </div>
+      `).join('');
+    }
+
+    function kickPlayer(pid) {
+      delete roomState.players[pid];
+      renderLobbyPlayers();
+      pushRoomStateToCloud(roomState);
+    }
+
+    /* =========================================================================
+       9. GAME LOOP & SERVER-AUTHORITATIVE CLAIM LOGIC
+       ========================================================================= */
+    function startHostGame() {
+      const items = generateBoardItems();
+      if (!items || items.length === 0) return;
+
+      Object.values(roomState.players).forEach(p => { p.score = 0; });
+
+      roomState.status = 'playing';
+      roomState.mode = hostMode;
+      roomState.pacingMode = document.getElementById('vocab-pacing-mode')?.value || 'auto';
+      roomState.promptVisibility = document.getElementById('vocab-prompt-visibility')?.value || 'host_only';
+      roomState.waitingForTeacherNext = false;
+      roomState.currentIndex = 0;
+      roomState.startTime = Date.now();
+      roomState.items = items;
+
+      hostZoom = 1.0;
+      document.getElementById('host-zoom-label').textContent = '100%';
+      document.getElementById('host-board-container').style.transform = 'scale(1)';
+
+      pushRoomStateToCloud(roomState);
+      renderHostGameView();
+      showView('view-host-game');
+
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      gameTimerInterval = setInterval(updateHostTimer, 1000);
+
+      if (botInterval) clearInterval(botInterval);
+      botInterval = setInterval(runBotTick, 2400);
+    }
+
+    function runBotTick() {
+      if (role !== 'host' || roomState.status !== 'playing' || roomState.waitingForTeacherNext) return;
+      const bots = Object.values(roomState.players).filter(p => p.isBot);
+      if (bots.length === 0) return;
+      const randomBot = bots[Math.floor(Math.random() * bots.length)];
+      const targetItem = roomState.items[roomState.currentIndex];
+      if (targetItem && !targetItem.claimedBy) {
+        processActionOnHost({
+          type: 'CLAIM',
+          playerId: randomBot.id,
+          itemId: targetItem.id
+        });
+      }
+    }
+
+    function processActionOnHost(action) {
+      if (!action) return;
+      if (action.type === 'JOIN' && action.player) {
+        const existing = roomState.players[action.player.id];
+        roomState.players[action.player.id] = {
+          ...action.player,
+          score: existing ? existing.score : 0
+        };
+        if (roomState.status === 'lobby') renderLobbyPlayers();
+        else renderLeaderboards();
+        pushRoomStateToCloud(roomState);
+        return;
+      }
+
+      if (action.type === 'CLAIM' && roomState.status === 'playing') {
+        if (roomState.waitingForTeacherNext) return;
+        const targetItem = roomState.items[roomState.currentIndex];
+        const player = roomState.players[action.playerId];
+        if (!targetItem || !player || targetItem.claimedBy) return;
+
+        if (targetItem.id === action.itemId) {
+          targetItem.claimedBy = {
+            id: player.id,
+            name: player.name,
+            colorHex: player.colorHex,
+            textHex: player.textHex
+          };
+          player.score = (player.score || 0) + 10;
+          playSound('claim');
+
+          if (roomState.currentIndex + 1 >= roomState.items.length) {
+            roomState.status = 'ended';
+            roomState.endTime = Date.now();
+            playSound('win');
+            pushRoomStateToCloud(roomState);
+            showGameOverScreen();
+            return;
+          }
+
+          if (roomState.mode === 'vocab' && roomState.pacingMode === 'manual') {
+            roomState.waitingForTeacherNext = true;
+          } else {
+            roomState.currentIndex += 1;
+          }
+
+          pushRoomStateToCloud(roomState);
+          renderHostGameView();
+        }
+      }
+    }
+
+    function hostManualNextPrompt() {
+      if (!roomState.waitingForTeacherNext) return;
+      roomState.waitingForTeacherNext = false;
+      roomState.currentIndex += 1;
+      pushRoomStateToCloud(roomState);
+      renderHostGameView();
+    }
+
+    function reshuffleHostBoard() {
+      if (roomState.status !== 'playing') return;
+      const isLongText = roomState.isLongText;
+      if (isLongText) {
+        const displayOrder = roomState.items.map((_, i) => i).sort(() => Math.random() - 0.5);
+        roomState.items.forEach((it, idx) => { it.displayOrder = displayOrder[idx]; });
+      } else {
+        const newGenerated = generateBoardItems();
+        if (newGenerated && newGenerated.length === roomState.items.length) {
+          roomState.items.forEach((it, idx) => {
+            it.x = newGenerated[idx].x;
+            it.y = newGenerated[idx].y;
+            it.diameter = newGenerated[idx].diameter;
+            it.sizeScale = newGenerated[idx].sizeScale;
+          });
+        }
+      }
+      pushRoomStateToCloud(roomState);
+      renderHostGameView();
+      showToast('สุ่มสลับตำแหน่งและขนาดใหม่แล้ว!', 'info');
+    }
+
+    function endHostGame() {
+      roomState.status = 'ended';
+      roomState.endTime = Date.now();
+      pushRoomStateToCloud(roomState);
+      showGameOverScreen();
+    }
+
+    function backToHostLobby() {
+      roomState.status = 'lobby';
+      pushRoomStateToCloud(roomState);
+      renderLobbyPlayers();
+      showView('view-host-setup');
+    }
+
+    function updateHostTimer() {
+      if (roomState.status !== 'playing') return;
+      const sec = Math.floor((Date.now() - roomState.startTime) / 1000);
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      document.getElementById('host-timer-text').textContent = `${m}:${s}`;
+    }
+
+    /* =========================================================================
+       10. PLAYER STATE SYNC & TAP HANDLING
+       ========================================================================= */
+    function applyRoomStateToPlayer(newState) {
+      if (!newState) return;
+      roomState = newState;
+
+      if (roomState.status === 'lobby') {
+        const list = Object.values(roomState.players || {});
+        document.getElementById('wait-player-count').textContent = list.length;
+        document.getElementById('wait-players-list').innerHTML = list.map(p => `
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold border border-white/20" style="background:${p.colorHex}; color:${p.textHex}">
+            ${escapeHtml(p.name)}
+          </span>
+        `).join('');
+        showView('view-player-wait');
+        return;
+      }
+
+      if (roomState.status === 'ended') {
+        showGameOverScreen();
+        return;
+      }
+
+      // Playing
+      showView('view-player-game');
+      const me = roomState.players[myPlayerId];
+      if (me) {
+        document.getElementById('player-hud-dot').style.background = me.colorHex;
+        document.getElementById('player-hud-name').textContent = me.name;
+        document.getElementById('player-hud-score').textContent = me.score || 0;
+
+        const sorted = Object.values(roomState.players).sort((a, b) => (b.score || 0) - (a.score || 0));
+        const myRank = sorted.findIndex(p => p.id === myPlayerId) + 1;
+        document.getElementById('player-hud-rank').textContent = myRank || 1;
+      }
+
+      const showPromptOnPhone = (roomState.mode === 'vocab' && roomState.promptVisibility === 'both');
+      const promptBanner = document.getElementById('player-prompt-banner');
+      promptBanner.classList.toggle('hidden', !showPromptOnPhone);
+      if (showPromptOnPhone) {
+        const cur = roomState.items[roomState.currentIndex];
+        document.getElementById('player-current-prompt').textContent = roomState.waitingForTeacherNext
+          ? '⏳ รอครูปล่อยคำถัดไป...'
+          : (cur ? cur.prompt : '');
+      }
+
+      renderBoardNodes(document.getElementById('player-board-container'), true);
+      renderLeaderboards();
+    }
+
+    function onPlayerTapNode(itemId) {
+      if (isFrozen || roomState.status !== 'playing') return;
+      if (roomState.waitingForTeacherNext) {
+        showToast('รอครูปล่อยคำถัดไปก่อนนะครับ', 'info');
+        return;
+      }
+
+      const targetItem = roomState.items[roomState.currentIndex];
+      if (!targetItem) return;
+
+      if (targetItem.id === itemId) {
+        playSound('claim');
+        if (navigator.vibrate) navigator.vibrate(40);
+        sendPlayerAction({
+          type: 'CLAIM',
+          playerId: myPlayerId,
+          itemId: itemId
+        });
+      } else {
+        triggerFreezePenalty();
+      }
+    }
+
+    function triggerFreezePenalty() {
+      isFrozen = true;
+      playSound('wrong');
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+      const overlay = document.getElementById('player-freeze-overlay');
+      const cdText = document.getElementById('freeze-countdown-text');
+      overlay.classList.remove('hidden');
+
+      let remaining = 2.0;
+      cdText.textContent = remaining.toFixed(1) + 's';
+      const timer = setInterval(() => {
+        remaining -= 0.1;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          overlay.classList.add('hidden');
+          isFrozen = false;
+        } else {
+          cdText.textContent = remaining.toFixed(1) + 's';
+        }
+      }, 100);
+    }
+
+    function togglePlayerLeaderboardModal(show) {
+      if (show) renderLeaderboards();
+      document.getElementById('modal-player-leaderboard').classList.toggle('hidden', !show);
+    }
+
+    /* =========================================================================
+       11. RENDERING BOARDS & LEADERBOARDS
+       ========================================================================= */
+    function renderHostGameView() {
+      const cur = roomState.items[roomState.currentIndex];
+      const promptEl = document.getElementById('host-current-prompt');
+      const nextBtn = document.getElementById('btn-host-next-word');
+
+      if (roomState.waitingForTeacherNext) {
+        promptEl.innerHTML = `<span class="text-emerald-300">✅ เฉลย: ${escapeHtml(cur ? cur.answer : '')}</span>`;
+        nextBtn.classList.remove('hidden');
+      } else {
+        promptEl.textContent = cur ? cur.prompt : 'เสร็จสิ้น!';
+        nextBtn.classList.add('hidden');
+      }
+
+      const claimedCount = roomState.items.filter(i => i.claimedBy).length;
+      document.getElementById('host-progress-text').textContent = `${claimedCount} / ${roomState.items.length}`;
+
+      renderBoardNodes(document.getElementById('host-board-container'), false);
+      renderLeaderboards();
+    }
+
+    function renderBoardNodes(containerEl, isPlayerView) {
+      const items = roomState.items || [];
+      const boardW = roomState.boardW || 1040;
+      const boardH = roomState.boardH || 1040;
+      const isLongText = roomState.isLongText;
+
+      // Render Non-Overlapping Responsive Flex Cards for Vocab / Long Text Mode
+      if (isLongText) {
+        containerEl.style.width = '100%';
+        containerEl.style.maxWidth = isPlayerView ? '100%' : '1050px';
+        containerEl.style.height = 'auto';
+        containerEl.style.minHeight = '420px';
+
+        const sortedForDisplay = [...items].sort((a, b) => (a.displayOrder ?? a.order) - (b.displayOrder ?? b.order));
+        containerEl.innerHTML = `
+          <div class="w-full p-3 sm:p-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            ${sortedForDisplay.map(item => {
+              const claimed = item.claimedBy;
+              const scale = item.sizeScale || 1;
+              const fontSize = scale > 1.05 ? (isPlayerView ? 16 : 19) : (scale < 0.96 ? (isPlayerView ? 13 : 15) : (isPlayerView ? 14 : 17));
+              const padClass = scale > 1.05 ? 'px-5 py-3.5 sm:px-6 sm:py-4' : (scale < 0.96 ? 'px-3.5 py-2 sm:px-4 sm:py-2.5' : 'px-4 py-3 sm:px-5 sm:py-3.5');
+
+              const bgStyle = claimed
+                ? `background:${claimed.colorHex}; color:${claimed.textHex}; border-color:#ffffff;`
+                : `background:linear-gradient(145deg, #1e293b, #0f172a); color:#f8fafc;`;
+              const animClass = claimed ? 'card-claimed-anim' : '';
+              const clickAttr = (isPlayerView && !claimed) ? `onclick="onPlayerTapNode('${item.id}')"` : '';
+
+              return `
+                <div ${clickAttr} class="vocab-card ${padClass} ${animClass}" style="${bgStyle}">
+                  <span style="font-size:${fontSize}px; line-height:1.25;">${escapeHtml(item.answer)}</span>
+                  ${claimed ? `<span class="text-[10px] font-extrabold opacity-95 px-2 py-0.5 mt-1 bg-black/25 rounded-full">${escapeHtml(claimed.name)}</span>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // Render Mathematically Zero-Overlap Jittered Slot Circles for Numbers & Letters
+      containerEl.style.width = `${boardW}px`;
+      containerEl.style.height = `${boardH}px`;
+      containerEl.style.minHeight = `${boardH}px`;
+
+      containerEl.innerHTML = items.map(item => {
+        const d = item.diameter || Math.round(72 * (item.sizeScale || 1));
+        const len = item.answer.length;
+        let fontSize = Math.round(d * 0.38);
+        if (len > 6) fontSize = Math.max(12, Math.round(d * 0.22));
+        else if (len > 4) fontSize = Math.max(13, Math.round(d * 0.27));
+
+        const claimed = item.claimedBy;
+        const bgStyle = claimed
+          ? `background:${claimed.colorHex}; color:${claimed.textHex}; border-color:#ffffff;`
+          : `background:linear-gradient(145deg, #1e293b, #0f172a); color:#f8fafc;`;
+
+        const animClass = claimed ? 'claimed-anim' : '';
+        const clickAttr = (isPlayerView && !claimed) ? `onclick="onPlayerTapNode('${item.id}')"` : '';
+
+        return `
+          <div ${clickAttr}
+               class="scatter-node ${animClass}"
+               style="left:${item.x}%; top:${item.y}%; width:${d}px; height:${d}px;">
+            <div class="node-inner" style="${bgStyle}">
+              <span style="font-size:${fontSize}px">${escapeHtml(item.answer)}</span>
+              ${claimed ? `<span class="text-[10px] font-extrabold opacity-95 truncate max-w-full px-1 mt-0.5 bg-black/30 rounded">${escapeHtml(claimed.name)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLeaderboards() {
+      const sorted = Object.values(roomState.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const html = sorted.length === 0
+        ? `<div class="text-xs text-slate-400 text-center py-6">ยังไม่มีคะแนน</div>`
+        : sorted.map((p, idx) => {
+            const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+            return `
+              <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-900/90 border border-white/10">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="font-black text-xs w-6 text-center text-amber-300">${medal}</span>
+                  <span class="w-4 h-4 rounded-full shrink-0 border border-white/40" style="background:${p.colorHex}"></span>
+                  <span class="font-bold text-xs sm:text-sm text-white truncate">${escapeHtml(p.name)}</span>
+                </div>
+                <span class="font-black text-xs sm:text-sm text-emerald-400 shrink-0">${p.score || 0}</span>
+              </div>
+            `;
+          }).join('');
+
+      const hostLb = document.getElementById('host-leaderboard-list');
+      const modalLb = document.getElementById('modal-leaderboard-body');
+      if (hostLb) hostLb.innerHTML = html;
+      if (modalLb) modalLb.innerHTML = html;
+    }
+
+    function showGameOverScreen() {
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      if (botInterval) clearInterval(botInterval);
+
+      const durationSec = roomState.startTime ? Math.max(1, Math.floor(((roomState.endTime || Date.now()) - roomState.startTime) / 1000)) : 0;
+      const m = String(Math.floor(durationSec / 60)).padStart(2, '0');
+      const s = String(durationSec % 60).padStart(2, '0');
+      document.getElementById('gameover-summary-sub').textContent = `ใช้เวลาแข่งขันทั้งหมด ${m}:${s} นาที`;
+
+      const sorted = Object.values(roomState.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById('gameover-podium-list').innerHTML = sorted.map((p, idx) => {
+        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl ${idx === 0 ? 'bg-amber-500/20 border-amber-400/50' : 'bg-slate-900/90 border-white/10'} border">
+            <div class="flex items-center gap-3">
+              <span class="text-lg font-black w-7 text-center">${medal}</span>
+              <span class="w-5 h-5 rounded-full border border-white/50" style="background:${p.colorHex}"></span>
+              <span class="font-extrabold text-sm sm:text-base text-white">${escapeHtml(p.name)}</span>
+            </div>
+            <span class="font-black text-base text-emerald-400">${p.score || 0} คะแนน</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('btn-play-again-host').classList.toggle('hidden', role !== 'host');
+      showView('view-gameover');
+    }
+
+    // Initialize Badge on Load
+    updateConnBadge();
+  </script>
+</body>
+</html>
