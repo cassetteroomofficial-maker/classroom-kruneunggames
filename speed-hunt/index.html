@@ -936,7 +936,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
        3. DUAL-SYNC ENGINE (LOCAL MULTI-TAB + OPTIONAL FIREBASE RTDB)
        ========================================================================= */
     const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('speed_hunt_channel') : null;
-    let firebaseDbUrl = localStorage.getItem('sh_firebase_url') || '';
+    let firebaseDbUrl = "https://clessroomgamekruneung-default-rtdb.firebaseio.com ";
     let firebasePollTimer = null;
 
     function updateConnBadge() {
