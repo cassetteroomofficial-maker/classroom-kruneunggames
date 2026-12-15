@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -7,10 +6,13 @@ html
   <title>SPEED HUNT - ศึกประลองตาไว</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Prompt & Kanit -->
+  <!-- Google Fonts: Prompt, Kanit & Sarabun (ฟอนต์มีหัวสำหรับ ก-ฮ) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Firebase Realtime SDK (WebSocket Real-Time Zero-Lag Sync) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -23,6 +25,11 @@ html
       margin: 0;
       padding: 0;
       overflow-x: hidden;
+    }
+    /* ฟอนต์มีหัวชัดเจนสำหรับโหมดพยัญชนะไทย ก-ฮ */
+    .font-thai-looped {
+      font-family: 'Sarabun', sans-serif !important;
+      letter-spacing: 0.02em;
     }
     .glass-panel {
       background: rgba(15, 23, 42, 0.82);
@@ -53,11 +60,11 @@ html
       border-radius: 9999px;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
       touch-action: manipulation;
     }
     .scatter-node:active {
-      transform: translate(-50%, -50%) scale(0.91);
+      transform: translate(-50%, -50%) scale(0.90);
     }
     .node-inner {
       width: 100%;
@@ -73,7 +80,7 @@ html
       padding: 4px;
       border: 2.5px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.25);
-      transition: background 0.2s ease, border-color 0.2s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     @keyframes popCircleClaim {
       0% { transform: translate(-50%, -50%) scale(0.75); }
@@ -81,7 +88,7 @@ html
       100% { transform: translate(-50%, -50%) scale(1); }
     }
     .claimed-anim {
-      animation: popCircleClaim 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: popCircleClaim 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
       z-index: 10;
     }
 
@@ -99,12 +106,12 @@ html
       touch-action: manipulation;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25);
       border: 2px solid rgba(255, 255, 255, 0.18);
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
       max-width: 100%;
       word-break: break-word;
     }
     .vocab-card:active {
-      transform: scale(0.94);
+      transform: scale(0.93);
     }
     @keyframes popCardClaim {
       0% { transform: scale(0.8); }
@@ -112,7 +119,7 @@ html
       100% { transform: scale(1); }
     }
     .card-claimed-anim {
-      animation: popCardClaim 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: popCardClaim 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
   </style>
 </head>
@@ -142,7 +149,7 @@ html
       <!-- Online Cloud Config Modal Trigger -->
       <button type="button" onclick="toggleFirebaseModal(true)" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-xs font-bold text-indigo-200 flex items-center gap-1.5 transition">
         <span id="conn-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="conn-status-text">โหมดในเครื่อง / ออนไลน์</span>
+        <span id="conn-status-text">ออนไลน์ข้ามเครื่อง (สด)</span>
       </button>
     </div>
   </header>
@@ -158,7 +165,7 @@ html
       <div class="inline-flex flex-wrap justify-center items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
         <span>🎯 คณิตศาสตร์ (ลำดับ/อนุกรม)</span>
         <span>•</span>
-        <span>🔤 อักษร ก-ฮ / A-Z</span>
+        <span>🔤 อักษร ก-ฮ (ฟอนต์มีหัว) / A-Z</span>
         <span>•</span>
         <span>🧪 คลังคำศัพท์ สสวท.</span>
       </div>
@@ -168,7 +175,7 @@ html
         <span class="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">วัดความไวและไหวพริบทั้งห้อง</span>
       </h2>
       <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
-        เปิดจอกลางขึ้นโปรเจกเตอร์หรือ iPad แล้วให้ผู้เล่นเข้าจากมือถือด้วยรหัส 4 หลัก ตัวเลขกระจายตัวแบบไม่ซ้อนทับกัน 100% เลื่อนกวาดหาได้รอบทิศทาง!
+        เปิดจอกลางขึ้นโปรเจกเตอร์หรือ iPad แล้วให้ผู้เล่นเข้าจากมือถือด้วยรหัส 4 หลัก กดรัวได้ทันทีไม่หน่วง เด้งพร้อมกันทุกหน้าจอแบบเรียลไทม์!
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -179,7 +186,7 @@ html
           </div>
           <h3 class="text-xl font-extrabold text-white mb-1">สร้างห้องเกม (จอกลาง / ครู)</h3>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            ตั้งค่าโจทย์ตัวเลข ลำดับเลขคณิต-เรขาคณิต เลือกคลังคำศัพท์ สสวท. หรือเพิ่มโจทย์เอง และคุมจังหวะเกม
+            ตั้งค่าโจทย์ตัวเลข ลำดับเลขคณิต-เรขาคณิต อักษร ก-ฮ เลือกคลังคำศัพท์ สสวท. หรือเพิ่มโจทย์เอง และคุมจังหวะเกม
           </p>
           <div class="mt-4 inline-flex items-center text-xs font-bold text-indigo-300 group-hover:translate-x-1 transition">
             เปิดห้องรับรหัส 4 หลัก →
@@ -324,8 +331,8 @@ html
                 <div class="text-[11px] text-slate-400">ภาษาอังกฤษ 26 ตัว</div>
               </button>
               <button type="button" onclick="selectSeqType('alpha_th')" data-seq="alpha_th" class="seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition">
-                <div class="font-bold text-white text-sm">พยัญชนะไทย ก – ฮ (44 ตัว)</div>
-                <div class="text-[11px] text-slate-400">ท้าทายความจำลำดับ ฎ ฏ ฐ ฑ ฒ ณ</div>
+                <div class="font-bold text-white text-sm font-thai-looped">พยัญชนะไทย ก – ฮ (ฟอนต์มีหัว)</div>
+                <div class="text-[11px] text-slate-400">เลือกเล่นทีละช่วงง่ายๆ หรือครบ 44 ตัวได้</div>
               </button>
             </div>
           </div>
@@ -409,10 +416,22 @@ html
               <input type="number" id="inp-prime-max" value="100" min="10" max="300" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
             </div>
 
+            <!-- Thai Consonants Params (แบ่งช่วงง่ายๆ + ฟอนต์มีหัว) -->
+            <div id="param-alpha_th" class="hidden space-y-2">
+              <label class="block text-xs font-bold text-amber-300">เลือกระดับความง่ายของ ก – ฮ (แสดงฟอนต์มีหัวอ่านชัด):</label>
+              <select id="inp-thai-chunk" onchange="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-indigo-400/40 text-white font-bold font-thai-looped text-sm">
+                <option value="part1">ชุดที่ 1 (ง่าย): ก – ญ (13 ตัวแรก)</option>
+                <option value="part2">ชุดที่ 2 (ปานกลาง): ฎ – น (12 ตัวกลาง)</option>
+                <option value="part3">ชุดที่ 3 (ง่าย): บ – ฮ (19 ตัวท้าย)</option>
+                <option value="all">ครบทั้งหมด: ก – ฮ (44 ตัว)</option>
+              </select>
+              <p class="text-[11px] text-slate-400">* แนะนำให้เลือกแบบตารางมาตรฐาน (Grid) ด้านล่างจะช่วยให้เด็กเล็กหาง่ายขึ้นครับ</p>
+            </div>
+
             <!-- Sequence Preview Pill -->
             <div class="pt-1 border-t border-white/10 flex items-center justify-between text-xs">
               <span class="text-slate-400">ตัวอย่างลำดับ:</span>
-              <span id="seq-preview-text" class="font-mono font-bold text-amber-300 truncate max-w-[70%]">1, 2, 3, 4, 5 ... 50 (50 ตัว)</span>
+              <span id="seq-preview-text" class="font-bold text-amber-300 truncate max-w-[70%]">1, 2, 3, 4, 5 ... 50 (50 ตัว)</span>
             </div>
           </div>
 
@@ -687,12 +706,12 @@ html
         <button type="button" onclick="toggleFirebaseModal(false)" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        • <strong>ค่าเริ่มต้น (ไม่ต้องตั้งค่า):</strong> เล่นข้ามแท็บ/หน้าต่างในเครื่องเดียวกันได้ทันที<br>
-        • <strong>เล่นข้ามมือถือคนละเครื่อง (iPad + มือถือนักเรียน):</strong> วางลิงก์ Firebase Realtime Database URL (ลงท้ายด้วย <code class="text-amber-300">.firebaseio.com</code> หรือ <code class="text-amber-300">.firebasedatabase.app</code>)
+        • <strong>เชื่อมต่อเรียลไทม์ (WebSocket):</strong> กดรัวได้ทันที เด้งพร้อมกันทุกหน้าจอทั้ง iPad และมือถือนักเรียน<br>
+        • <strong>Firebase Realtime Database URL:</strong> (ลงท้ายด้วย <code class="text-amber-300">.firebaseio.com</code>)
       </p>
       <div>
         <label class="block text-xs font-bold text-slate-300 mb-1">Firebase Realtime Database URL:</label>
-        <input type="url" id="inp-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-xs text-white focus:border-indigo-400 focus:outline-none">
+        <input type="url" id="inp-firebase-url" placeholder="https://clessroomgamekruneung-default-rtdb.firebaseio.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-xs text-white focus:border-indigo-400 focus:outline-none">
       </div>
       <div class="flex gap-2">
         <button type="button" onclick="saveFirebaseConfig()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm">
@@ -706,7 +725,7 @@ html
   </div>
 
   <!-- =======================================================================
-       APPLICATION LOGIC & MULTIPLAYER ENGINE
+       APPLICATION LOGIC & ZERO-LAG REAL-TIME MULTIPLAYER ENGINE
        ======================================================================= -->
   <script>
     /* =========================================================================
@@ -844,6 +863,16 @@ PO₄³⁻ = ฟอสเฟตไอออน
       'ศ','ษ','ส','ห','ฬ','อ','ฮ'
     ];
 
+    const THAI_NAMES = {
+      'ก':'ก ไก่','ข':'ข ไข่','ฃ':'ฃ ขวด','ค':'ค ควาย','ฅ':'ฅ คน','ฆ':'ฆ ระฆัง','ง':'ง งู',
+      'จ':'จ จาน','ฉ':'ฉ ฉิ่ง','ช':'ช ช้าง','ซ':'ซ โซ่','ฌ':'ฌ เฌอ','ญ':'ญ หญิง',
+      'ฎ':'ฎ ชฎา','ฏ':'ฏ ปฏัก','ฐ':'ฐ ฐาน','ฑ':'ฑ มณโฑ','ฒ':'ฒ ผู้เฒ่า','ณ':'ณ เณร',
+      'ด':'ด เด็ก','ต':'ต เต่า','ถ':'ถ ถุง','ท':'ท ทหาร','ธ':'ธ ธง','น':'น หนู',
+      'บ':'บ ใบไม้','ป':'ป ปลา','ผ':'ผ ผึ้ง','ฝ':'ฝ ฝา','พ':'พ พาน','ฟ':'ฟ ฟัน','ภ':'ภ สำเภา',
+      'ม':'ม ม้า','ย':'ย ยักษ์','ร':'ร เรือ','ล':'ล ลิง','ว':'ว แหวน',
+      'ศ':'ศ ศาลา','ษ':'ษ ฤๅษี','ส':'ส เสือ','ห':'ห หีบ','ฬ':'ฬ จุฬา','อ':'อ อ่าง','ฮ':'ฮ นกฮูก'
+    };
+
     /* =========================================================================
        2. GLOBAL STATE & SOUND SYNTHESIZER (WEB AUDIO API)
        ========================================================================= */
@@ -864,11 +893,13 @@ PO₄³⁻ = ฟอสเฟตไอออน
     let gameTimerInterval = null;
     let botInterval = null;
     let isFrozen = false;
+    let lastClaimedCount = 0;
 
     let roomState = {
       code: '',
       status: 'lobby', // 'lobby' | 'playing' | 'ended'
       mode: 'sequence',
+      isThaiAlpha: false,
       isLongText: false,
       boardW: 1040,
       boardH: 1040,
@@ -896,11 +927,11 @@ PO₄³⁻ = ฟอสเฟตไอออน
         if (type === 'claim') {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.10);
           gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
           osc.start(now);
-          osc.stop(now + 0.15);
+          osc.stop(now + 0.13);
         } else if (type === 'wrong') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(160, now);
@@ -933,21 +964,40 @@ PO₄³⁻ = ฟอสเฟตไอออน
     }
 
     /* =========================================================================
-       3. DUAL-SYNC ENGINE (LOCAL MULTI-TAB + OPTIONAL FIREBASE RTDB)
+       3. REAL-TIME WEBSOCKET ENGINE (FIREBASE SDK + BROADCASTCHANNEL)
        ========================================================================= */
     const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('speed_hunt_channel') : null;
     let firebaseDbUrl = 'https://clessroomgamekruneung-default-rtdb.firebaseio.com';
-    let firebasePollTimer = null;
+    let fbDb = null;
+    let activeRoomRef = null;
+    let activeActionsRef = null;
+
+    function initFirebaseSDK() {
+      if (!firebaseDbUrl || !window.firebase) {
+        fbDb = null;
+        return;
+      }
+      try {
+        if (firebase.apps.length > 0) {
+          firebase.apps.forEach(app => app.delete().catch(() => {}));
+        }
+        const app = firebase.initializeApp({ databaseURL: firebaseDbUrl });
+        fbDb = firebase.database(app);
+      } catch (e) {
+        console.warn('Firebase SDK fallback to REST:', e);
+        fbDb = null;
+      }
+    }
 
     function updateConnBadge() {
       const dot = document.getElementById('conn-status-dot');
       const txt = document.getElementById('conn-status-text');
       if (firebaseDbUrl) {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-        txt.textContent = 'ออนไลน์ข้ามเครื่อง';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+        txt.textContent = 'ออนไลน์ข้ามเครื่อง (สด)';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        txt.textContent = 'โหมดในเครื่อง / ออนไลน์';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'โหมดในเครื่อง';
       }
     }
 
@@ -964,6 +1014,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
       }
       firebaseDbUrl = url;
       localStorage.setItem('sh_firebase_url', url);
+      initFirebaseSDK();
       updateConnBadge();
       toggleFirebaseModal(false);
       showToast('บันทึกการเชื่อมต่อออนไลน์เรียบร้อย!', 'success');
@@ -971,10 +1022,16 @@ PO₄³⁻ = ฟอสเฟตไอออน
 
     function clearFirebaseConfig() {
       firebaseDbUrl = '';
+      fbDb = null;
       localStorage.removeItem('sh_firebase_url');
       updateConnBadge();
       toggleFirebaseModal(false);
       showToast('สลับกลับเป็นโหมดทดสอบในเครื่องแล้ว', 'info');
+    }
+
+    function detachCloudListeners() {
+      if (activeRoomRef) { activeRoomRef.off(); activeRoomRef = null; }
+      if (activeActionsRef) { activeActionsRef.off(); activeActionsRef = null; }
     }
 
     async function pushRoomStateToCloud(stateObj) {
@@ -982,19 +1039,25 @@ PO₄³⁻ = ฟอสเฟตไอออน
       localStorage.setItem('sh_room_' + stateObj.code, JSON.stringify(stateObj));
       if (bc) bc.postMessage({ type: 'ROOM_UPDATE', code: stateObj.code, state: stateObj });
 
-      if (firebaseDbUrl) {
-        try {
-          await fetch(`${firebaseDbUrl}/speed_hunt_rooms/${stateObj.code}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(stateObj)
-          });
-        } catch (e) {}
+      if (fbDb) {
+        fbDb.ref(`speed_hunt_rooms/${stateObj.code}`).set(stateObj).catch(() => {});
+      } else if (firebaseDbUrl) {
+        fetch(`${firebaseDbUrl}/speed_hunt_rooms/${stateObj.code}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(stateObj)
+        }).catch(() => {});
       }
     }
 
     async function fetchRoomState(code) {
-      if (firebaseDbUrl) {
+      if (fbDb) {
+        try {
+          const snap = await fbDb.ref(`speed_hunt_rooms/${code}`).once('value');
+          const data = snap.val();
+          if (data && data.code) return data;
+        } catch (e) {}
+      } else if (firebaseDbUrl) {
         try {
           const res = await fetch(`${firebaseDbUrl}/speed_hunt_rooms/${code}.json`);
           const data = await res.json();
@@ -1005,21 +1068,23 @@ PO₄³⁻ = ฟอสเฟตไอออน
       return raw ? JSON.parse(raw) : null;
     }
 
-    async function sendPlayerAction(actionPayload) {
+    function sendPlayerAction(actionPayload) {
       if (role === 'host') {
         processActionOnHost(actionPayload);
         return;
       }
       if (bc) bc.postMessage({ type: 'PLAYER_ACTION', code: currentRoomCode, action: actionPayload });
-      if (firebaseDbUrl) {
-        try {
-          const actionId = 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          await fetch(`${firebaseDbUrl}/speed_hunt_actions/${currentRoomCode}/${actionId}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(actionPayload)
-          });
-        } catch (e) {}
+
+      if (fbDb) {
+        // Real-time WebSocket push (fires in ~30-80ms)
+        fbDb.ref(`speed_hunt_actions/${currentRoomCode}`).push(actionPayload).catch(() => {});
+      } else if (firebaseDbUrl) {
+        const actionId = 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        fetch(`${firebaseDbUrl}/speed_hunt_actions/${currentRoomCode}/${actionId}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(actionPayload)
+        }).catch(() => {});
       }
     }
 
@@ -1042,24 +1107,25 @@ PO₄³⁻ = ฟอสเฟตไอออน
     });
 
     function startCloudSyncLoop() {
-      if (firebasePollTimer) clearInterval(firebasePollTimer);
-      if (!firebaseDbUrl) return;
-      firebasePollTimer = setInterval(async () => {
-        if (!currentRoomCode) return;
-        if (role === 'host') {
-          try {
-            const res = await fetch(`${firebaseDbUrl}/speed_hunt_actions/${currentRoomCode}.json`);
-            const actions = await res.json();
-            if (actions) {
-              await fetch(`${firebaseDbUrl}/speed_hunt_actions/${currentRoomCode}.json`, { method: 'DELETE' });
-              Object.values(actions).forEach(act => processActionOnHost(act));
-            }
-          } catch (e) {}
-        } else if (role === 'player') {
-          const latest = await fetchRoomState(currentRoomCode);
-          if (latest) applyRoomStateToPlayer(latest);
-        }
-      }, 650);
+      detachCloudListeners();
+      if (!fbDb || !currentRoomCode) return;
+
+      if (role === 'host') {
+        // Host listens instantly to every incoming player tap via WebSocket
+        activeActionsRef = fbDb.ref(`speed_hunt_actions/${currentRoomCode}`);
+        activeActionsRef.on('child_added', (snap) => {
+          const act = snap.val();
+          snap.ref.remove().catch(() => {});
+          if (act) processActionOnHost(act);
+        });
+      } else if (role === 'player') {
+        // Player listens instantly to room updates so all screens pop together
+        activeRoomRef = fbDb.ref(`speed_hunt_rooms/${currentRoomCode}`);
+        activeRoomRef.on('value', (snap) => {
+          const latest = snap.val();
+          if (latest && latest.code) applyRoomStateToPlayer(latest);
+        });
+      }
     }
 
     /* =========================================================================
@@ -1087,7 +1153,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
         el.style.opacity = '0';
         el.style.transform = 'translateY(-8px)';
         setTimeout(() => el.remove(), 300);
-      }, 2600);
+      }, 2400);
     }
 
     function escapeHtml(str) {
@@ -1102,7 +1168,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
     function confirmGoHome() {
       if (gameTimerInterval) clearInterval(gameTimerInterval);
       if (botInterval) clearInterval(botInterval);
-      if (firebasePollTimer) clearInterval(firebasePollTimer);
+      detachCloudListeners();
       role = null;
       currentRoomCode = '';
       showView('view-landing');
@@ -1158,6 +1224,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
         code: currentRoomCode,
         status: 'lobby',
         mode: 'sequence',
+        isThaiAlpha: false,
         isLongText: false,
         boardW: 1040,
         boardH: 1040,
@@ -1204,9 +1271,15 @@ PO₄³⁻ = ฟอสเฟตไอออน
           : 'seq-type-btn p-3 rounded-2xl border border-white/10 bg-slate-800/60 text-left hover:border-white/30 transition';
       });
 
-      ['range', 'arithmetic', 'geometric', 'powers', 'squares', 'primes'].forEach(p => {
-        document.getElementById(`param-${p}`).classList.toggle('hidden', p !== type);
+      ['range', 'arithmetic', 'geometric', 'powers', 'squares', 'primes', 'alpha_th'].forEach(p => {
+        const el = document.getElementById(`param-${p}`);
+        if (el) el.classList.toggle('hidden', p !== type);
       });
+
+      // ถ้าเลือก ก-ฮ แนะนำโหมด Grid อัตโนมัติเพื่อให้เด็กเล็กกดง่าย แต่ครูยังสลับกลับได้
+      if (type === 'alpha_th') {
+        selectBoardLayout('grid');
+      }
       updateSequencePreview();
     }
 
@@ -1262,7 +1335,11 @@ PO₄³⁻ = ฟอสเฟตไอออน
       } else if (seqType === 'alpha_en') {
         for (let c = 65; c <= 90; c++) list.push(String.fromCharCode(c));
       } else if (seqType === 'alpha_th') {
-        list.push(...THAI_CONSONANTS);
+        const chunk = document.getElementById('inp-thai-chunk')?.value || 'part1';
+        if (chunk === 'part1') list.push(...THAI_CONSONANTS.slice(0, 13));       // ก - ญ (13 ตัว)
+        else if (chunk === 'part2') list.push(...THAI_CONSONANTS.slice(13, 25)); // ฎ - น (12 ตัว)
+        else if (chunk === 'part3') list.push(...THAI_CONSONANTS.slice(25));     // บ - ฮ (19 ตัว)
+        else list.push(...THAI_CONSONANTS);
       }
       return list;
     }
@@ -1271,7 +1348,9 @@ PO₄³⁻ = ฟอสเฟตไอออน
       const seq = generateSequenceList();
       const head = seq.slice(0, 5).join(', ');
       const tail = seq.length > 5 ? ` ... ${seq[seq.length - 1]}` : '';
-      document.getElementById('seq-preview-text').textContent = `${head}${tail} (${seq.length} ตัว)`;
+      const previewEl = document.getElementById('seq-preview-text');
+      previewEl.classList.toggle('font-thai-looped', seqType === 'alpha_th');
+      previewEl.textContent = `${head}${tail} (${seq.length} ตัว)`;
     }
 
     /* =========================================================================
@@ -1370,18 +1449,25 @@ PO₄³⁻ = ฟอสเฟตไอออน
 
     /* =========================================================================
        7. MATHEMATICALLY ZERO-OVERLAP BOARD GENERATOR
-          (JITTERED SLOT GRID + CIRCLE-CIRCLE SEPARATION PASS)
        ========================================================================= */
     function generateBoardItems() {
       let rawItems = [];
+      const isThaiAlpha = (hostMode === 'sequence' && seqType === 'alpha_th');
+      roomState.isThaiAlpha = isThaiAlpha;
+
       if (hostMode === 'sequence') {
         const seq = generateSequenceList();
-        rawItems = seq.map((val, idx) => ({
-          id: 'item_' + idx,
-          order: idx,
-          prompt: idx === 0 ? `เริ่มต้นที่ตัวแรก (${val})` : `ตัวถัดไปตามลำดับ`,
-          answer: val
-        }));
+        rawItems = seq.map((val, idx) => {
+          const label = isThaiAlpha ? (THAI_NAMES[val] || val) : val;
+          return {
+            id: 'item_' + idx,
+            order: idx,
+            prompt: idx === 0
+              ? `เริ่มต้นที่ตัวแรก: ${label}`
+              : (isThaiAlpha ? `ตัวถัดไป: ${label}` : `ตัวถัดไปตามลำดับ`),
+            answer: val
+          };
+        });
       } else {
         parseVocabInput();
         if (parsedVocabItems.length < 3) {
@@ -1401,7 +1487,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
       const isLongText = (hostMode === 'vocab') || rawItems.some(it => it.answer.length > 5);
       roomState.isLongText = isLongText;
 
-      // Word Hunt / Long Text: Zero-Overlap Responsive Flex Cards
       if (isLongText) {
         roomState.boardW = 920;
         roomState.boardH = 600;
@@ -1421,20 +1506,15 @@ PO₄³⁻ = ฟอสเฟตไอออน
         });
       }
 
-      // -----------------------------------------------------------------------
-      // JITTERED SLOT GRID + PHYSICS SEPARATION (GUARANTEED 0% OVERLAP)
-      // Each item gets its own dedicated non-overlapping slot cell (104x104px)
-      // -----------------------------------------------------------------------
       const cols = Math.ceil(Math.sqrt(count));
       const rows = Math.ceil(count / cols);
-      const cellSize = 104; // Generous cell size (Large circle = 90px + 14px guaranteed buffer)
+      const cellSize = isThaiAlpha ? 112 : 104; // ขยายช่องใหญ่ขึ้นสำหรับพยัญชนะไทยมีหัว
       const boardW = cols * cellSize;
       const boardH = rows * cellSize;
 
       roomState.boardW = boardW;
       roomState.boardH = boardH;
 
-      // Shuffle slot indices so numbers are scattered across the entire board
       const slotIndices = Array.from({ length: cols * rows }, (_, i) => i).sort(() => Math.random() - 0.5);
 
       const nodes = rawItems.map((item, idx) => {
@@ -1446,21 +1526,20 @@ PO₄³⁻ = ฟอสเฟตไอออน
         const centerY = (r + 0.5) * cellSize;
 
         if (boardLayout === 'grid') {
+          const d = isThaiAlpha ? 86 : 76;
           return {
             item,
             pxX: centerX,
             pxY: centerY,
-            diameter: 76,
-            radius: 38
+            diameter: d,
+            radius: d / 2
           };
         }
 
-        // Dynamic Scatter: 3 distinct sizes (Small: 54px, Medium: 72px, Large: 90px)
         const randSize = Math.random();
-        const diameter = randSize < 0.35 ? 54 : (randSize < 0.75 ? 72 : 90);
+        const diameter = randSize < 0.35 ? 58 : (randSize < 0.75 ? 76 : 92);
         const radius = diameter / 2;
 
-        // Safe slack inside this exact slot cell (keeps >= 6px margin from cell edges)
         const maxOffset = Math.max(0, (cellSize - diameter) / 2 - 6);
         const offsetX = (Math.random() * 2 - 1) * maxOffset;
         const offsetY = (Math.random() * 2 - 1) * maxOffset;
@@ -1474,7 +1553,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
         };
       });
 
-      // Extra Circle-Circle Physics Separation Pass (guarantees >= 12px buffer between every pair)
       const minBuffer = 12;
       for (let iter = 0; iter < 6; iter++) {
         for (let i = 0; i < nodes.length; i++) {
@@ -1563,7 +1641,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
         score: 0
       };
 
-      await sendPlayerAction({ type: 'JOIN', player: playerObj });
+      sendPlayerAction({ type: 'JOIN', player: playerObj });
       startCloudSyncLoop();
 
       document.getElementById('wait-room-code').textContent = code;
@@ -1628,7 +1706,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
     }
 
     /* =========================================================================
-       9. GAME LOOP & SERVER-AUTHORITATIVE CLAIM LOGIC
+       9. GAME LOOP & ZERO-LAG SERVER-AUTHORITATIVE CLAIM LOGIC
        ========================================================================= */
     function startHostGame() {
       const items = generateBoardItems();
@@ -1779,13 +1857,22 @@ PO₄³⁻ = ฟอสเฟตไอออน
     }
 
     /* =========================================================================
-       10. PLAYER STATE SYNC & TAP HANDLING
+       10. PLAYER STATE SYNC & OPTIMISTIC ZERO-LAG TAP HANDLING
        ========================================================================= */
     function applyRoomStateToPlayer(newState) {
       if (!newState) return;
+
+      // เล่นเสียงเบาๆ เมื่อกระดานมีการอัปเดตตัวเลขใหม่ (ทำให้รู้สึกสดทุกหน้าจอ)
+      const newClaimedCount = (newState.items || []).filter(i => i.claimedBy).length;
+      if (newState.status === 'playing' && newClaimedCount > lastClaimedCount && lastClaimedCount > 0) {
+        playSound('claim');
+      }
+      lastClaimedCount = newClaimedCount;
+
       roomState = newState;
 
       if (roomState.status === 'lobby') {
+        lastClaimedCount = 0;
         const list = Object.values(roomState.players || {});
         document.getElementById('wait-player-count').textContent = list.length;
         document.getElementById('wait-players-list').innerHTML = list.map(p => `
@@ -1798,6 +1885,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
       }
 
       if (roomState.status === 'ended') {
+        playSound('win');
         showGameOverScreen();
         return;
       }
@@ -1815,12 +1903,14 @@ PO₄³⁻ = ฟอสเฟตไอออน
         document.getElementById('player-hud-rank').textContent = myRank || 1;
       }
 
-      const showPromptOnPhone = (roomState.mode === 'vocab' && roomState.promptVisibility === 'both');
+      const showPromptOnPhone = (roomState.mode === 'vocab' && roomState.promptVisibility === 'both') || roomState.isThaiAlpha;
       const promptBanner = document.getElementById('player-prompt-banner');
       promptBanner.classList.toggle('hidden', !showPromptOnPhone);
       if (showPromptOnPhone) {
         const cur = roomState.items[roomState.currentIndex];
-        document.getElementById('player-current-prompt').textContent = roomState.waitingForTeacherNext
+        const promptEl = document.getElementById('player-current-prompt');
+        promptEl.classList.toggle('font-thai-looped', !!roomState.isThaiAlpha);
+        promptEl.textContent = roomState.waitingForTeacherNext
           ? '⏳ รอครูปล่อยคำถัดไป...'
           : (cur ? cur.prompt : '');
       }
@@ -1837,17 +1927,54 @@ PO₄³⁻ = ฟอสเฟตไอออน
       }
 
       const targetItem = roomState.items[roomState.currentIndex];
-      if (!targetItem) return;
+      if (!targetItem || targetItem.claimedBy) return;
 
       if (targetItem.id === itemId) {
+        // 1. Optimistic UI: เปลี่ยนสีปุ่มและเลื่อนไปเลขถัดไปทันทีใน 0.001 วินาที (กดรัว 1-2-3-4-5 ได้เลย!)
+        const me = roomState.players[myPlayerId] || {
+          id: myPlayerId,
+          name: localStorage.getItem('sh_player_name') || 'ฉัน',
+          colorHex: (PLAYER_COLORS[selectedColorIdx] || PLAYER_COLORS[0]).hex,
+          textHex: (PLAYER_COLORS[selectedColorIdx] || PLAYER_COLORS[0]).text,
+          score: 0
+        };
+
+        targetItem.claimedBy = {
+          id: me.id,
+          name: me.name,
+          colorHex: me.colorHex,
+          textHex: me.textHex
+        };
+        me.score = (me.score || 0) + 10;
+        lastClaimedCount += 1;
+
+        if (!(roomState.mode === 'vocab' && roomState.pacingMode === 'manual')) {
+          if (roomState.currentIndex + 1 < roomState.items.length) {
+            roomState.currentIndex += 1;
+          }
+        }
+
         playSound('claim');
-        if (navigator.vibrate) navigator.vibrate(40);
+        if (navigator.vibrate) navigator.vibrate(30);
+
+        // วาดหน้าจอทันทีโดยไม่รอเน็ต
+        document.getElementById('player-hud-score').textContent = me.score;
+        if (roomState.isThaiAlpha || (roomState.mode === 'vocab' && roomState.promptVisibility === 'both')) {
+          const nextCur = roomState.items[roomState.currentIndex];
+          if (nextCur) document.getElementById('player-current-prompt').textContent = nextCur.prompt;
+        }
+        renderBoardNodes(document.getElementById('player-board-container'), true);
+
+        // 2. ส่งข้อมูลขึ้น Firebase แบบเบื้องหลังทันที
         sendPlayerAction({
           type: 'CLAIM',
           playerId: myPlayerId,
           itemId: itemId
         });
       } else {
+        // เช็กเผื่อปุ่มที่กดเป็นปุ่มที่เพิ่งถูกยึดไปเสี้ยววินาทีก่อนหน้า จะได้ไม่โดนแช่แข็งฟรี
+        const tappedItem = roomState.items.find(it => it.id === itemId);
+        if (tappedItem && tappedItem.claimedBy) return;
         triggerFreezePenalty();
       }
     }
@@ -1887,6 +2014,8 @@ PO₄³⁻ = ฟอสเฟตไอออน
       const promptEl = document.getElementById('host-current-prompt');
       const nextBtn = document.getElementById('btn-host-next-word');
 
+      promptEl.classList.toggle('font-thai-looped', !!roomState.isThaiAlpha);
+
       if (roomState.waitingForTeacherNext) {
         promptEl.innerHTML = `<span class="text-emerald-300">✅ เฉลย: ${escapeHtml(cur ? cur.answer : '')}</span>`;
         nextBtn.classList.remove('hidden');
@@ -1907,6 +2036,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
       const boardW = roomState.boardW || 1040;
       const boardH = roomState.boardH || 1040;
       const isLongText = roomState.isLongText;
+      const thaiFontClass = roomState.isThaiAlpha ? 'font-thai-looped' : '';
 
       // Render Non-Overlapping Responsive Flex Cards for Vocab / Long Text Mode
       if (isLongText) {
@@ -1928,10 +2058,10 @@ PO₄³⁻ = ฟอสเฟตไอออน
                 ? `background:${claimed.colorHex}; color:${claimed.textHex}; border-color:#ffffff;`
                 : `background:linear-gradient(145deg, #1e293b, #0f172a); color:#f8fafc;`;
               const animClass = claimed ? 'card-claimed-anim' : '';
-              const clickAttr = (isPlayerView && !claimed) ? `onclick="onPlayerTapNode('${item.id}')"` : '';
+              const tapAttr = (isPlayerView && !claimed) ? `onpointerdown="onPlayerTapNode('${item.id}')"` : '';
 
               return `
-                <div ${clickAttr} class="vocab-card ${padClass} ${animClass}" style="${bgStyle}">
+                <div ${tapAttr} class="vocab-card ${padClass} ${animClass} ${thaiFontClass}" style="${bgStyle}">
                   <span style="font-size:${fontSize}px; line-height:1.25;">${escapeHtml(item.answer)}</span>
                   ${claimed ? `<span class="text-[10px] font-extrabold opacity-95 px-2 py-0.5 mt-1 bg-black/25 rounded-full">${escapeHtml(claimed.name)}</span>` : ''}
                 </div>
@@ -1950,7 +2080,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
       containerEl.innerHTML = items.map(item => {
         const d = item.diameter || Math.round(72 * (item.sizeScale || 1));
         const len = item.answer.length;
-        let fontSize = Math.round(d * 0.38);
+        let fontSize = Math.round(d * (roomState.isThaiAlpha ? 0.44 : 0.38));
         if (len > 6) fontSize = Math.max(12, Math.round(d * 0.22));
         else if (len > 4) fontSize = Math.max(13, Math.round(d * 0.27));
 
@@ -1960,11 +2090,12 @@ PO₄³⁻ = ฟอสเฟตไอออน
           : `background:linear-gradient(145deg, #1e293b, #0f172a); color:#f8fafc;`;
 
         const animClass = claimed ? 'claimed-anim' : '';
-        const clickAttr = (isPlayerView && !claimed) ? `onclick="onPlayerTapNode('${item.id}')"` : '';
+        // ใช้ onpointerdown แทน onclick เพื่อตอบสนองทันทีที่ปลายนิ้วแตะ ไม่หน่วง
+        const tapAttr = (isPlayerView && !claimed) ? `onpointerdown="onPlayerTapNode('${item.id}')"` : '';
 
         return `
-          <div ${clickAttr}
-               class="scatter-node ${animClass}"
+          <div ${tapAttr}
+               class="scatter-node ${animClass} ${thaiFontClass}"
                style="left:${item.x}%; top:${item.y}%; width:${d}px; height:${d}px;">
             <div class="node-inner" style="${bgStyle}">
               <span style="font-size:${fontSize}px">${escapeHtml(item.answer)}</span>
@@ -2027,7 +2158,8 @@ PO₄³⁻ = ฟอสเฟตไอออน
       showView('view-gameover');
     }
 
-    // Initialize Badge on Load
+    // Initialize Firebase SDK & Badge on Load
+    initFirebaseSDK();
     updateConnBadge();
   </script>
 </body>
