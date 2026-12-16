@@ -186,7 +186,7 @@
           </div>
           <h3 class="text-xl font-extrabold text-white mb-1">สร้างห้องเกม (จอกลาง / ครู)</h3>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            ตั้งค่าโจทย์ตัวเลข ลำดับเลขคณิต-เรขาคณิต อักษร ก-ฮ เลือกคลังคำศัพท์ สสวท. หรือเพิ่มโจทย์เอง และคุมจังหวะเกม
+            ตั้งค่าโจทย์ตัวเลข ลำดับเลขคณิต-เรขาคณิต อักษร ก-ฮ เลือกคลังคำศัพท์ สสวท. หรือนำเข้าไฟล์ JSON หลายชุดรวดเดียว
           </p>
           <div class="mt-4 inline-flex items-center text-xs font-bold text-indigo-300 group-hover:translate-x-1 transition">
             เปิดห้องรับรหัส 4 หลัก →
@@ -416,7 +416,7 @@
               <input type="number" id="inp-prime-max" value="100" min="10" max="300" oninput="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white font-bold">
             </div>
 
-            <!-- Thai Consonants Params (แบ่งช่วงง่ายๆ + ฟอนต์มีหัว) -->
+            <!-- Thai Consonants Params -->
             <div id="param-alpha_th" class="hidden space-y-2">
               <label class="block text-xs font-bold text-amber-300">เลือกระดับความง่ายของ ก – ฮ (แสดงฟอนต์มีหัวอ่านชัด):</label>
               <select id="inp-thai-chunk" onchange="updateSequencePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-indigo-400/40 text-white font-bold font-thai-looped text-sm">
@@ -451,7 +451,7 @@
           </div>
         </div>
 
-        <!-- ===== PANEL B: VOCAB & IPST MATCH MODE ===== -->
+        <!-- ===== PANEL B: VOCAB & IPST MATCH MODE + BATCH JSON IMPORT ===== -->
         <div id="panel-vocab" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-end gap-2">
             <div class="flex-1">
@@ -480,24 +480,46 @@
             </button>
           </div>
 
+          <!-- Batch JSON / Multi-Set Import & Export Toolbar -->
+          <div class="p-3 rounded-2xl bg-slate-900/90 border border-amber-400/30 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-amber-300">
+              📦 จัดการคลังโจทย์หลายชุดพร้อมกัน (JSON / ข้อความแบ่งหัวข้อ):
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="file" id="inp-import-json-file" accept=".json,.txt" onchange="handleImportJsonFile(event)" class="hidden">
+              <button type="button" onclick="document.getElementById('inp-import-json-file').click()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition">
+                📂 นำเข้าไฟล์ .JSON / .TXT
+              </button>
+              <button type="button" onclick="exportAllCustomPresetsJson()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 font-bold text-xs transition">
+                ⬇️ ส่งออกเป็นไฟล์ .JSON
+              </button>
+              <button type="button" onclick="insertMultiSetTemplate()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-bold text-xs transition">
+                ✨ ใส่ตัวอย่างหลายชุด
+              </button>
+            </div>
+          </div>
+
           <div class="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-400/35 space-y-2.5">
             <div class="flex items-center justify-between">
               <label class="text-xs sm:text-sm font-bold text-amber-300">
-                2. เพิ่ม / แก้ไขชุดคำศัพท์หรือโจทย์เอง (วางจาก Excel/Word ได้เลย):
+                2. เพิ่ม / แก้ไขชุดคำศัพท์หรือโจทย์เอง (วางทีเดียวหลายชุดได้):
               </label>
               <span id="vocab-count-badge" class="text-xs font-bold text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-lg">0 ข้อ</span>
             </div>
-            <p class="text-[11px] text-slate-300">
-              • พิมพ์แบบจับคู่ใช้เครื่องหมาย <code class="text-amber-300 font-bold">=</code> คั่น เช่น <code class="text-indigo-200">แรงโน้มถ่วง = นิวตัน (N)</code><br>
-              • หรือพิมพ์คำศัพท์เดี่ยวบรรทัดละ 1 คำ ระบบจะจัดวางแบบไม่ซ้อนทับให้ทันที
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              • <strong>ใส่ชุดเดียว:</strong> พิมพ์ <code class="text-amber-300 font-bold">โจทย์ = คำตอบ</code> บรรทัดละ 1 ข้อ<br>
+              • <strong>วางทีเดียวหลายชุดรวดเดียว:</strong> คั่นชื่อแต่ละชุดด้วยวงเล็บ <code class="text-emerald-300 font-bold">[ชื่อชุดที่ 1]</code> แล้วกดปุ่ม <strong>"📦 แยกและบันทึกหลายชุดรวดเดียว"</strong> หรือวางโค้ด <code class="text-indigo-200">JSON</code> ลงในช่องนี้แล้วกดปุ่มเดียวกันได้เลย!
             </p>
-            <textarea id="vocab-bulk-input" rows="5" oninput="parseVocabInput()" placeholder="ตัวอย่างแบบจับคู่:&#10;ความต้านทานไฟฟ้า = โอห์ม (Ω)&#10;กำลังไฟฟ้า = วัตต์ (W)&#10;&#10;หรือพิมพ์คำศัพท์เดี่ยวบรรทัดละ 1 คำ:&#10;Mitochondria&#10;Chloroplast" class="w-full p-3 rounded-2xl bg-slate-950/90 border border-white/20 text-xs sm:text-sm text-slate-100 font-mono focus:border-amber-400 focus:outline-none"></textarea>
+            <textarea id="vocab-bulk-input" rows="6" oninput="parseVocabInput()" placeholder="ตัวอย่างวางทีเดียวหลายชุด:&#10;[ฟิสิกส์ ม.4 - หน่วย SI]&#10;หน่วยของแรง = นิวตัน (N)&#10;หน่วยของงาน = จูล (J)&#10;&#10;[เคมี ม.4 - สัญลักษณ์ธาตุ]&#10;โซเดียม = Na&#10;โพแทสเซียม = K" class="w-full p-3 rounded-2xl bg-slate-950/90 border border-white/20 text-xs sm:text-sm text-slate-100 font-mono focus:border-amber-400 focus:outline-none"></textarea>
 
-            <!-- Save Custom Preset Bar -->
+            <!-- Save Single Preset OR Batch Split Multi-Sets -->
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
-              <input type="text" id="custom-preset-title" placeholder="ตั้งชื่อชุดโจทย์ (เช่น ฟิสิกส์ ม.4 บทที่ 2)..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none">
-              <button type="button" onclick="saveCustomPresetToLocal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition shrink-0">
-                💾 บันทึกชุดโจทย์นี้ลงเครื่อง
+              <input type="text" id="custom-preset-title" placeholder="ชื่อชุดโจทย์ (กรณีบันทึกชุดเดียว)..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none">
+              <button type="button" onclick="saveCustomPresetToLocal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition shrink-0">
+                💾 บันทึก 1 ชุดนี้
+              </button>
+              <button type="button" onclick="batchImportFromTextarea()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition shrink-0">
+                📦 แยกและบันทึกหลายชุดรวดเดียว
               </button>
             </div>
           </div>
@@ -1076,7 +1098,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
       if (bc) bc.postMessage({ type: 'PLAYER_ACTION', code: currentRoomCode, action: actionPayload });
 
       if (fbDb) {
-        // Real-time WebSocket push (fires in ~30-80ms)
         fbDb.ref(`speed_hunt_actions/${currentRoomCode}`).push(actionPayload).catch(() => {});
       } else if (firebaseDbUrl) {
         const actionId = 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
@@ -1111,7 +1132,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
       if (!fbDb || !currentRoomCode) return;
 
       if (role === 'host') {
-        // Host listens instantly to every incoming player tap via WebSocket
         activeActionsRef = fbDb.ref(`speed_hunt_actions/${currentRoomCode}`);
         activeActionsRef.on('child_added', (snap) => {
           const act = snap.val();
@@ -1119,7 +1139,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
           if (act) processActionOnHost(act);
         });
       } else if (role === 'player') {
-        // Player listens instantly to room updates so all screens pop together
         activeRoomRef = fbDb.ref(`speed_hunt_rooms/${currentRoomCode}`);
         activeRoomRef.on('value', (snap) => {
           const latest = snap.val();
@@ -1153,7 +1172,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
         el.style.opacity = '0';
         el.style.transform = 'translateY(-8px)';
         setTimeout(() => el.remove(), 300);
-      }, 2400);
+      }, 2600);
     }
 
     function escapeHtml(str) {
@@ -1276,7 +1295,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
         if (el) el.classList.toggle('hidden', p !== type);
       });
 
-      // ถ้าเลือก ก-ฮ แนะนำโหมด Grid อัตโนมัติเพื่อให้เด็กเล็กกดง่าย แต่ครูยังสลับกลับได้
       if (type === 'alpha_th') {
         selectBoardLayout('grid');
       }
@@ -1354,7 +1372,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
     }
 
     /* =========================================================================
-       6. CUSTOM PRESETS & VOCAB PARSER
+       6. CUSTOM PRESETS, BATCH MULTI-SET & JSON IMPORT/EXPORT ENGINE
        ========================================================================= */
     function getSavedCustomPresets() {
       try {
@@ -1394,6 +1412,197 @@ PO₄³⁻ = ฟอสเฟตไอออน
       sel.value = 'saved::' + title;
       document.getElementById('btn-delete-custom-preset').classList.remove('hidden');
       showToast(`บันทึกชุดโจทย์ "${title}" ลงเครื่องเรียบร้อย!`, 'success');
+    }
+
+    // แปลง JSON หรือข้อความที่มีหัวข้อ [ชื่อชุด] / === ชื่อชุด === ให้แยกเป็น Object หลายชุด
+    function parseMultiSetPayload(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed) return {};
+      const resultSets = {};
+
+      // กรณีที่ 1: รูปแบบ JSON
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          // รองรับรูปแบบ 1A: { "ชื่อชุด 1": ["A = B", "C = D"], "ชื่อชุด 2": "E = F\nG = H" }
+          if (!Array.isArray(parsed) && typeof parsed === 'object' && parsed !== null) {
+            Object.entries(parsed).forEach(([title, val]) => {
+              if (Array.isArray(val)) {
+                const lines = val.map(item => {
+                  if (typeof item === 'string') return item.trim();
+                  if (item && typeof item === 'object') {
+                    const q = item.prompt || item.q || item.question || '';
+                    const a = item.answer || item.a || item.ans || q;
+                    return q && a && q !== a ? `${q} = ${a}` : (a || q);
+                  }
+                  return '';
+                }).filter(Boolean);
+                if (lines.length > 0) resultSets[title.trim()] = lines.join('\n');
+              } else if (typeof val === 'string' && val.trim()) {
+                resultSets[title.trim()] = val.trim();
+              }
+            });
+            if (Object.keys(resultSets).length > 0) return resultSets;
+          }
+
+          // รองรับรูปแบบ 1B: [ { "title": "ชื่อชุด 1", "items": ["A = B", ...] }, ... ]
+          if (Array.isArray(parsed)) {
+            parsed.forEach((group, idx) => {
+              if (group && typeof group === 'object') {
+                const title = (group.title || group.name || group.set || `ชุดที่ ${idx + 1}`).trim();
+                const arr = group.items || group.questions || group.data || [];
+                if (Array.isArray(arr)) {
+                  const lines = arr.map(item => {
+                    if (typeof item === 'string') return item.trim();
+                    if (item && typeof item === 'object') {
+                      const q = item.prompt || item.q || item.question || '';
+                      const a = item.answer || item.a || item.ans || q;
+                      return q && a && q !== a ? `${q} = ${a}` : (a || q);
+                    }
+                    return '';
+                  }).filter(Boolean);
+                  if (lines.length > 0) resultSets[title] = lines.join('\n');
+                } else if (typeof arr === 'string' && arr.trim()) {
+                  resultSets[title] = arr.trim();
+                }
+              }
+            });
+            if (Object.keys(resultSets).length > 0) return resultSets;
+          }
+        } catch (e) {
+          // หาก JSON parse ไม่ผ่าน ให้ตกไปตรวจรูปแบบหัวข้อข้อความด้านล่าง
+        }
+      }
+
+      // กรณีที่ 2: ข้อความธรรมดาที่คั่นหัวข้อด้วย [ชื่อชุด] หรือ === ชื่อชุด ===
+      const lines = trimmed.split('\n');
+      let currentTitle = null;
+      let currentLines = [];
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        const bracketMatch = line.match(/^\[(.+?)\]$/);
+        const eqHeaderMatch = line.match(/^={2,}\s*(.+?)\s*={2,}$/);
+
+        if (bracketMatch || eqHeaderMatch) {
+          if (currentTitle && currentLines.length > 0) {
+            resultSets[currentTitle] = currentLines.join('\n');
+          }
+          currentTitle = (bracketMatch ? bracketMatch[1] : eqHeaderMatch[1]).trim();
+          currentLines = [];
+        } else {
+          if (!currentTitle) {
+            currentTitle = document.getElementById('custom-preset-title').value.trim() || 'ชุดโจทย์นำเข้าใหม่';
+          }
+          currentLines.push(line);
+        }
+      }
+      if (currentTitle && currentLines.length > 0) {
+        resultSets[currentTitle] = currentLines.join('\n');
+      }
+
+      return resultSets;
+    }
+
+    function batchImportFromTextarea() {
+      const raw = document.getElementById('vocab-bulk-input').value;
+      const sets = parseMultiSetPayload(raw);
+      const titles = Object.keys(sets);
+
+      if (titles.length === 0) {
+        showToast('ไม่พบชุดโจทย์ที่ถูกต้อง กรุณาตรวจสอบรูปแบบข้อความหรือ JSON', 'error');
+        return;
+      }
+
+      const saved = getSavedCustomPresets();
+      titles.forEach(t => { saved[t] = sets[t]; });
+      localStorage.setItem('speed_hunt_custom_presets', JSON.stringify(saved));
+
+      refreshCustomPresetDropdown();
+      const firstTitle = titles[0];
+      const sel = document.getElementById('ipst-preset-select');
+      sel.value = 'saved::' + firstTitle;
+      loadIpstPreset();
+
+      showToast(`แยกและบันทึกสำเร็จทั้งหมด ${titles.length} ชุดรวดเดียว!`, 'success');
+    }
+
+    function handleImportJsonFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target.result || '';
+        const sets = parseMultiSetPayload(content);
+        const titles = Object.keys(sets);
+
+        if (titles.length === 0) {
+          showToast('ไฟล์นี้ไม่มีข้อมูลชุดโจทย์ที่รองรับ กรุณาเช็กโครงสร้าง JSON', 'error');
+          return;
+        }
+
+        const saved = getSavedCustomPresets();
+        titles.forEach(t => { saved[t] = sets[t]; });
+        localStorage.setItem('speed_hunt_custom_presets', JSON.stringify(saved));
+
+        refreshCustomPresetDropdown();
+        const sel = document.getElementById('ipst-preset-select');
+        sel.value = 'saved::' + titles[0];
+        loadIpstPreset();
+
+        showToast(`นำเข้าจากไฟล์สำเร็จ ${titles.length} ชุดเรียบร้อย!`, 'success');
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function exportAllCustomPresetsJson() {
+      const saved = getSavedCustomPresets();
+      const keys = Object.keys(saved);
+      if (keys.length === 0) {
+        showToast('ยังไม่มีชุดโจทย์ที่บันทึกไว้สำหรับส่งออก', 'error');
+        return;
+      }
+      const formatted = {};
+      keys.forEach(k => {
+        formatted[k] = saved[k].split('\n').map(l => l.trim()).filter(Boolean);
+      });
+      const blob = new Blob([JSON.stringify(formatted, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `speed_hunt_presets_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`ส่งออกไฟล์ JSON (${keys.length} ชุด) เรียบร้อย!`, 'success');
+    }
+
+    function insertMultiSetTemplate() {
+      const sampleJson = {
+        "ฟิสิกส์ ม.4 - หน่วยฐาน SI": [
+          "ความยาว = เมตร (m)",
+          "มวล = กิโลกรัม (kg)",
+          "เวลา = วินาที (s)",
+          "กระแสไฟฟ้า = แอมแปร์ (A)",
+          "อุณหภูมิ = เคลวิน (K)"
+        ],
+        "คณิต ม.ต้น - เลขยกกำลังและราก": [
+          "2⁵ = 32",
+          "3⁴ = 81",
+          "√196 = 14",
+          "√256 = 16",
+          "5³ = 125"
+        ]
+      };
+      document.getElementById('ipst-preset-select').value = 'custom';
+      document.getElementById('btn-delete-custom-preset').classList.add('hidden');
+      document.getElementById('vocab-bulk-input').value = JSON.stringify(sampleJson, null, 2);
+      showToast('ใส่ตัวอย่าง JSON 2 ชุดแล้ว กด "แยกและบันทึกหลายชุดรวดเดียว" ได้เลย!', 'info');
     }
 
     function deleteSelectedCustomPreset() {
@@ -1508,7 +1717,7 @@ PO₄³⁻ = ฟอสเฟตไอออน
 
       const cols = Math.ceil(Math.sqrt(count));
       const rows = Math.ceil(count / cols);
-      const cellSize = isThaiAlpha ? 112 : 104; // ขยายช่องใหญ่ขึ้นสำหรับพยัญชนะไทยมีหัว
+      const cellSize = isThaiAlpha ? 112 : 104;
       const boardW = cols * cellSize;
       const boardH = rows * cellSize;
 
@@ -1862,7 +2071,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
     function applyRoomStateToPlayer(newState) {
       if (!newState) return;
 
-      // เล่นเสียงเบาๆ เมื่อกระดานมีการอัปเดตตัวเลขใหม่ (ทำให้รู้สึกสดทุกหน้าจอ)
       const newClaimedCount = (newState.items || []).filter(i => i.claimedBy).length;
       if (newState.status === 'playing' && newClaimedCount > lastClaimedCount && lastClaimedCount > 0) {
         playSound('claim');
@@ -1930,7 +2138,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
       if (!targetItem || targetItem.claimedBy) return;
 
       if (targetItem.id === itemId) {
-        // 1. Optimistic UI: เปลี่ยนสีปุ่มและเลื่อนไปเลขถัดไปทันทีใน 0.001 วินาที (กดรัว 1-2-3-4-5 ได้เลย!)
         const me = roomState.players[myPlayerId] || {
           id: myPlayerId,
           name: localStorage.getItem('sh_player_name') || 'ฉัน',
@@ -1957,7 +2164,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
         playSound('claim');
         if (navigator.vibrate) navigator.vibrate(30);
 
-        // วาดหน้าจอทันทีโดยไม่รอเน็ต
         document.getElementById('player-hud-score').textContent = me.score;
         if (roomState.isThaiAlpha || (roomState.mode === 'vocab' && roomState.promptVisibility === 'both')) {
           const nextCur = roomState.items[roomState.currentIndex];
@@ -1965,14 +2171,12 @@ PO₄³⁻ = ฟอสเฟตไอออน
         }
         renderBoardNodes(document.getElementById('player-board-container'), true);
 
-        // 2. ส่งข้อมูลขึ้น Firebase แบบเบื้องหลังทันที
         sendPlayerAction({
           type: 'CLAIM',
           playerId: myPlayerId,
           itemId: itemId
         });
       } else {
-        // เช็กเผื่อปุ่มที่กดเป็นปุ่มที่เพิ่งถูกยึดไปเสี้ยววินาทีก่อนหน้า จะได้ไม่โดนแช่แข็งฟรี
         const tappedItem = roomState.items.find(it => it.id === itemId);
         if (tappedItem && tappedItem.claimedBy) return;
         triggerFreezePenalty();
@@ -2090,7 +2294,6 @@ PO₄³⁻ = ฟอสเฟตไอออน
           : `background:linear-gradient(145deg, #1e293b, #0f172a); color:#f8fafc;`;
 
         const animClass = claimed ? 'claimed-anim' : '';
-        // ใช้ onpointerdown แทน onclick เพื่อตอบสนองทันทีที่ปลายนิ้วแตะ ไม่หน่วง
         const tapAttr = (isPlayerView && !claimed) ? `onpointerdown="onPlayerTapNode('${item.id}')"` : '';
 
         return `
