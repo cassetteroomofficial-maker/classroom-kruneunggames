@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>โพยคำถามความรู้รอบตัว - คุณครูพี่น้องหนึ่ง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #dbeafe;
+      --accent: #059669;
+      --accent-bg: #ecfdf5;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --used-bg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding-bottom: 40px;
+    }
+
+    /* Top Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      padding: 10px 14px 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-sm:active {
+      background: #e2e8f0;
+    }
+
+    .btn-import {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-import:active {
+      background: #172554;
+    }
+
+    /* Search & Stats Row */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      background: #f8fafc;
+      color: var(--text-main);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #cbd5e1;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-pill {
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 7px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* Category Filter Tabs */
+    .filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 4px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .section-header.used-header {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 2px dashed #cbd5e1;
+      color: #64748b;
+    }
+
+    /* Question Card - Anti-Misclick Design */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      user-select: text;
+    }
+
+    .q-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .q-meta {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .a-box {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #065f46;
+      line-height: 1.4;
+    }
+
+    /* Dedicated Action Button on the Right */
+    .q-action {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-done {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 78px;
+      height: 100%;
+      min-height: 64px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn-done:active {
+      transform: scale(0.95);
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-done .icon {
+      font-size: 18px;
+    }
+
+    /* Used State Card */
+    .q-card.is-used {
+      background: var(--used-bg);
+      opacity: 0.68;
+      border-color: #e2e8f0;
+      box-shadow: none;
+    }
+
+    .q-card.is-used .q-meta {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .q-card.is-used .q-text {
+      text-decoration: line-through;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .q-card.is-used .a-box {
+      background: #f1f5f9;
+      border-left-color: #94a3b8;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .btn-undo {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 74px;
+      min-height: 54px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px;
+    }
+
+    .btn-undo:active {
+      background: #e2e8f0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: #64748b;
+      font-size: 15px;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 200;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo-btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Modal for Multi-Set JSON Import */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      width: 100%;
+      max-width: 560px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 8px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      height: 190px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 13px;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .modal-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .modal-options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer-credit {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <div class="brand-title">📋 โพยคำถามความรู้รอบตัว</div>
+      <div class="header-actions">
+        <button class="btn-sm" onclick="resetUsedConfirm()" title="ล้างสถานะที่ติ๊กไว้ทั้งหมด">🔄 เริ่มรอบใหม่</button>
+        <button class="btn-sm btn-import" onclick="openImportModal()">+ นำเข้า JSON</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="ค้นหาคำถาม หรือคำตอบ..." oninput="handleSearch()" />
+        <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()">✕</button>
+      </div>
+      <div class="stats-pill" id="statsPill">เหลือ 0/0</div>
+    </div>
+
+    <div class="filter-scroll" id="filterBar"></div>
+  </header>
+
+  <main>
+    <div class="section-header" id="activeHeader">
+      <span>🟢 ยังไม่ได้ถาม (กดปุ่มขวาเมื่อถามเสร็จ)</span>
+      <span id="activeCountLabel">0 ข้อ</span>
+    </div>
+    <div id="activeList"></div>
+
+    <div class="section-header used-header" id="usedHeader" style="display:none;">
+      <span>✅ ถามไปแล้ว (เลื่อนมาเก็บด้านล่าง)</span>
+      <span id="usedCountLabel">0 ข้อ</span>
+    </div>
+    <div id="usedList"></div>
+
+    <div class="footer-credit">จัดทำโดย คุณครูพี่น้องหนึ่ง สอนคณิต ฟิสิกส์</div>
+  </main>
+
+  <!-- Floating Quick Undo Toast -->
+  <div class="toast" id="undoToast">
+    <span id="toastMsg">ย้ายไปรายการ "ถามไปแล้ว"</span>
+    <button class="toast-undo-btn" onclick="undoLastAction()">เลิกทำ (Undo)</button>
+  </div>
+
+  <!-- Import Multi-Set JSON Modal -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal-box">
+      <h3 class="modal-title">📥 นำเข้าชุดคำถาม JSON (ใส่ทีละหลายชุดได้)</h3>
+      <p class="modal-desc">
+        วางโค้ด JSON รูปแบบ <code>{"ชื่อหมวด 1": ["คำถาม = คำตอบ", ...], "ชื่อหมวด 2": [...]}</code> ได้ทีละหลายหมวดพร้อมกัน ระบบจะแยกหมวดให้อัตโนมัติ
+      </p>
+      <textarea id="jsonInput" placeholder='ตัวอย่าง:
+{
+  "ความรู้รอบตัว ป.4: อาเซียน": [
+    "เมืองหลวงของประเทศเวียดนามคือเมืองใด = ฮานอย",
+    "ดอกไม้ประจำชาติลาวคือดอกอะไร = ดอกจำปาลาว (ลีลาวดี)"
+  ]
+}'></textarea>
+
+      <div class="modal-options">
+        <label>
+          <input type="radio" name="importMode" value="append" checked />
+          <span><strong>เพิ่มต่อท้าย</strong> จากคลังคำถามเดิม (แนะนำ)</span>
+        </label>
+        <label>
+          <input type="radio" name="importMode" value="replace" />
+          <span><strong>แทนที่ทั้งหมด</strong> (ลบชุดเดิมแล้วใช้ชุดใหม่นี้แทน)</span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-sm" onclick="closeImportModal()">ยกเลิก</button>
+        <button class="btn-sm" style="color:#dc2626;" onclick="restoreDefaultBank()">คืนค่าชุดตั้งต้น 180 ข้อ</button>
+        <button class="btn-primary" onclick="processImportJSON()">บันทึกชุดคำถาม</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // คลังคำถามตั้งต้น 180 ข้อ (ตรวจสอบและปรับปรุงข้อมูลล่าสุดแล้ว)
+    const DEFAULT_DATA = {
+      "ความรู้รอบตัวเด็กประถม 1: เมืองไทยน่ารู้และวัฒนธรรมใกล้ตัว (30 ข้อ)": [
+        "สัตว์ประจำชาติของประเทศไทยคือสัตว์ชนิดใด = ช้างไทย",
+        "ดอกไม้ประจำชาติของประเทศไทยคือดอกอะไร = ดอกราชพฤกษ์ (ดอกคูน)",
+        "ธงชาติไทยมีทั้งหมดกี่สี และสีน้ำเงินหมายถึงอะไร = 3 สี (แดง ขาว น้ำเงิน) สีน้ำเงินหมายถึง พระมหากษัตริย์",
+        "แม่น้ำสายสำคัญที่ไหลผ่านใจกลางกรุงเทพมหานครคือแม่น้ำอะไร = แม่น้ำเจ้าพระยา",
+        "จังหวัดที่มีพื้นที่ใหญ่ที่สุดในประเทศไทยคือจังหวัดใด = จังหวัดนครราชสีมา",
+        "จังหวัดที่มีพื้นที่เล็กที่สุดในประเทศไทยคือจังหวัดใด = จังหวัดสมุทรสงคราม",
+        "ภูเขาที่สูงที่สุดในประเทศไทยตั้งอยู่ที่จังหวัดเชียงใหม่มีชื่อว่าอะไร = ดอยอินทนนท์",
+        "ประเพณีวันขึ้นปีใหม่ไทยที่นิยมเล่นสาดน้ำกันตรงกับเดือนใด = เดือนเมษายน (วันสงกรานต์ 13–15 เมษายน)",
+        "ประเพณีลอยกระทงจัดขึ้นในวันขึ้น 15 ค่ำ เดือน 12 เพื่อขอขมาสิ่งใด = พระแม่คงคา (สายน้ำ)",
+        "อาหารไทยชนิดใดที่มีชื่อเสียงระดับโลกและมีรสชาติเปรี้ยวเผ็ดเค็มหวานกลมกล่อม = ต้มยำกุ้ง",
+        "ผลไม้ไทยชนิดใดได้รับฉายาว่า 'ราชาแห่งผลไม้' = ทุเรียน",
+        "ผลไม้ไทยชนิดใดได้รับฉายาว่า 'ราชินีแห่งผลไม้' = มังคุด",
+        "สัตว์น้ำประจำชาติของประเทศไทยคือปลาชนิดใด = ปลากัดไทย",
+        "กีฬาประจำชาติของประเทศไทยคือศิลปะการต่อสู้ชนิดใด = มวยไทย",
+        "วันเด็กแห่งชาติของประเทศไทยตรงกับวันเสาร์ที่เท่าไรของเดือนมกราคม = วันเสาร์ที่ 2 ของเดือนมกราคม",
+        "วันครูแห่งชาติของประเทศไทยตรงกับวันที่เท่าไรของทุกปี = วันที่ 16 มกราคม",
+        "วันสุนทรภู่ กวีเอกของไทย ตรงกับวันที่เท่าไรของเดือนมิถุนายน = วันที่ 26 มิถุนายน",
+        "ภาคใดของประเทศไทยมีจำนวนจังหวัดมากที่สุด (20 จังหวัด) = ภาคตะวันออกเฉียงเหนือ (ภาคอีสาน)",
+        "เกาะที่มีขนาดใหญ่ที่สุดในประเทศไทยคือเกาะใด = เกาะภูเก็ต",
+        "รถไฟฟ้าใต้ดินสายแรกของกรุงเทพมหานครมีชื่อย่อภาษาอังกฤษว่าอะไร = MRT",
+        "เมื่อต้องการแจ้งเหตุด่วนเหตุร้ายหรือเรียกรถพยาบาลฉุกเฉินในไทย โทรเบอร์อะไร = 191 (ตำรวจ) หรือ 1669 (เจ็บป่วยฉุกเฉิน)",
+        "ธนบัตรไทยใบละ 1,000 บาท ในปัจจุบันมีสีอะไร = สีน้ำตาล",
+        "ธนบัตรไทยใบละ 100 บาท มีสีอะไร = สีแดง",
+        "สัตว์เลี้ยงลูกด้วยนมขนาดเล็กที่บินได้และออกหากินเวลากลางคืนคือตัวอะไร = ค้างคาว",
+        "แมลงชนิดใดช่วยผสมเกสรดอกไม้และผลิตน้ำหวานแสนอร่อยให้คนกิน = ผึ้ง",
+        "สัญญาณไฟจราจรสีเหลืองหมายความว่าอย่างไร = เตรียมตัวหยุดรถ (ไม่ควรเร่งความเร็วฝ่าไฟ)",
+        "ทางม้าลายมีไว้ให้คนเดินเท้าทำอะไร = ข้ามถนนอย่างปลอดภัย",
+        "อวัยวะใดของคนเราทำหน้าที่สูบฉีดเลือดไปเลี้ยงทั่วร่างกาย = หัวใจ",
+        "ฟันน้ำนมของคนเรามีทั้งหมดกี่ซี่ = 20 ซี่",
+        "วิตามินชนิดใดที่ได้จากแสงแดดอ่อนๆ ยามเช้าและช่วยให้กระดูกแข็งแรง = วิตามินดี (Vitamin D)"
+      ],
+      "ความรู้รอบตัวเด็กประถม 2: โลกของเรา ธรรมชาติ และสัตว์โลกแสนรู้ (30 ข้อ)": [
+        "ทวีปที่มีขนาดใหญ่ที่สุดในโลกคือทวีปใด = ทวีปเอเชีย",
+        "มหาสมุทรที่ใหญ่และลึกที่สุดในโลกคือมหาสมุทรใด = มหาสมุทรแปซิฟิก",
+        "ประเทศที่มีพื้นที่ใหญ่ที่สุดในโลกคือประเทศใด = ประเทศรัสเซีย",
+        "สัตว์บกที่มีขนาดใหญ่ที่สุดในโลกในปัจจุบันคือสัตว์ชนิดใด = ช้างแอฟริกา",
+        "สัตว์ที่มีขนาดใหญ่ที่สุดในโลก (ทั้งในน้ำและบนบก) คือสัตว์ชนิดใด = วาฬสีน้ำเงิน",
+        "สัตว์บกที่วิ่งเร็วที่สุดในโลกคือเสือชนิดใด = เสือชีตาห์",
+        "สัตว์ที่มีคอยาวที่สุดในโลกคือสัตว์ชนิดใด = ยีราฟ",
+        "นกที่มีขนาดใหญ่ที่สุดในโลกและวิ่งเร็วมากแต่บินไม่ได้คือนกอะไร = นกกระจอกเทศ",
+        "นกที่มีขนาดเล็กที่สุดในโลกและสามารถบินถอยหลังได้คือนกอะไร = นกฮัมมิงเบิร์ด",
+        "สัตว์ชนิดใดที่ตัวผู้เป็นฝ่ายตั้งท้องและออกลูกแทนตัวเมีย = ม้าน้ำ",
+        "หมีแพนด้ายักษ์ (Giant Panda) เป็นสัตว์ประจำถิ่นของประเทศใดและกินอะไรเป็นอาหารหลัก = ประเทศจีน กินใบไผ่เป็นอาหารหลัก",
+        "จิงโจ้และโคอาลาเป็นสัตว์มีกระเป๋าหน้าท้องที่พบมากในประเทศใด = ประเทศออสเตรเลีย",
+        "นกเพนกวินอาศัยอยู่ตามธรรมชาติที่ขั้วโลกเหนือหรือขั้วโลกใต้ = ขั้วโลกใต้ (ทวีปแอนตาร์กติกา)",
+        "หมีขั้วโลก (Polar Bear) อาศัยอยู่ตามธรรมชาติที่ขั้วโลกเหนือหรือขั้วโลกใต้ = ขั้วโลกเหนือ (อาร์กติก)",
+        "กิ้งก่าคาเมเลียนมีความสามารถพิเศษในการเอาตัวรอดอย่างไร = เปลี่ยนสีผิวให้กลมกลืนกับสภาพแวดล้อมได้",
+        "หมึกยักษ์ (Octopus) มีหนวดทั้งหมดกี่เส้นและมีหัวใจกี่ดวง = หนวด 8 เส้น และมีหัวใจ 3 ดวง",
+        "ผีเสื้อเริ่มต้นวงจรชีวิตจากไข่ กลายเป็นตัวหนอน ดักแด้ แล้วจึงเป็นอะไร = ผีเสื้อตัวเต็มวัย",
+        "ลูกกบที่เพิ่งฟักออกจากไข่และอาศัยอยู่ในน้ำหายใจด้วยเหงือกเรียกว่าอะไร = ลูกอ๊อด",
+        "รุ้งกินน้ำมีทั้งหมดกี่สี เรียงจากบนลงล่างมีสีอะไรบ้าง = 7 สี เรียงจากบนลงล่างคือ แดง แสด เหลือง เขียว น้ำเงิน คราม ม่วง",
+        "น้ำแข็งเมื่อได้รับความร้อนจะเปลี่ยนสถานะกลายเป็นอะไร = น้ำ (ของเหลว)",
+        "แม่น้ำสายที่ยาวที่สุดในโลกตั้งอยู่ในทวีปแอฟริกามีชื่อว่าแม่น้ำอะไร = แม่น้ำไนล์",
+        "ทะเลทรายที่ร้อนและมีขนาดใหญ่ที่สุดในโลกตั้งอยู่ในทวีปแอฟริกามีชื่อว่าอะไร = ทะเลทรายซาฮารา",
+        "สิ่งมหัศจรรย์ของโลก 'กำแพงเมืองจีน' สร้างขึ้นเพื่อจุดประสงค์หลักอะไร = ป้องกันการรุกรานจากข้าศึกศัตรูทางเหนือ",
+        "สิ่งมหัศจรรย์ของโลก 'พีระมิด' ขนาดใหญ่ตั้งอยู่ที่ประเทศใด = ประเทศอียิปต์",
+        "หอไอเฟล (Eiffel Tower) เป็นสัญลักษณ์ที่มีชื่อเสียงของประเทศใด = ประเทศฝรั่งเศส (กรุงปารีส)",
+        "ภูเขาไฟฟูจิ (Mount Fuji) เป็นภูเขาไฟที่สวยงามและเป็นสัญลักษณ์ของประเทศใด = ประเทศญี่ปุ่น",
+        "การคัดแยกขยะก่อนทิ้ง ขยะประเภทขวดพลาสติกใสและกระป๋องอะลูมิเนียมควรทิ้งลงถังขยะสีอะไร = ถังขยะสีเหลือง (ขยะรีไซเคิล)",
+        "ขยะประเภทเศษอาหารและเปลือกผลไม้ควรทิ้งลงถังขยะสีอะไร = ถังขยะสีเขียว (ขยะเปียก/ย่อยสลายได้)",
+        "ขยะอันตราย เช่น ถ่านไฟฉาย หลอดไฟ กระป๋องสเปรย์ ควรทิ้งลงถังขยะสีอะไร = ถังขยะสีแดง",
+        "การปลูกต้นไม้ช่วยลดภาวะโลกร้อนได้เพราะต้นไม้ดูดซับแก๊สชนิดใดในอากาศ = แก๊สคาร์บอนไดออกไซด์"
+      ],
+      "ความรู้รอบตัวเด็กประถม 3: อวกาศ เทคโนโลยี และสิ่งประดิษฐ์รอบตัว (30 ข้อ)": [
+        "ดาวฤกษ์ที่เป็นศูนย์กลางของระบบสุริยะและให้แสงสว่างแก่โลกคือดวงใด = ดวงอาทิตย์",
+        "บริวารตามธรรมชาติเพียงดวงเดียวที่โคจรรอบโลกของเราคือดวงใด = ดวงจันทร์",
+        "โลกของเราเป็นดาวเคราะห์ลำดับที่เท่าไรนับจากดวงอาทิตย์ = ลำดับที่ 3",
+        "ดาวเคราะห์ดวงใดในระบบสุริยะที่มีขนาดใหญ่ที่สุด = ดาวพฤหัสบดี",
+        "ดาวเคราะห์ดวงใดที่มีวงแหวนล้อมรอบสวยงามและมองเห็นได้ชัดเจนที่สุด = ดาวเสาร์",
+        "ดาวเคราะห์ดวงใดได้รับฉายาว่า 'ดาวเคราะห์สีแดง' = ดาวอังคาร",
+        "ดาวเคราะห์ดวงใดอยู่ใกล้ดวงอาทิตย์มากที่สุด = ดาวพุธ",
+        "มนุษย์คนแรกของโลกที่ได้เดินทางขึ้นไปเหยียบบนพื้นผิวดวงจันทร์คือใคร = นีล อาร์มสตรอง (Neil Armstrong)",
+        "ปรากฏการณ์ที่ดวงจันทร์โคจรมาบังดวงอาทิตย์พอดี ทำให้ท้องฟ้ามืดลงในเวลากลางวันเรียกว่าอะไร = สุริยุปราคา",
+        "ปรากฏการณ์ที่โลกโคจรมาอยู่ระหว่างดวงอาทิตย์กับดวงจันทร์ ทำให้เงาของโลกบังดวงจันทร์เรียกว่าอะไร = จันทรุปราคา",
+        "โลกหมุนรอบตัวเอง 1 รอบ ใช้เวลากี่ชั่วโมง และทำให้เกิดปรากฏการณ์ใด = 24 ชั่วโมง (1 วัน) ทำให้เกิดกลางวันและกลางคืน",
+        "โลกโคจรรอบดวงอาทิตย์ 1 รอบ ใช้เวลาประมาณกี่วัน = 365 วัน (1 ปี)",
+        "เข็มทิศจะชี้ไปทางทิศใดเสมอเพื่อช่วยบอกทิศทางแก่นักเดินทาง = ทิศเหนือ",
+        "เครื่องมือวัดอุณหภูมิร่างกายเวลาเราเป็นไข้เรียกว่าอะไร = เทอร์โมมิเตอร์ (ปรอทวัดไข้)",
+        "เครื่องมือที่แพทย์ใช้ฟังเสียงการเต้นของหัวใจและปอดเรียกว่าอะไร = หูฟังแพทย์ (สเตทโทสโคป)",
+        "แว่นขยายใช้เลนส์ชนิดใดในการรวมแสงและขยายภาพวัตถุให้ใหญ่ขึ้น = เลนส์นูน",
+        "แม่เหล็กมีกี่ขั้ว อะไรบ้าง = 2 ขั้ว คือ ขั้วเหนือ (N) และ ขั้วใต้ (S)",
+        "เมื่อนำแม่เหล็กขั้วเหมือนกันมาเข้าใกล้กันจะเกิดแรงอะไรขึ้น = แรงผลักกัน",
+        "วัสดุชนิดใดต่อไปนี้ยอมให้กระแสไฟฟ้าไหลผ่านได้ดี (ตัวนำไฟฟ้า): ยาง ไม้ ทองแดง พลาสติก = ทองแดง (โลหะ)",
+        "สองพี่น้องตระกูลไรต์ (Wright Brothers) เป็นผู้ประดิษฐ์คิดค้นยานพาหนะชนิดใดได้สำเร็จ = เครื่องบิน",
+        "อเล็กซานเดอร์ เกรแฮม เบลล์ เป็นผู้ประดิษฐ์คิดค้นเครื่องมือสื่อสารชนิดใดเป็นคนแรก = โทรศัพท์",
+        "ทอมัส อัลวา เอดิสัน มีชื่อเสียงโด่งดังจากการพัฒนาสิ่งประดิษฐ์ใดให้ใช้งานได้จริงในบ้านเรือน = หลอดไฟฟ้า",
+        "ปุ่มลัดบนคีย์บอร์ดคอมพิวเตอร์ Ctrl + C ใช้ทำคำสั่งอะไร = คัดลอก (Copy)",
+        "ปุ่มลัดบนคีย์บอร์ดคอมพิวเตอร์ Ctrl + V ใช้ทำคำสั่งอะไร = วาง (Paste)",
+        "อุปกรณ์คอมพิวเตอร์ส่วนใดทำหน้าที่เปรียบเสมือน 'สมอง' ของคอมพิวเตอร์ = ซีพียู (CPU)",
+        "ในการแข่งขันกีฬาโอลิมปิก สัญลักษณ์ห่วง 5 ห่วงคล้องกันหมายถึงสิ่งใด = ความสามัคคีของทั้ง 5 ทวีปทั่วโลก",
+        "กีฬาฟุตบอลใน 1 ทีมที่ลงสนามแข่งขันจะมีผู้เล่นทั้งหมดกี่คน (รวมผู้รักษาประตู) = 11 คน",
+        "กีฬาบาสเกตบอลใน 1 ทีมที่ลงสนามแข่งขันจะมีผู้เล่นฝ่ายละกี่คน = 5 คน",
+        "กีฬาวอลเลย์บอลใน 1 ทีมที่ลงสนามแข่งขันจะมีผู้เล่นฝ่ายละกี่คน = 6 คน",
+        "1 ปีอธิกสุรทิน (ปีที่เดือนกุมภาพันธ์มี 29 วัน) จะเวียนมาบรรจบทุกๆ กี่ปี = ทุกๆ 4 ปี"
+      ],
+      "ความรู้รอบตัวระดับมัธยม 1: ประวัติศาสตร์ไทย ประวัติศาสตร์โลก และอารยธรรมสำคัญ (30 ข้อ)": [
+        "อาณาจักรโบราณที่เป็นราชธานีแห่งแรกของชนชาติไทยอย่างเป็นทางการคืออาณาจักรใด = อาณาจักรสุโขทัย",
+        "พระมหากษัตริย์ผู้ทรงประดิษฐ์อักษรไทย (ลายสือไทย) เมื่อ พ.ศ. 1826 คือพระองค์ใด = พ่อขุนรามคำแหงมหาราช",
+        "อาณาจักรอยุธยาเป็นราชธานีของไทยยาวนานทั้งหมดกี่ปี (พ.ศ. 1893 – 2310) = 417 ปี",
+        "ยุทธหัตถีครั้งสำคัญที่สมเด็จพระนเรศวรมหาราชทรงกระทำกับพระมหาอุปราชาเกิดขึ้นที่ตำบลใด = ตำบลหนองสาหร่าย (จังหวัดสุพรรณบุรี)",
+        "สมัยรัชกาลใดแห่งกรุงศรีอยุธยาที่ได้รับการยกย่องว่าเป็น 'ยุคทองแห่งวรรณคดี' = สมเด็จพระเจ้าอยู่หัวบรมโกศ (และสมัยสมเด็จพระนารายณ์มหาราช)",
+        "ผู้กอบกู้เอกราชหลังเสียกรุงศรีอยุธยาครั้งที่ 2 และสถาปนากรุงธนบุรีเป็นราชธานีคือพระองค์ใด = สมเด็จพระเจ้าตากสินมหาราช",
+        "สนธิสัญญาเบาว์ริง (Bowring Treaty) ที่ไทยทำกับประเทศอังกฤษในสมัยรัชกาลที่ 4 ส่งผลสำคัญต่อเศรษฐกิจไทยอย่างไร = เปิดการค้าเสรี ยกเลิกผูกขาดพระคลังสินค้า และไทยเสียสิทธิสภาพนอกอาณาเขต",
+        "การเลิกทาสอย่างสมบูรณ์ในประเทศไทยเกิดขึ้นในรัชสมัยของพระมหากษัตริย์พระองค์ใด = พระบาทสมเด็จพระจุลจอมเกล้าเจ้าอยู่หัว (รัชกาลที่ 5)",
+        "การเปลี่ยนแปลงการปกครองของไทยจากระบอบสมบูรณาญาสิทธิราชย์เป็นระบอบประชาธิปไตยเกิดขึ้นเมื่อวันที่เท่าไร = 24 มิถุนายน พ.ศ. 2475 (โดยคณะราษฎร)",
+        "อารยธรรมเมโสโปเตเมียซึ่งได้ชื่อว่าเป็นอารยธรรมที่เก่าแก่ที่สุดในโลก ตั้งอยู่ระหว่างแม่น้ำสายใด 2 สาย = แม่น้ำไทกริส และ แม่น้ำยูเฟรทีส (ประเทศอิรักในปัจจุบัน)",
+        "อารยธรรมลุ่มแม่น้ำไนล์ในทวีปแอฟริกา คือต้นกำเนิดของอารยธรรมโบราณใด = อารยธรรมอียิปต์โบราณ",
+        "ระบบการปกครองแบบ 'ประชาธิปไตยทางตรง' (Direct Democracy) มีต้นกำเนิดมาจากนครรัฐใดของกรีกโบราณ = นครรัฐเอเธนส์ (Athens)",
+        "ยุคฟื้นฟูศิลปวิทยาการในทวีปยุโรปช่วงคริสต์ศตวรรษที่ 14–16 มีชื่อเรียกว่ายุคอะไร = ยุคเรอเนซองส์ (Renaissance)",
+        "ศิลปินและนักวิทยาศาสตร์อัจฉริยะแห่งยุคเรอเนซองส์ ผู้วาดภาพ 'โมนาลิซา' (Mona Lisa) คือใคร = เลโอนาร์โด ดา วินชี (Leonardo da Vinci)",
+        "การปฏิวัติอุตสาหกรรม (Industrial Revolution) ครั้งแรกของโลกเริ่มต้นขึ้นที่ประเทศใดในช่วงคริสต์ศตวรรษที่ 18 = ประเทศอังกฤษ (สหราชอาณาจักร)",
+        "นักเดินเรือชาวอิตาลีผู้เดินเรือข้ามมหาสมุทรแอตแลนติกไปค้นพบทวีปอเมริกาในปี ค.ศ. 1492 คือใคร = คริสโตเฟอร์ โคลัมบัส (Christopher Columbus)",
+        "ชนวนเหตุสำคัญที่จุดประกายให้เกิดสงครามโลกครั้งที่ 1 (ค.ศ. 1914) คือเหตุการณ์ใด = การลอบปลงพระชนม์อาร์ชดยุกฟรันซ์ แฟร์ดีนันด์ มกุฎราชกุมารแห่งออสเตรีย-ฮังการี",
+        "สงครามโลกครั้งที่ 2 (ค.ศ. 1939–1945) สิ้นสุดลงในทวีปเอเชียหลังจากสหรัฐอเมริกาทิ้งระเบิดปรมาณูที่เมืองใดของญี่ปุ่น = เมืองฮิโรชิมา และ เมืองนางาซากิ",
+        "ยุคสงครามเย็น (Cold War) เป็นการเผชิญหน้าทางอุดมการณ์ระหว่าง 2 ชาติมหาอำนาจใด = สหรัฐอเมริกา (เสรีนิยม/ทุนนิยม) และ สหภาพโซเวียต (สังคมนิยม/คอมมิวนิสต์)",
+        "สัญลักษณ์การสิ้นสุดของสงครามเย็นและการรวมประเทศเยอรมนีในปี ค.ศ. 1989 คือเหตุการณ์ใด = การพังทลายของกำแพงเบอร์ลิน (Berlin Wall)",
+        "มหาตมะ คานธี (Mahatma Gandhi) ผู้นำการเรียกร้องเอกราชของประเทศอินเดีย ใช้แนวทางการต่อสู้แบบใด = อหิงสา (การต่อสู้โดยไม่ใช้ความรุนแรง)",
+        "เนลสัน แมนเดลา (Nelson Mandela) อดีตประธานาธิบดีผิวสีคนแรกของแอฟริกาใต้ มีชื่อเสียงจากการต่อสู้เรื่องใด = ยกเลิกระบบการแบ่งแยกสีผิว (Apartheid)",
+        "เส้นทางสายไหม (Silk Road) ในอดีตเป็นเส้นทางการค้าสำคัญที่เชื่อมระหว่างภูมิภาคใดกับภูมิภาคใด = จีน (เอเชียตะวันออก) กับ ยุโรป (เมดิเตอร์เรเนียน)",
+        "สิ่งมหัศจรรย์ของโลก 'มาชูปิกชู' (Machu Picchu) เป็นอาณาจักรโบราณของชนเผ่าใดในประเทศเปรู = ชาวอินคา (Inca)",
+        "ทัชมาฮาล (Taj Mahal) ในประเทศอินเดีย สร้างขึ้นในสมัยจักรวรรดิโมกุลโดยกษัตริย์พระองค์ใด = สมเด็จพระจักรพรรดิชาห์ชะฮัน (สร้างเพื่อเป็นอนุสรณ์สถานแห่งความรักแด่พระมเหสีมุมตัซ มาฮาล)",
+        "อาณาจักรเขมรโบราณผู้สร้างปราสาทนครวัด (Angkor Wat) มีศูนย์กลางอยู่ที่ประเทศใดในปัจจุบัน = ประเทศกัมพูชา",
+        "การปฏิวัติฝรั่งเศส (French Revolution) ในปี ค.ศ. 1789 มีคำขวัญสำคัญ 3 คำว่าอะไร = เสรีภาพ เสมอภาค ภราดรภาพ",
+        "องค์การสันนิบาตชาติ (League of Nations) ก่อตั้งขึ้นหลังสงครามโลกครั้งที่ 1 เพื่อจุดประสงค์ใด = รักษาสันติภาพของโลก (ต่อมาพัฒนามาเป็นองค์การสหประชาชาติ UN)",
+        "เมืองปอมเปอี (Pompeii) ในประเทศอิตาลีถูกทำลายและฝังอยู่ใต้เถ้าถ่านจากการระเบิดของภูเขาไฟลูกใด = ภูเขาไฟวิสุเวียส (Mount Vesuvius)",
+        "ประเทศใดในภูมิภาคเอเชียตะวันออกเฉียงใต้ที่ไม่เคยตกเป็นอาณานิคม (เมืองขึ้น) ของชาติตะวันตกอย่างเป็นทางการ = ประเทศไทย"
+      ],
+      "ความรู้รอบตัวระดับมัธยม 2: ภูมิศาสตร์โลก องค์กรระหว่างประเทศ และเศรษฐกิจ (30 ข้อ)": [
+        "เส้นสมมติในแนวนอนที่แบ่งโลกออกเป็นซีกโลกเหนือและซีกโลกใต้เท่าๆ กัน (ละติจูด 0 องศา) เรียกว่าเส้นอะไร = เส้นศูนย์สูตร (Equator)",
+        "เส้นสมมติในแนวตั้งที่ลากผ่านเมืองกรีนิช ประเทศอังกฤษ (ลองจิจูด 0 องศา) และใช้เป็นเกณฑ์แบ่งเวลาโลกเรียกว่าอะไร = เส้นเมริเดียนแรก (Prime Meridian)",
+        "เส้นแบ่งเขตวันสากล (International Date Line) ลากผ่านมหาสมุทรใดเป็นหลัก = มหาสมุทรแปซิฟิก (บริเวณเส้นลองจิจูด 180 องศา)",
+        "ทวีปใดมีจำนวนประเทศมากที่สุดในโลก (54 ประเทศ) = ทวีปแอฟริกา",
+        "ทวีปใดไม่มีประชากรถาวรอาศัยอยู่และมีพื้นที่ปกคลุมด้วยน้ำแข็งเกือบทั้งหมด = ทวีปแอนตาร์กติกา",
+        "เทือกเขาที่สูงที่สุดในโลกซึ่งมียอดเขาเอเวอเรสต์ (Mount Everest) ตั้งอยู่คือเทือกเขาใด = เทือกเขาหิมาลัย",
+        "เทือกเขาที่ยาวที่สุดในโลกซึ่งทอดยาวตามแนวชายฝั่งตะวันตกของทวีปอเมริกาใต้คือเทือกเขาใด = เทือกเขาแอนดีส (Andes)",
+        "ร่องลึกก้นสมุทรที่ลึกที่สุดในโลกตั้งอยู่ในมหาสมุทรแปซิฟิกมีชื่อว่าอะไร = ร่องลึกบาดาลมาเรียนา (Mariana Trench)",
+        "วงแหวนแห่งไฟ (Ring of Fire) บริเวณรอบมหาสมุทรแปซิฟิก เป็นพื้นที่ที่เกิดปรากฏการณ์ทางธรรมชาติใดบ่อยที่สุด = แผ่นดินไหวและภูเขาไฟระเบิด",
+        "คลองสุเอซ (Suez Canal) ในประเทศอียิปต์ ขุดขึ้นเพื่อเชื่อมทะเลใดกับทะเลใด = ทะเลเมดิเตอร์เรเนียน กับ ทะเลแดง",
+        "คลองปานามา (Panama Canal) ขุดขึ้นเพื่อเชื่อมมหาสมุทรใดกับมหาสมุทรใด = มหาสมุทรแอตแลนติก กับ มหาสมุทรแปซิฟิก",
+        "สมาคมประชาชาติแห่งเอเชียตะวันออกเฉียงใต้ (ASEAN) ปัจจุบันมีประเทศสมาชิกทั้งหมดกี่ประเทศ = 11 ประเทศ (รวมติมอร์-เลสเต)",
+        "คำขวัญของอาเซียน (ASEAN Motto) คืออะไร = หนึ่งวิสัยทัศน์ หนึ่งอัตลักษณ์ หนึ่งประชาคม (One Vision, One Identity, One Community)",
+        "สำนักงานใหญ่ขององค์การสหประชาชาติ (UN) ตั้งอยู่ที่เมืองใดของประเทศสหรัฐอเมริกา = นครนิวยอร์ก (New York City)",
+        "องค์การอนามัยโลก (WHO) เป็นหน่วยงานเฉพาะทางของ UN ที่ดูแลรับผิดชอบด้านใด = ด้านสาธารณสุขและสุขภาพของประชากรโลก",
+        "องค์การยูเนสโก (UNESCO) มีบทบาทสำคัญในด้านใด = การศึกษา วิทยาศาสตร์ วัฒนธรรม และการขึ้นทะเบียนมรดกโลก",
+        "สหภาพยุโรป (EU) ใช้สกุลเงินกลางร่วมกันในกลุ่มประเทศยูโรโซนชื่อว่าสกุลเงินอะไร = เงินยูโร (Euro, €)",
+        "สกุลเงินประจำชาติของประเทศญี่ปุ่นคือสกุลเงินอะไร = เยน (Yen, ¥)",
+        "สกุลเงินประจำชาติของสหราชอาณาจักร (อังกฤษ) คือสกุลเงินอะไร = ปอนด์สเตอร์ลิง (Pound Sterling, £)",
+        "ในทางเศรษฐศาสตร์ ตัวเลข GDP (Gross Domestic Product) หมายถึงอะไร = ผลิตภัณฑ์มวลรวมในประเทศ (มูลค่าสินค้าและบริการทั้งหมดที่ผลิตได้ในประเทศใน 1 ปี)",
+        "ภาวะ 'เงินเฟ้อ' (Inflation) หมายถึงสถานการณ์ทางเศรษฐกิจแบบใด = ระดับราคาสินค้าและบริการทั่วไปปรับตัวสูงขึ้นอย่างต่อเนื่อง ทำให้ค่าของเงินลดลง",
+        "กฎของอุปสงค์ (Law of Demand) กล่าวว่าเมื่อราคาสินค้าสูงขึ้น ความต้องการซื้อของผู้บริโภคจะเป็นอย่างไร = ลดลง (แปรผกผันกับราคา)",
+        "กฎของอุปทาน (Law of Supply) กล่าวว่าเมื่อราคาสินค้าสูงขึ้น ปริมาณสินค้าที่ผู้ขายอยากนำออกมาขายจะเป็นอย่างไร = เพิ่มขึ้น (แปรผันตรงกับราคา)",
+        "ธนาคารกลางของประเทศไทยที่มีหน้าที่ออกธนบัตรและดูแลเสถียรภาพทางการเงินของประเทศคือหน่วยงานใด = ธนาคารแห่งประเทศไทย (ธปท.)",
+        "ตลาดหลักทรัพย์แห่งประเทศไทย (SET) ทำหน้าที่เป็นแหล่งระดมทุนและซื้อขายสิ่งใด = หุ้นและหลักทรัพย์ของบริษัทมหาชน",
+        "ภาษีมูลค่าเพิ่ม (VAT) ที่จัดเก็บจากการซื้อสินค้าและบริการในประเทศไทยปัจจุบันอยู่ที่อัตรากี่เปอร์เซ็นต์ = 7 เปอร์เซ็นต์",
+        "ประเทศไทยมีระบบการปกครองในระบอบใด = ระบอบประชาธิปไตยอันมีพระมหากษัตริย์ทรงเป็นประมุข",
+        "อำนาจอธิปไตยของปวงชนชาวไทยแบ่งออกเป็น 3 ฝ่าย ได้แก่อำนาจอะไรบ้าง = อำนาจนิติบัญญัติ อำนาจบริหาร และอำนาจตุลาการ",
+        "รัฐสภาของประเทศไทยประกอบด้วยสภา 2 สภา คือสภาอะไรบ้าง = สภาผู้แทนราษฎร (ส.ส.) และ วุฒิสภา (ส.ว.)",
+        "บุคคลสัญชาติไทยจะมีสิทธิออกเสียงเลือกตั้งสมาชิกสภาผู้แทนราษฎร (ส.ส.) เมื่อมีอายุครบกี่ปีบริบูรณ์ = 18 ปีบริบูรณ์ขึ้นไป"
+      ],
+      "ความรู้รอบตัวระดับมัธยม 3: วิทยาศาสตร์ประยุกต์ เทคโนโลยีดิจิทัล และนวัตกรรมโลก (30 ข้อ)": [
+        "เทคโนโลยีปัญญาประดิษฐ์ที่สามารถสร้างข้อความ รูปภาพ หรือวิดีโอใหม่ๆ ได้เอง (เช่น ChatGPT, Gemini) เรียกว่า AI ประเภทใด = Generative AI",
+        "คำว่า 'IoT' ในวงการเทคโนโลยี ย่อมาจากคำเต็มว่าอะไร และหมายถึงอะไร = Internet of Things (การเชื่อมต่ออุปกรณ์ต่างๆ เข้ากับอินเทอร์เน็ตเพื่อสั่งการ)",
+        "เทคโนโลยี 'Blockchain' เป็นโครงสร้างพื้นฐานสำคัญของนวัตกรรมทางการเงินประเภทใด = คริปโตเคอร์เรนซี (Cryptocurrency เช่น Bitcoin) และสัญญาอัจฉริยะ",
+        "หน่วยความจำชั่วคราวของคอมพิวเตอร์ที่ข้อมูลจะหายไปเมื่อปิดเครื่องคืออะไร = RAM (Random Access Memory)",
+        "หน่วยความจำถาวรแบบสมัยใหม่ที่อ่านเขียนข้อมูลได้รวดเร็วกว่าฮาร์ดดิสก์จานหมุน (HDD) คืออะไร = SSD (Solid State Drive)",
+        "ไวรัสคอมพิวเตอร์ประเภท 'Ransomware' มีพฤติกรรมโจมตีเหยื่ออย่างไร = เข้ารหัสล็อกไฟล์ข้อมูลในเครื่องแล้วเรียกค่าไถ่เพื่อแลกกับรหัสปลดล็อก",
+        "การหลอกลวงทางไซเบอร์โดยส่งอีเมลหรือลิงก์ปลอมที่หน้าตาเหมือนธนาคารเพื่อขโมยรหัสผ่านเรียกว่าวิธีใด = Phishing (ฟิชชิง)",
+        "ระบบยืนยันตัวตน 2 ชั้น (2FA: Two-Factor Authentication) ช่วยเพิ่มความปลอดภัยทางไซเบอร์อย่างไร = ต้องใช้รหัสผ่านร่วมกับรหัสยืนยันอีกชั้น (เช่น OTP หรือแอปยืนยันตัวตน)",
+        "ในระบบเลขฐานสอง (Binary) ที่คอมพิวเตอร์ใช้ประมวลผล ประกอบด้วยตัวเลขเพียง 2 ตัว คือเลขอะไรบ้าง = 0 และ 1",
+        "ความเร็วอินเทอร์เน็ตหน่วย 'Mbps' ย่อมาจากอะไร = Megabits per second (เมกะบิตต่อวินาที)",
+        "กติกาการเข้าถึงและใช้งานข้อมูลทางดิจิทัลอย่างมีมารยาท เคารพสิทธิผู้อื่น และรู้เท่าทันสื่อ เรียกว่าอะไร = พลเมืองดิจิทัล (Digital Citizenship)",
+        "กฎหมายไทยที่คุ้มครองข้อมูลส่วนบุคคลของประชาชนจากการถูกนำไปใช้โดยไม่ได้รับอนุญาตมีชื่อย่อว่าอะไร = พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)",
+        "พลังงานหมุนเวียน (Renewable Energy) ที่เปลี่ยนแสงอาทิตย์เป็นพลังงานไฟฟ้าโดยตรงใช้อุปกรณ์ใด = แผงโซลาร์เซลล์ (Solar Cell)",
+        "รถยนต์ไฟฟ้า 100% ที่ขับเคลื่อนด้วยมอเตอร์ไฟฟ้าและแบตเตอรี่โดยไม่ใช้น้ำมันเลย มีชื่อย่อว่าอะไร = BEV (Battery Electric Vehicle)",
+        "ก๊าซธรรมชาติอัดที่ใช้เป็นเชื้อเพลิงสำหรับรถยนต์ในประเทศไทย (หรือที่เรียกว่า CNG) มีชื่อย่อในไทยว่าอะไร = NGV (Natural Gas for Vehicles)",
+        "กล้องโทรทรรศน์อวกาศรุ่นใหม่ล่าสุดที่ทรงพลังที่สุดซึ่งถูกส่งขึ้นไปสำรวจเอกภพยุคแรกเริ่มมีชื่อว่าอะไร = กล้องโทรทรรศน์อวกาศเจมส์ เวบบ์ (James Webb Space Telescope - JWST)",
+        "บริษัทเอกชนด้านอวกาศของ อีลอน มัสก์ (Elon Musk) ที่พัฒนาจรวดนำกลับมาใช้ใหม่ได้ (Falcon 9) มีชื่อว่าอะไร = SpaceX",
+        "ทฤษฎีสัมพัทธภาพ (Theory of Relativity) และสมการ E = mc² เป็นผลงานของนักฟิสิกส์คนใด = อัลเบิร์ต ไอน์สไตน์ (Albert Einstein)",
+        "รางวัลโนเบล (Nobel Prize) ก่อตั้งขึ้นจากเจตนารมณ์ของนักเคมีชาวสวีเดนผู้ประดิษฐ์ดินระเบิดไดนาไมต์คือใคร = อัลเฟรด โนเบล (Alfred Nobel)",
+        "การปลูกพืชโดยไม่ใช้ดิน แต่ใช้น้ำที่มีสารละลายธาตุอาหารพืชแทน เรียกว่าการปลูกพืชแบบใด = ไฮโดรโปนิกส์ (Hydroponics)",
+        "ปรากฏการณ์ 'เรือนกระจก' (Greenhouse Effect) ในระดับที่พอเหมาะมีประโยชน์ต่อโลกอย่างไร = ช่วยรักษาอุณหภูมิของโลกให้อบอุ่นพอเหมาะต่อการดำรงชีวิต (ไม่หนาวจัดเกินไป)",
+        "เป้าหมายการพัฒนาที่ยั่งยืนขององค์การสหประชาชาติ (UN SDGs) มีทั้งหมดกี่เป้าหมาย = 17 เป้าหมาย (17 Goals)",
+        "แนวคิดเศรษฐกิจหมุนเวียน (Circular Economy) เน้นหลักการจัดการทรัพยากรอย่างไร = นำทรัพยากรกลับมาใช้ซ้ำ รีไซเคิล และลดของเสียให้เป็นศูนย์",
+        "ค่าดัชนีมวลกาย (BMI) คำนวณได้จากสูตรใด = น้ำหนักตัว (กิโลกรัม) หารด้วย ส่วนสูง (เมตร) ยกกำลังสอง",
+        "กรดไขมันชนิดใดที่อันตรายต่อหลอดเลือดหัวใจมากที่สุดและมักพบในเนยเทียม (มาการีน) หรือของทอดน้ำมันซ้ำ = ไขมันทรานส์ (Trans Fat)",
+        "วัคซีนชนิด mRNA (เช่น วัคซีนโควิด-19) ทำงานอย่างไรในร่างกายมนุษย์ = ส่งรหัสพันธุกรรมให้เซลล์สร้างโปรตีนหนามจำลองเพื่อกระตุ้นภูมิคุ้มกัน",
+        "สัตว์ป่าสงวนของไทยมีทั้งหมด 21 ชนิด เช่น พะยูน สมเสร็จ และสัตว์ชนิดใดอีกบ้าง = กูปรี ควายป่า แรด กระซู่ ละองละมั่ง เลียงผา กวางผา นกแต้วแล้วท้องดำ นกกระเรียน แมวลายหินอ่อน เก้งหม้อ วาฬบรูด้า วาฬโอมูระ เต่ามะเฟือง ฉลามวาฬ นกชนหิน และวัวแดง",
+        "ระบบ GPS (Global Positioning System) ใช้สัญญาณจากสิ่งใดในการระบุพิกัดตำแหน่งบนพื้นโลก = ดาวเทียมนำร่อง (อย่างน้อย 4 ดวง)",
+        "คลื่นแม่เหล็กไฟฟ้าชนิดใดที่ใช้ในการส่งสัญญาณ Wi-Fi และเตาไมโครเวฟ = คลื่นไมโครเวฟ (Microwave)",
+        "การปฐมพยาบาลเบื้องต้นเมื่อมีคนหมดสติและหยุดหายใจ ควรทำหัตถการช่วยชีวิตที่เรียกว่าอะไร = การทำ CPR (การกดหน้าอกช่วยฟื้นคืนชีพ) และใช้เครื่อง AED"
+      ]
+    };
+
+    const STORAGE_BANK_KEY = 'kruneung_trivia_bank_v1';
+    const STORAGE_USED_KEY = 'kruneung_trivia_used_v1';
+
+    let questionBank = {};
+    let usedIds = new Set();
+    let currentFilter = 'ALL';
+    let searchQuery = '';
+    let lastMarkedId = null;
+    let toastTimer = null;
+
+    // Parse raw bank into flat structured items
+    function getAllQuestions() {
+      const items = [];
+      Object.entries(questionBank).forEach(([catName, qList], catIdx) => {
+        if (!Array.isArray(qList)) return;
+        qList.forEach((raw, qIdx) => {
+          const parts = String(raw).split('=');
+          const qText = parts[0] ? parts[0].trim() : '';
+          const aText = parts.slice(1).join('=').trim() || '-';
+          // Generate stable ID based on category and question text
+          const id = `q_${catIdx}_${qIdx}_${simpleHash(catName + '|' + qText)}`;
+          const shortTag = extractShortTag(catName);
+          items.push({
+            id,
+            category: catName,
+            shortTag,
+            question: qText,
+            answer: aText
+          });
+        });
+      });
+      return items;
+    }
+
+    function simpleHash(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash).toString(36);
+    }
+
+    function extractShortTag(catName) {
+      if (catName.includes('ประถม 1')) return 'ป.1';
+      if (catName.includes('ประถม 2')) return 'ป.2';
+      if (catName.includes('ประถม 3')) return 'ป.3';
+      if (catName.includes('มัธยม 1')) return 'ม.1';
+      if (catName.includes('มัธยม 2')) return 'ม.2';
+      if (catName.includes('มัธยม 3')) return 'ม.3';
+      // Fallback: take text before colon
+      return catName.split(':')[0].trim().slice(0, 22);
+    }
+
+    function loadState() {
+      try {
+        const savedBank = localStorage.getItem(STORAGE_BANK_KEY);
+        questionBank = savedBank ? JSON.parse(savedBank) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+      } catch (e) {
+        questionBank = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      try {
+        const savedUsed = localStorage.getItem(STORAGE_USED_KEY);
+        usedIds = savedUsed ? new Set(JSON.parse(savedUsed)) : new Set();
+      } catch (e) {
+        usedIds = new Set();
+      }
+    }
+
+    function saveUsed() {
+      localStorage.setItem(STORAGE_USED_KEY, JSON.stringify([...usedIds]));
+    }
+
+    function saveBank() {
+      localStorage.setItem(STORAGE_BANK_KEY, JSON.stringify(questionBank));
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById('filterBar');
+      const categories = Object.keys(questionBank);
+      const hasPrimary = categories.some(c => c.includes('ประถม'));
+      const hasSecondary = categories.some(c => c.includes('มัธยม'));
+
+      let html = `<button class="chip ${currentFilter === 'ALL' ? 'active' : ''}" onclick="setFilter('ALL')">ทั้งหมด</button>`;
+      if (hasPrimary) {
+        html += `<button class="chip ${currentFilter === 'GROUP_PRIMARY' ? 'active' : ''}" onclick="setFilter('GROUP_PRIMARY')">ประถมทั้งหมด</button>`;
+      }
+      if (hasSecondary) {
+        html += `<button class="chip ${currentFilter === 'GROUP_SECONDARY' ? 'active' : ''}" onclick="setFilter('GROUP_SECONDARY')">มัธยมทั้งหมด</button>`;
+      }
+
+      categories.forEach(cat => {
+        const label = extractShortTag(cat);
+        const safeCat = cat.replace(/"/g, '&quot;');
+        html += `<button class="chip ${currentFilter === cat ? 'active' : ''}" onclick="setFilter(this.dataset.cat)" data-cat="${safeCat}">${label}</button>`;
+      });
+
+      bar.innerHTML = html;
+    }
+
+    function setFilter(filterVal) {
+      currentFilter = filterVal;
+      renderFilterBar();
+      renderLists();
+    }
+
+    function handleSearch() {
+      const input = document.getElementById('searchInput');
+      searchQuery = input.value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').style.display = searchQuery ? 'flex' : 'none';
+      renderLists();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      renderLists();
+    }
+
+    function matchesFilter(item) {
+      if (currentFilter === 'GROUP_PRIMARY' && !item.category.includes('ประถม')) return false;
+      if (currentFilter === 'GROUP_SECONDARY' && !item.category.includes('มัธยม')) return false;
+      if (currentFilter !== 'ALL' && currentFilter !== 'GROUP_PRIMARY' && currentFilter !== 'GROUP_SECONDARY') {
+        if (item.category !== currentFilter) return false;
+      }
+
+      if (searchQuery) {
+        const hay = (item.question + ' ' + item.answer + ' ' + item.category).toLowerCase();
+        if (!hay.includes(searchQuery)) return false;
+      }
+      return true;
+    }
+
+    function renderLists() {
+      const all = getAllQuestions().filter(matchesFilter);
+      const activeItems = all.filter(item => !usedIds.has(item.id));
+      const usedItems = all.filter(item => usedIds.has(item.id));
+
+      // Update stats
+      document.getElementById('statsPill').textContent = `เหลือ ${activeItems.length}/${all.length}`;
+      document.getElementById('activeCountLabel').textContent = `${activeItems.length} ข้อ`;
+      document.getElementById('usedCountLabel').textContent = `${usedItems.length} ข้อ`;
+
+      // Render Active List
+      const activeContainer = document.getElementById('activeList');
+      if (activeItems.length === 0) {
+        activeContainer.innerHTML = `<div class="empty-state">🎉 ถามครบทุกข้อในหมวดนี้แล้ว หรือไม่พบคำถามที่ค้นหาครับ</div>`;
+      } else {
+        activeContainer.innerHTML = activeItems.map(item => `
+          <div class="q-card">
+            <div class="q-content">
+              <div class="q-meta">${escapeHtml(item.shortTag)}</div>
+              <div class="q-text">${escapeHtml(item.question)}</div>
+              <div class="a-box">เฉลย: ${escapeHtml(item.answer)}</div>
+            </div>
+            <div class="q-action">
+              <button class="btn-done" onclick="markAsUsed('${item.id}')" aria-label="ติ๊กใช้แล้ว">
+                <span class="icon">✓</span>
+                <span>ใช้แล้ว</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Used List at the Bottom
+      const usedHeader = document.getElementById('usedHeader');
+      const usedContainer = document.getElementById('usedList');
+      if (usedItems.length > 0) {
+        usedHeader.style.display = 'flex';
+        usedContainer.innerHTML = usedItems.map(item => `
+          <div class="q-card is-used">
+            <div class="q-content">
+              <div class="q-meta">${escapeHtml(item.shortTag)} • ถามแล้ว</div>
+              <div class="q-text">${escapeHtml(item.question)}</div>
+              <div class="a-box">เฉลย: ${escapeHtml(item.answer)}</div>
+            </div>
+            <div class="q-action">
+              <button class="btn-undo" onclick="restoreItem('${item.id}')" aria-label="กู้คืนข้อนี้">
+                <span>↩</span>
+                <span>กู้คืน</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        usedHeader.style.display = 'none';
+        usedContainer.innerHTML = '';
+      }
+    }
+
+    function markAsUsed(id) {
+      usedIds.add(id);
+      lastMarkedId = id;
+      saveUsed();
+      renderLists();
+      showToast('ย้ายข้อนี้ไปด้านล่างแล้ว');
+    }
+
+    function restoreItem(id) {
+      usedIds.delete(id);
+      if (lastMarkedId === id) lastMarkedId = null;
+      saveUsed();
+      renderLists();
+    }
+
+    function undoLastAction() {
+      if (lastMarkedId) {
+        usedIds.delete(lastMarkedId);
+        lastMarkedId = null;
+        saveUsed();
+        renderLists();
+        hideToast();
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('undoToast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        hideToast();
+      }, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById('undoToast').classList.remove('show');
+    }
+
+    function resetUsedConfirm() {
+      if (usedIds.size === 0) {
+        alert('ยังไม่มีข้อที่ติ๊กใช้แล้วครับ');
+        return;
+      }
+      if (confirm(`ต้องการล้างสถานะ "ถามไปแล้ว" ทั้งหมด ${usedIds.size} ข้อ เพื่อเริ่มรอบใหม่ใช่ไหมครับ?`)) {
+        usedIds.clear();
+        lastMarkedId = null;
+        saveUsed();
+        renderLists();
+      }
+    }
+
+    // Import Modal Controls
+    function openImportModal() {
+      document.getElementById('jsonInput').value = '';
+      document.getElementById('importModal').classList.add('open');
+    }
+
+    function closeImportModal() {
+      document.getElementById('importModal').classList.remove('open');
+    }
+
+    function processImportJSON() {
+      const rawText = document.getElementById('jsonInput').value.trim();
+      if (!rawText) {
+        alert('กรุณาวางโค้ด JSON ก่อนกดบันทึกครับ');
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(rawText);
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+          throw new Error('รูปแบบต้องเป็น JSON Object ที่มีชื่อหมวดเป็น Key และรายการคำถามเป็น Array');
+        }
+
+        const mode = document.querySelector('input[name="importMode"]:checked').value;
+        let addedCategories = 0;
+        let addedQuestions = 0;
+
+        if (mode === 'replace') {
+          questionBank = {};
+          usedIds.clear();
+          saveUsed();
+        }
+
+        Object.entries(parsed).forEach(([catName, list]) => {
+          if (!Array.isArray(list)) return;
+          const validStrings = list.filter(item => typeof item === 'string' && item.includes('='));
+          if (validStrings.length === 0) return;
+
+          if (questionBank[catName]) {
+            // Merge without duplicates
+            const existingSet = new Set(questionBank[catName]);
+            validStrings.forEach(q => {
+              if (!existingSet.has(q)) {
+                questionBank[catName].push(q);
+                addedQuestions++;
+              }
+            });
+          } else {
+            questionBank[catName] = validStrings;
+            addedQuestions += validStrings.length;
+          }
+          addedCategories++;
+        });
+
+        if (addedCategories === 0) {
+          alert('ไม่พบชุดคำถามที่ถูกต้อง (ตรวจสอบว่าแต่ละข้อมีเครื่องหมาย = คั่นระหว่างคำถามและเฉลย)');
+          return;
+        }
+
+        saveBank();
+        currentFilter = 'ALL';
+        renderFilterBar();
+        renderLists();
+        closeImportModal();
+        alert(`นำเข้าสำเร็จ! เพิ่ม ${addedCategories} หมวด (${addedQuestions} ข้อใหม่) เรียบร้อยครับ`);
+      } catch (err) {
+        alert('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบเครื่องหมายปีกกาหรือลูกน้ำอีกครั้ง:\n' + err.message);
+      }
+    }
+
+    function restoreDefaultBank() {
+      if (confirm('ต้องการคืนค่าคลังคำถามกลับเป็นชุดตั้งต้น 180 ข้อ (ป.1–ม.3) ใช่ไหมครับ?')) {
+        questionBank = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        usedIds.clear();
+        currentFilter = 'ALL';
+        saveBank();
+        saveUsed();
+        renderFilterBar();
+        renderLists();
+        closeImportModal();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initialize
+    loadState();
+    renderFilterBar();
+    renderLists();
+  </script>
+</body>
+</html>
