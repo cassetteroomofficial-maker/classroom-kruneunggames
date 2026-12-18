@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ห้องแล็บผสมแสง & ส่องวัตถุปริศนา (RGB & CMYK Neon Stage)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-stage: #050811;
+            --console-bg: #0f172a;
+        }
+
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: var(--bg-stage);
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(30, 58, 138, 0.28) 0%, transparent 55%),
+                linear-gradient(rgba(15, 23, 42, 0.7) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 23, 42, 0.7) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px, 28px 28px;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .font-cyber {
+            font-family: 'Chakra Petch', 'Prompt', sans-serif;
+        }
+
+        /* Stage Enclosure */
+        .stage-frame {
+            background: radial-gradient(ellipse at 50% 25%, #0c1428 0%, #03050a 75%);
+            border: 2px solid #1e293b;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.9),
+                inset 0 0 60px rgba(0, 0, 0, 0.85);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Stage Truss Bar */
+        .truss-bar {
+            background: repeating-linear-gradient(
+                90deg,
+                #334155 0px,
+                #334155 4px,
+                #0f172a 4px,
+                #0f172a 14px
+            );
+            border-top: 2px solid #64748b;
+            border-bottom: 2px solid #475569;
+        }
+
+        /* Spotlight Switch Buttons */
+        .rgb-switch {
+            transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rgb-switch:active {
+            transform: scale(0.96);
+        }
+
+        .rgb-switch-r.active {
+            background: linear-gradient(145deg, #ef4444, #991b1b);
+            border-color: #fca5a5;
+            box-shadow: 0 0 24px rgba(239, 68, 68, 0.65), inset 0 1px 4px rgba(255, 255, 255, 0.4);
+            color: #ffffff;
+        }
+
+        .rgb-switch-g.active {
+            background: linear-gradient(145deg, #22c55e, #166534);
+            border-color: #86efac;
+            box-shadow: 0 0 24px rgba(34, 197, 94, 0.65), inset 0 1px 4px rgba(255, 255, 255, 0.4);
+            color: #ffffff;
+        }
+
+        .rgb-switch-b.active {
+            background: linear-gradient(145deg, #3b82f6, #1e3a8a);
+            border-color: #93c5fd;
+            box-shadow: 0 0 24px rgba(59, 130, 246, 0.65), inset 0 1px 4px rgba(255, 255, 255, 0.4);
+            color: #ffffff;
+        }
+
+        .rgb-switch:not(.active) {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-color: #334155;
+            color: #94a3b8;
+        }
+
+        /* Special IR / UV wave switch */
+        .em-chip.active {
+            box-shadow: 0 0 16px rgba(192, 132, 252, 0.65);
+            border-color: #d8b4fe;
+            color: #ffffff;
+        }
+
+        /* Smooth Light Transitions */
+        .light-beam {
+            transition: opacity 0.25s ease;
+        }
+
+        .shirt-color, .sign-text, .stage-pool {
+            transition: fill 0.28s ease, opacity 0.28s ease, filter 0.28s ease;
+        }
+
+        /* Shake Animation on Wrong Answer */
+        @keyframes consoleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .shake-it {
+            animation: consoleShake 0.4s ease-in-out;
+        }
+
+        /* Subtle Neon Pulse for active LED */
+        .led-dot {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <!-- TOP HEADER -->
+    <header class="w-full bg-slate-950/95 border-b border-slate-800 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-600 via-blue-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/30 text-white text-xl">
+                    🎨
+                </div>
+                <div>
+                    <h1 class="font-cyber text-base sm:text-xl font-bold text-white leading-tight">
+                        ห้องแล็บผสมแสง &amp; ส่องวัตถุปริศนา <span class="text-cyan-300 text-xs sm:text-sm font-normal">(RGB &amp; CMYK Neon Stage)</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-amber-300 font-semibold">
+                        จัดทำโดย คุณครูพี่น้องหนึ่ง สอนคณิต ฟิสิกส์
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Mode Switcher -->
+                <div class="bg-slate-900 p-1 rounded-xl border border-slate-700 flex items-center gap-1">
+                    <button id="tabMission" onclick="switchMode('mission')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow transition cursor-pointer">
+                        🎯 ภารกิจ 10 ด่าน
+                    </button>
+                    <button id="tabSandbox" onclick="switchMode('sandbox')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer">
+                        🎛️ ห้องแล็บอิสระ
+                    </button>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="soundBtn" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-400 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundText" class="hidden sm:inline">เสียง</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- ============================================================= -->
+        <!-- LEFT/CENTER: LIVE INTERACTIVE NEON STAGE (8 cols on desktop)  -->
+        <!-- ============================================================= -->
+        <section class="lg:col-span-8 flex flex-col gap-3">
+
+            <!-- Stage Viewport -->
+            <div id="stageFrame" class="stage-frame rounded-2xl w-full">
+                <!-- Top Truss -->
+                <div class="truss-bar h-3.5 w-full relative z-10"></div>
+
+                <!-- Interactive SVG Concert Stage -->
+                <svg id="stageSvg" viewBox="0 0 800 440" class="w-full h-auto block" role="img" aria-label="เวทีคอนเสิร์ตจำลองแสงสี RGB">
+                    <defs>
+                        <!-- Soft Glow Filter -->
+                        <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="6" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+
+                        <!-- Cone Gradients for R, G, B -->
+                        <linearGradient id="beamRed" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ff0000" stop-opacity="0.72" />
+                            <stop offset="100%" stop-color="#ff0000" stop-opacity="0.06" />
+                        </linearGradient>
+                        <linearGradient id="beamGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#00ff00" stop-opacity="0.72" />
+                            <stop offset="100%" stop-color="#00ff00" stop-opacity="0.06" />
+                        </linearGradient>
+                        <linearGradient id="beamBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#0066ff" stop-opacity="0.80" />
+                            <stop offset="100%" stop-color="#0066ff" stop-opacity="0.08" />
+                        </linearGradient>
+                        <linearGradient id="beamIR" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#dc2626" stop-opacity="0.28" />
+                            <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0.02" />
+                        </linearGradient>
+                        <linearGradient id="beamUV" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.45" />
+                            <stop offset="100%" stop-color="#581c87" stop-opacity="0.04" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Back Wall Dark Canvas -->
+                    <rect x="0" y="0" width="800" height="360" fill="#03050a" />
+
+                    <!-- Subtle Acoustic Wall Lines -->
+                    <line x1="120" y1="0" x2="120" y2="360" stroke="#0f172a" stroke-width="2" />
+                    <line x1="680" y1="0" x2="680" y2="360" stroke="#0f172a" stroke-width="2" />
+
+                    <!-- SECRET BACKDROP SIGN (Black board where text disappears when it reflects zero light!) -->
+                    <g id="secretSignGroup">
+                        <rect x="190" y="74" width="420" height="92" rx="14" fill="#000000" stroke="#1e293b" stroke-width="3" />
+                        <text x="400" y="96" text-anchor="middle" font-size="11" fill="#475569" font-weight="600" letter-spacing="2">SECRET BACKDROP SIGN</text>
+                        <text id="signDisplayText" x="400" y="140" text-anchor="middle" font-size="36" font-weight="700" fill="#000000" class="sign-text">
+                            PHYSICS ROCK!
+                        </text>
+                    </g>
+
+                    <!-- Stage Floor -->
+                    <polygon points="0,350 800,350 800,440 0,440" fill="#0a0f1c" />
+                    <line x1="0" y1="350" x2="800" y2="350" stroke="#334155" stroke-width="2" />
+
+                    <!-- Additive Light Pool on Floor -->
+                    <ellipse id="stageLightPool" cx="400" cy="382" rx="260" ry="38" fill="#000000" opacity="0.92" class="stage-pool" />
+
+                    <!-- Spotlight Fixtures on Truss -->
+                    <!-- Lamp R (Left) -->
+                    <g transform="translate(170, 0)">
+                        <rect x="-26" y="4" width="52" height="24" rx="5" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                        <ellipse id="lampBulbR" cx="0" cy="28" rx="18" ry="6" fill="#331111" stroke="#475569" stroke-width="1.5" />
+                        <text x="0" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="#f87171">R</text>
+                    </g>
+                    <!-- Lamp G (Center) -->
+                    <g transform="translate(400, 0)">
+                        <rect x="-26" y="4" width="52" height="24" rx="5" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                        <ellipse id="lampBulbG" cx="0" cy="28" rx="18" ry="6" fill="#113311" stroke="#475569" stroke-width="1.5" />
+                        <text x="0" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="#4ade80">G</text>
+                    </g>
+                    <!-- Lamp B (Right) -->
+                    <g transform="translate(630, 0)">
+                        <rect x="-26" y="4" width="52" height="24" rx="5" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                        <ellipse id="lampBulbB" cx="0" cy="28" rx="18" ry="6" fill="#112244" stroke="#475569" stroke-width="1.5" />
+                        <text x="0" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="#60a5fa">B</text>
+                    </g>
+
+                    <!-- Additive Blended Light Cones -->
+                    <g style="mix-blend-mode: screen;">
+                        <polygon id="beamPolygonR" points="152,28 188,28 605,390 195,390" fill="url(#beamRed)" opacity="0" class="light-beam" />
+                        <polygon id="beamPolygonG" points="382,28 418,28 615,390 185,390" fill="url(#beamGreen)" opacity="0" class="light-beam" />
+                        <polygon id="beamPolygonB" points="612,28 648,28 605,390 195,390" fill="url(#beamBlue)" opacity="0" class="light-beam" />
+                        <!-- Optional IR/UV Visual Indicator Beams -->
+                        <polygon id="beamPolygonIR" points="380,28 420,28 620,390 180,390" fill="url(#beamIR)" opacity="0" class="light-beam" />
+                        <polygon id="beamPolygonUV" points="380,28 420,28 620,390 180,390" fill="url(#beamUV)" opacity="0" class="light-beam" />
+                    </g>
+
+                    <!-- SINGER CHARACTER ON STAGE (Pure Stylized SVG) -->
+                    <g id="singerGroup" transform="translate(400, 290)">
+                        <!-- Shadow under feet -->
+                        <ellipse cx="0" cy="96" rx="48" ry="10" fill="#000000" opacity="0.65" />
+
+                        <!-- Microphone Stand -->
+                        <line x1="60" y1="-22" x2="60" y2="95" stroke="#94a3b8" stroke-width="3.5" />
+                        <ellipse cx="60" cy="95" rx="18" ry="4.5" fill="#475569" />
+                        <line x1="60" y1="-22" x2="36" y2="-32" stroke="#cbd5e1" stroke-width="3" />
+                        <circle cx="32" cy="-34" r="7.5" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+
+                        <!-- Legs / Dark Jeans -->
+                        <rect x="-24" y="42" width="18" height="48" rx="6" fill="#0f172a" stroke="#1e293b" stroke-width="1.5" />
+                        <rect x="6" y="42" width="18" height="48" rx="6" fill="#0f172a" stroke="#1e293b" stroke-width="1.5" />
+                        <!-- Shoes -->
+                        <path d="M -28 86 Q -18 82 -4 90 L -28 94 Z" fill="#1e293b" />
+                        <path d="M 4 90 Q 18 82 28 86 L 28 94 Z" fill="#1e293b" />
+
+                        <!-- Arms -->
+                        <path d="M -34 -18 Q -54 4 -42 30" fill="none" stroke="#eab676" stroke-width="11" stroke-linecap="round" />
+                        <path d="M 34 -18 Q 52 -12 36 -30" fill="none" stroke="#eab676" stroke-width="11" stroke-linecap="round" />
+
+                        <!-- SHIRT (Physically Reactive Color!) -->
+                        <path id="singerShirt"
+                              d="M -36 -26 C -36 -34, 36 -34, 36 -26 L 44 2 L 26 8 L 28 48 L -28 48 L -26 8 L -44 2 Z"
+                              fill="#000000"
+                              stroke="#475569"
+                              stroke-width="2"
+                              class="shirt-color" />
+                        <!-- Shirt Center Collar Highlight -->
+                        <path d="M -12 -30 Q 0 -18 12 -30" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+
+                        <!-- Head & Hair -->
+                        <rect x="-7" y="-44" width="14" height="16" fill="#d9a066" />
+                        <circle cx="0" cy="-64" r="24" fill="#eab676" />
+                        <!-- Stylish Hair -->
+                        <path d="M -25 -66 C -26 -96, 26 -96, 25 -66 C 18 -78, -10 -78, -25 -66 Z" fill="#1e1b4b" />
+                        <!-- Sunglasses (Concert vibe) -->
+                        <rect x="-17" y="-68" width="14" height="9" rx="3" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.2" />
+                        <rect x="3" y="-68" width="14" height="9" rx="3" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.2" />
+                        <line x1="-3" y1="-64" x2="3" y2="-64" stroke="#cbd5e1" stroke-width="1.5" />
+                        <!-- Smile -->
+                        <path d="M -7 -51 Q 0 -45 7 -51" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" />
+                    </g>
+
+                    <!-- Invisible EM Overlay Badge (when IR or UV active) -->
+                    <g id="emOverlayBadge" opacity="0" transform="translate(22, 30)">
+                        <rect x="0" y="0" width="225" height="32" rx="8" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.5" />
+                        <text id="emOverlayText" x="112" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#e9d5ff">
+                            📡 โหมดคลื่น IR (ตามองไม่เห็น)
+                        </text>
+                    </g>
+
+                    <!-- On-Stage HUD Tag (Bottom Left/Right) -->
+                    <g transform="translate(18, 404)">
+                        <rect x="0" y="0" width="208" height="26" rx="6" fill="#0f172a" fill-opacity="0.88" stroke="#334155" />
+                        <text id="hudShirtLabel" x="104" y="17" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e2e8f0">
+                            เสื้อจริง: สีขาว | มองเห็น: สีดำ
+                        </text>
+                    </g>
+                    <g transform="translate(574, 404)">
+                        <rect x="0" y="0" width="208" height="26" rx="6" fill="#0f172a" fill-opacity="0.88" stroke="#334155" />
+                        <text id="hudSignLabel" x="104" y="17" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e2e8f0">
+                            ป้ายจริง: สีเขียว | สถานะ: กลืนหาย
+                        </text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- LIGHTING CONSOLE (BIG R - G - B SWITCHES + EM WAVE TOGGLE) -->
+            <div class="bg-slate-900/95 border border-slate-700 rounded-2xl p-4 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="font-cyber text-sm sm:text-base font-bold text-amber-300 flex items-center gap-2">
+                        <span>🎛️</span>
+                        <span>แผงสวิตช์ควบคุมไฟสปอตไลต์ (STAGE RGB CONSOLE)</span>
+                    </h2>
+                    <div id="liveFormulaPill" class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 font-cyber text-xs sm:text-sm font-bold text-slate-200">
+                        R(0) + G(0) + B(0) = <span class="text-slate-400">มืดสนิท (Black)</span>
+                    </div>
+                </div>
+
+                <!-- 3 Giant RGB Buttons -->
+                <div class="grid grid-cols-3 gap-3 mb-3">
+                    <button id="btnR" onclick="toggleLight('r')" class="rgb-switch rgb-switch-r border-2 rounded-2xl py-4 px-3 flex flex-col items-center justify-center gap-1 cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <span id="ledR" class="led-dot w-3 h-3 rounded-full bg-red-950 border border-red-400/40"></span>
+                            <span class="font-cyber text-2xl sm:text-3xl font-bold">R</span>
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold">แสงสีแดง (Red)</span>
+                        <span id="stateTextR" class="font-cyber text-[11px] opacity-80">OFF</span>
+                    </button>
+
+                    <button id="btnG" onclick="toggleLight('g')" class="rgb-switch rgb-switch-g border-2 rounded-2xl py-4 px-3 flex flex-col items-center justify-center gap-1 cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <span id="ledG" class="led-dot w-3 h-3 rounded-full bg-green-950 border border-green-400/40"></span>
+                            <span class="font-cyber text-2xl sm:text-3xl font-bold">G</span>
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold">แสงสีเขียว (Green)</span>
+                        <span id="stateTextG" class="font-cyber text-[11px] opacity-80">OFF</span>
+                    </button>
+
+                    <button id="btnB" onclick="toggleLight('b')" class="rgb-switch rgb-switch-b border-2 rounded-2xl py-4 px-3 flex flex-col items-center justify-center gap-1 cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <span id="ledB" class="led-dot w-3 h-3 rounded-full bg-blue-950 border border-blue-400/40"></span>
+                            <span class="font-cyber text-2xl sm:text-3xl font-bold">B</span>
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold">แสงสีน้ำเงิน (Blue)</span>
+                        <span id="stateTextB" class="font-cyber text-[11px] opacity-80">OFF</span>
+                    </button>
+                </div>
+
+                <!-- Special Invisible EM Waves Row (Chapter 7 Link) -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800">
+                    <span class="text-xs text-slate-400 font-semibold">คลื่นแม่เหล็กไฟฟ้าที่ตามองไม่เห็น (บทที่ 7):</span>
+                    <div class="flex items-center gap-2">
+                        <button id="btnIR" onclick="toggleEmWave('ir')" class="em-chip px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 text-rose-300 text-xs font-bold cursor-pointer transition">
+                            🌡️ รังสี IR (อินฟราเรด)
+                        </button>
+                        <button id="btnUV" onclick="toggleEmWave('uv')" class="em-chip px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 text-purple-300 text-xs font-bold cursor-pointer transition">
+                            ✨ รังสี UV (อัลตราไวโอเลต)
+                        </button>
+                        <button onclick="allLightsOff()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">
+                            ปิดไฟทั้งหมด
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- RIGHT: MISSION PANEL / SANDBOX CONTROLS (4 cols on desktop)   -->
+        <!-- ============================================================= -->
+        <aside class="lg:col-span-4 flex flex-col gap-3">
+
+            <!-- MISSION MODE PANEL -->
+            <div id="missionPanel" class="bg-slate-900/95 border-2 border-cyan-500/40 rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+                <!-- Stats Row -->
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+                    <div>
+                        <span class="text-[11px] font-cyber text-slate-400 uppercase block">MISSION</span>
+                        <span id="missionCounter" class="font-cyber text-lg font-bold text-cyan-300">01 / 10</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-[11px] font-cyber text-slate-400 uppercase block">SCORE / STREAK</span>
+                        <span class="font-cyber text-lg font-bold text-amber-300">
+                            <span id="scoreVal">0</span> <span class="text-xs text-emerald-400">(🔥<span id="streakVal">0</span>)</span>
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] font-cyber text-slate-400 uppercase block">TIMER</span>
+                        <span id="timerVal" class="font-cyber text-xl font-bold text-rose-400">45s</span>
+                    </div>
+                </div>
+
+                <!-- Timer Bar -->
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div id="timerBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-300" style="width: 100%;"></div>
+                </div>
+
+                <!-- Mission Prompt Card -->
+                <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="missionChapterBadge" class="px-2 py-0.5 rounded bg-blue-500/20 border border-blue-400/40 text-blue-300 text-[11px] font-bold">
+                            บทที่ 6: แสงสี
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button id="pauseBtn" onclick="togglePause()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer">
+                                ⏸ พัก
+                            </button>
+                            <button onclick="showHint()" class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-[11px] font-bold cursor-pointer">
+                                💡 คำใบ้
+                            </button>
+                        </div>
+                    </div>
+
+                    <h3 id="missionTitle" class="text-sm sm:text-base font-bold text-white leading-snug mb-2">
+                        กำลังโหลดภารกิจ...
+                    </h3>
+
+                    <div id="hintBox" class="hidden mt-2 p-2 rounded-lg bg-amber-950/60 border border-amber-500/40 text-xs text-amber-200"></div>
+                </div>
+
+                <!-- Verify / Next Controls -->
+                <button id="verifyBtn" onclick="verifyMission()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-cyber font-bold text-base sm:text-lg tracking-wide shadow-lg shadow-emerald-600/30 transition cursor-pointer">
+                    ⚡ ตรวจคำตอบ (VERIFY)
+                </button>
+
+                <!-- Feedback Explanation Box -->
+                <div id="feedbackBox" class="hidden rounded-xl p-3 text-xs sm:text-sm leading-relaxed border"></div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex items-center gap-2">
+                    <button id="nextMissionBtn" onclick="nextMission()" class="hidden flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-sm cursor-pointer">
+                        ด่านถัดไป ➜
+                    </button>
+                    <button onclick="skipMission()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-bold cursor-pointer">
+                        ข้ามด่าน
+                    </button>
+                    <button onclick="restartMissionMode()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-bold cursor-pointer">
+                        ↺ เริ่มใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- SANDBOX MODE PANEL (Hidden by default) -->
+            <div id="sandboxPanel" class="hidden bg-slate-900/95 border-2 border-fuchsia-500/40 rounded-2xl p-4 shadow-xl flex flex-col gap-4">
+                <div>
+                    <h3 class="font-cyber text-base font-bold text-fuchsia-300 mb-1">🎛️ โหมดห้องแล็บอิสระ (Sandbox)</h3>
+                    <p class="text-xs text-slate-300">ทดลองเปลี่ยนสีเสื้อนักร้องและป้ายข้อความลับ แล้วเปิด-ปิดไฟ R-G-B เพื่อสังเกตการสะท้อนและดูดกลืนแสงจริง</p>
+                </div>
+
+                <!-- Singer Shirt Picker -->
+                <div>
+                    <label class="block text-xs font-bold text-amber-300 mb-2">1. เลือกสีเสื้อจริงของนักร้อง:</label>
+                    <div id="shirtPicker" class="grid grid-cols-4 gap-1.5"></div>
+                </div>
+
+                <!-- Sign Color Picker -->
+                <div>
+                    <label class="block text-xs font-bold text-cyan-300 mb-2">2. เลือกสีป้ายข้อความลับ:</label>
+                    <div id="signPicker" class="grid grid-cols-3 gap-1.5"></div>
+                </div>
+
+                <!-- Physics Live Analysis -->
+                <div class="bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs space-y-1.5">
+                    <div class="font-bold text-emerald-300">📊 วิเคราะห์ฟิสิกส์สด:</div>
+                    <div id="sandboxExplainShirt" class="text-slate-200"></div>
+                    <div id="sandboxExplainSign" class="text-slate-200"></div>
+                </div>
+            </div>
+
+            <!-- Compact Cheat Reference Card -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1">
+                <div class="font-bold text-amber-300 mb-1">📌 คู่มือจำเร็ว (บทที่ 6 &amp; 7)</div>
+                <p>• <strong>R + G</strong> = เหลือง (Yellow) | <strong>R + B</strong> = ม่วงแดง (Magenta) | <strong>G + B</strong> = น้ำเงินเขียว (Cyan)</p>
+                <p>• <strong>R + G + B</strong> = แสงขาว (White) | วัตถุที่ไม่สะท้อนสีไฟเลยจะเห็นเป็น <strong>สีดำสนิท</strong></p>
+                <p>• สเปกตรัมแสงที่ตามองเห็น: <strong>แดง</strong> (ความยาวคลื่นยาวสุด/ความถี่ต่ำสุด) → <strong>น้ำเงิน/ม่วง</strong> (พลังงานสูงกว่า)</p>
+            </div>
+        </aside>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full bg-slate-950/95 border-t border-slate-800 py-2.5 px-4 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-xs sm:text-sm text-slate-400">
+            <span class="font-bold text-amber-300">จัดทำโดย คุณครูพี่น้องหนึ่ง สอนคณิต ฟิสิกส์</span>
+            <span>วิทยาศาสตร์กายภาพ ม.5 สายศิลป์ • บทที่ 6 (แสงสี) &amp; บทที่ 7 (คลื่นแม่เหล็กไฟฟ้า)</span>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. COLOR PHYSICS DATA
+        // =========================================================================
+        const COLOR_PROFILES = {
+            white:   { name: "สีขาว",           rgb: [1, 1, 1], swatch: "#ffffff", text: "#0f172a" },
+            red:     { name: "สีแดง",           rgb: [1, 0, 0], swatch: "#ef4444", text: "#ffffff" },
+            green:   { name: "สีเขียว",         rgb: [0, 1, 0], swatch: "#22c55e", text: "#052e16" },
+            blue:    { name: "สีน้ำเงิน",       rgb: [0, 0, 1], swatch: "#3b82f6", text: "#ffffff" },
+            yellow:  { name: "สีเหลือง (R+G)",  rgb: [1, 1, 0], swatch: "#facc15", text: "#422006" },
+            cyan:    { name: "สีฟ้า (Cyan)",    rgb: [0, 1, 1], swatch: "#06b6d4", text: "#083344" },
+            magenta: { name: "ม่วงแดง (Mag.)",  rgb: [1, 0, 1], swatch: "#ec4899", text: "#ffffff" },
+            black:   { name: "สีดำ",            rgb: [0, 0, 0], swatch: "#000000", text: "#ffffff" }
+        };
+
+        const SIGN_COLORS = ["green", "red", "blue", "yellow", "cyan", "magenta"];
+
+        function rgbKeyToName(r, g, b) {
+            const key = `${r}${g}${b}`;
+            const map = {
+                "000": { th: "สีดำสนิท", en: "Black", hex: "#000000" },
+                "100": { th: "สีแดง", en: "Red", hex: "#ff1e1e" },
+                "010": { th: "สีเขียว", en: "Green", hex: "#14e84c" },
+                "001": { th: "สีน้ำเงิน", en: "Blue", hex: "#1f6dff" },
+                "110": { th: "สีเหลือง", en: "Yellow", hex: "#ffe600" },
+                "101": { th: "สีม่วงแดง", en: "Magenta", hex: "#ff1eb4" },
+                "011": { th: "สีน้ำเงินเขียว", en: "Cyan", hex: "#00f0ff" },
+                "111": { th: "สีขาว", en: "White", hex: "#ffffff" }
+            };
+            return map[key] || map["000"];
+        }
+
+        // =========================================================================
+        // 2. 10 MISSIONS (CHAPTER 6 & CHAPTER 7)
+        // =========================================================================
+        const MISSIONS = [
+            {
+                id: 1,
+                chapter: "บทที่ 6: แสงสี",
+                prompt: "จงเปิดสปอตไลต์ 2 ดวงผสมกัน เพื่อให้เสื้อสีขาวกลายเป็น <b>สีม่วงแดง (Magenta)</b> และทำให้ตัวอักษรสีเขียวบนฉากหายไปกลืนกับพื้นหลัง!",
+                shirt: "white",
+                signColor: "green",
+                signText: "GREEN SECRET",
+                hint: "ม่วงแดง (Magenta) เกิดจากการผสมแสงสีแดงกับสีน้ำเงิน โดยไม่เปิดสีเขียว",
+                check: (s) => s.r === 1 && s.g === 0 && s.b === 1 && s.em === null,
+                explain: "แสงสีแดง (R) + แสงสีน้ำเงิน (B) = แสงสีม่วงแดง (Magenta) เสื้อสีขาวสะท้อนได้ทั้งคู่จึงเห็นเป็นสีม่วงแดง ส่วนตัวอักษรสีเขียวไม่มีแสงสีเขียวตกกระทบจึงดูดกลืนหมดและหายไปกลืนกับฉากหลังสีดำ!"
+            },
+            {
+                id: 2,
+                chapter: "บทที่ 6: แสงสี",
+                prompt: "ทำให้เสื้อสีขาวกลายเป็น <b>สีเหลือง (Yellow)</b> และทำให้ตัวอักษรสีน้ำเงินบนฉากหายไป!",
+                shirt: "white",
+                signColor: "blue",
+                signText: "BLUE CODE",
+                hint: "แสงสีเหลืองเกิดจาก R + G (ปิด B เพื่อไม่ให้ตัวอักษรสีน้ำเงินสะท้อนแสง)",
+                check: (s) => s.r === 1 && s.g === 1 && s.b === 0 && s.em === null,
+                explain: "แสงสีแดง (R) + แสงสีเขียว (G) = แสงสีเหลือง (Yellow) และเพราะไม่มีแสงสีน้ำเงิน ตัวอักษรสีน้ำเงินจึงกลายเป็นสีดำกลืนหายไป"
+            },
+            {
+                id: 3,
+                chapter: "บทที่ 6: แสงสี",
+                prompt: "ทำให้เสื้อสีขาวกลายเป็น <b>สีน้ำเงินเขียว (Cyan)</b> และทำให้ตัวอักษรสีแดงหายไป!",
+                shirt: "white",
+                signColor: "red",
+                signText: "RED ALERT",
+                hint: "Cyan = เขียว (G) + น้ำเงิน (B)",
+                check: (s) => s.r === 0 && s.g === 1 && s.b === 1 && s.em === null,
+                explain: "แสงสีเขียว (G) + แสงสีน้ำเงิน (B) ผสมกันได้แสงสีน้ำเงินเขียว (Cyan) เมื่อไม่มีแสงสีแดง ตัวอักษรสีแดงจึงไม่สะท้อนแสงและหายไป"
+            },
+            {
+                id: 4,
+                chapter: "บทที่ 6: แสงสี",
+                prompt: "นักร้องใส่ <b>เสื้อสีเหลือง (สะท้อน R+G)</b> จงเปิดไฟให้เห็นเสื้อเป็น <b>สีแดง</b> เพียงสีเดียว!",
+                shirt: "yellow",
+                signColor: "green",
+                signText: "NO GREEN",
+                hint: "เปิดเฉพาะไฟสีที่ต้องการให้เสื้อสีเหลืองสะท้อนออกมา",
+                check: (s) => s.r === 1 && s.g === 0 && s.b === 0 && s.em === null,
+                explain: "เสื้อสีเหลืองสะท้อนได้ทั้งแดงและเขียว เมื่อเปิดไฟสีแดง (R) เพียงอย่างเดียว เสื้อจึงสะท้อนแค่แสงสีแดงออกมา ทำให้เห็นเป็นสีแดง!"
+            },
+            {
+                id: 5,
+                chapter: "บทที่ 6: แสงสี",
+                prompt: "นักร้องใส่ <b>เสื้อสีน้ำเงิน</b> จงเปิดไฟสปอตไลต์ (อย่างน้อย 1 ดวง) ที่ทำให้เสื้อสีน้ำเงินดูกลายเป็น <b>สีดำสนิท!</b>",
+                shirt: "blue",
+                signColor: "blue",
+                signText: "HIDE ME",
+                hint: "อย่าเปิดแสงสีน้ำเงิน (B)! เลือกเปิด R, G หรือ R+G แทน",
+                check: (s) => s.b === 0 && (s.r === 1 || s.g === 1) && s.em === null,
+                explain: "วัตถุสีน้ำเงินสะท้อนเฉพาะแสงสีน้ำเงิน เมื่อเราส่องด้วยแสงสีแดง (R) หรือสีเขียว (G) หรือเหลือง (R+G) วัตถุจะดูดกลืนหมด ไม่มีแสงสะท้อนเข้าตา จึงเห็นเป็นสีดำสนิท!"
+            },
+            {
+                id: 6,
+                chapter: "บทที่ 6: แสงสี",
+                prompt: "ช่วงเปิดตัวนักร้อง! จงเปิดไฟให้เวทีสว่างเป็น <b>แสงสีขาว (White)</b> เพื่อให้เสื้อสีขาวและป้ายสีทุกสีแสดงสีแท้จริงได้!",
+                shirt: "white",
+                signColor: "yellow",
+                signText: "SHOWTIME!",
+                hint: "แสงสีขาวเกิดจากการรวมแม่สีแสงครบทั้ง 3 สี",
+                check: (s) => s.r === 1 && s.g === 1 && s.b === 1 && s.em === null,
+                explain: "การผสมแสงสีแบบบวก (Additive Mixing): R + G + B รวมกันในสัดส่วนที่เท่ากันจะได้แสงสีขาว (White)"
+            },
+            {
+                id: 7,
+                chapter: "บทที่ 7: คลื่นแม่เหล็กไฟฟ้า",
+                prompt: "จงเปิดไฟที่มี <b>ความยาวคลื่นยาวที่สุด / ความถี่ต่ำที่สุด</b> ในแม่สีแสง RGB!",
+                shirt: "red",
+                signColor: "red",
+                signText: "LOW FREQ",
+                hint: "เรียงจากความยาวคลื่นยาว → สั้น: แดง → เขียว → น้ำเงิน → ม่วง",
+                check: (s) => s.r === 1 && s.g === 0 && s.b === 0 && s.em === null,
+                explain: "ในสเปกตรัมแสงที่ตามองเห็น แสงสีแดง (Red) มีความยาวคลื่นยาวที่สุดและมีความถี่ต่ำที่สุด"
+            },
+            {
+                id: 8,
+                chapter: "บทที่ 7: คลื่นแม่เหล็กไฟฟ้า",
+                prompt: "จงเปิดไฟที่มี <b>พลังงานสูงสุด / ความถี่สูงสุด</b> ในแม่สีแสง RGB!",
+                shirt: "blue",
+                signColor: "blue",
+                signText: "HIGH ENERGY",
+                hint: "พลังงานแปรผันตรงกับความถี่ (สีไหนใกล้ฝั่งสีม่วง/UV มากที่สุด?)",
+                check: (s) => s.r === 0 && s.g === 0 && s.b === 1 && s.em === null,
+                explain: "แสงสีน้ำเงิน (Blue) อยู่ใกล้ฝั่งสีม่วงมากที่สุดในบรรดา RGB จึงมีความถี่และพลังงานสูงสุด"
+            },
+            {
+                id: 9,
+                chapter: "บทที่ 6: แสงสี",
+                prompt: "นักร้องใส่ <b>เสื้อสีม่วงแดง (Magenta = R+B)</b> จงเปิดไฟให้เสื้อดูเปลี่ยนเป็น <b>สีน้ำเงิน</b>!",
+                shirt: "magenta",
+                signColor: "red",
+                signText: "ONLY BLUE",
+                hint: "ปิดสีแดง (R) แล้วเปิดเฉพาะสีที่อยากให้เสื้อม่วงแดงสะท้อน",
+                check: (s) => s.r === 0 && s.g === 0 && s.b === 1 && s.em === null,
+                explain: "เสื้อสีม่วงแดงสะท้อนแสงแดงและแสงน้ำเงิน เมื่อฉายแสงสีน้ำเงิน (B) เพียงอย่างเดียว เสื้อจึงสะท้อนแค่แสงสีน้ำเงินเข้าตา"
+            },
+            {
+                id: 10,
+                chapter: "บทที่ 7: คลื่นแม่เหล็กไฟฟ้า",
+                prompt: "ปิดไฟแสงที่ตามองเห็น (R, G, B) ทั้งหมด แล้วเปิด <b>คลื่นที่ตามองไม่เห็น (IR หรือ UV)</b> เพื่อสาธิตสเปกตรัมนอกช่วงแสงขาว!",
+                shirt: "white",
+                signColor: "cyan",
+                signText: "INVISIBLE EM",
+                hint: "ปิด R, G, B ให้เป็น OFF ทั้งหมด แล้วกดปุ่มรังสี IR หรือรังสี UV ด้านล่าง",
+                check: (s) => s.r === 0 && s.g === 0 && s.b === 0 && (s.em === "ir" || s.em === "uv"),
+                explain: "รังสีอินฟราเรด (IR) และอัลตราไวโอเลต (UV) เป็นคลื่นแม่เหล็กไฟฟ้าที่อยู่นอกช่วงแสงที่ตามองเห็น จึงไม่สามารถใช้ส่องให้เกิดสีบนเวทีเหมือนแสง RGB ได้"
+            }
+        ];
+
+        // =========================================================================
+        // 3. WEB AUDIO API SOUND SYNTH
+        // =========================================================================
+        let audioCtx = null;
+        let soundOn = true;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq, dur = 0.08, type = 'sine', vol = 0.14) {
+            if (!soundOn) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('soundIcon').textContent = soundOn ? '🔊' : '🔇';
+            document.getElementById('soundText').textContent = soundOn ? 'เสียง' : 'ปิดเสียง';
+            document.getElementById('soundBtn').classList.toggle('text-emerald-400', soundOn);
+            document.getElementById('soundBtn').classList.toggle('text-slate-400', !soundOn);
+        }
+
+        // =========================================================================
+        // 4. APPLICATION STATE
+        // =========================================================================
+        let state = {
+            mode: 'mission',       // 'mission' | 'sandbox'
+            r: 0, g: 0, b: 0,
+            em: null,              // null | 'ir' | 'uv'
+            shirt: 'white',
+            signColor: 'green',
+            signText: 'PHYSICS ROCK!',
+            missionIdx: 0,
+            score: 0,
+            streak: 0,
+            timeLeft: 45,
+            paused: false,
+            answered: false,
+            timerId: null
+        };
+
+        // =========================================================================
+        // 5. CORE PHYSICS RENDERING
+        // =========================================================================
+        function updateStageVisuals() {
+            const { r, g, b, em, shirt, signColor, signText } = state;
+
+            // Update Light Cones & Bulbs
+            document.getElementById('beamPolygonR').setAttribute('opacity', r ? '1' : '0');
+            document.getElementById('beamPolygonG').setAttribute('opacity', g ? '1' : '0');
+            document.getElementById('beamPolygonB').setAttribute('opacity', b ? '1' : '0');
+            document.getElementById('beamPolygonIR').setAttribute('opacity', em === 'ir' ? '1' : '0');
+            document.getElementById('beamPolygonUV').setAttribute('opacity', em === 'uv' ? '1' : '0');
+
+            document.getElementById('lampBulbR').setAttribute('fill', r ? '#ff2a2a' : '#331111');
+            document.getElementById('lampBulbG').setAttribute('fill', g ? '#22ff55' : '#113311');
+            document.getElementById('lampBulbB').setAttribute('fill', b ? '#2f7bff' : '#112244');
+
+            // Update Stage Floor Light Pool
+            const beamMix = rgbKeyToName(r, g, b);
+            document.getElementById('stageLightPool').setAttribute('fill', beamMix.hex);
+
+            // Physical Reflection on SHIRT: Perceived = Object RGB AND Light RGB
+            const sObj = COLOR_PROFILES[shirt] || COLOR_PROFILES.white;
+            const sPerceived = rgbKeyToName(sObj.rgb[0] & r, sObj.rgb[1] & g, sObj.rgb[2] & b);
+            document.getElementById('singerShirt').setAttribute('fill', sPerceived.hex);
+
+            // Physical Reflection on SECRET SIGN
+            const signObj = COLOR_PROFILES[signColor] || COLOR_PROFILES.green;
+            const signPerceived = rgbKeyToName(signObj.rgb[0] & r, signObj.rgb[1] & g, signObj.rgb[2] & b);
+            const signEl = document.getElementById('signDisplayText');
+            signEl.textContent = signText;
+            signEl.setAttribute('fill', signPerceived.hex);
+            signEl.setAttribute('filter', (signPerceived.hex !== '#000000') ? 'url(#neonGlow)' : '');
+
+            // EM Wave Badge
+            const emBadge = document.getElementById('emOverlayBadge');
+            const emText = document.getElementById('emOverlayText');
+            if (em === 'ir') {
+                emBadge.setAttribute('opacity', '1');
+                emText.textContent = '🌡️ โหมดรังสี IR (ตามองไม่เห็น)';
+            } else if (em === 'uv') {
+                emBadge.setAttribute('opacity', '1');
+                emText.textContent = '✨ โหมดรังสี UV (ตามองไม่เห็น)';
+            } else {
+                emBadge.setAttribute('opacity', '0');
+            }
+
+            // On-Stage HUD labels
+            document.getElementById('hudShirtLabel').textContent = `เสื้อจริง: ${sObj.name} | มองเห็น: ${sPerceived.th}`;
+            const isHidden = signPerceived.hex === '#000000';
+            document.getElementById('hudSignLabel').textContent = `ป้ายจริง: ${signObj.name} | ${isHidden ? 'กลืนหาย (ดำ)' : signPerceived.th}`;
+
+            // Console Buttons State
+            ['r', 'g', 'b'].forEach(ch => {
+                const isOn = state[ch] === 1;
+                const upper = ch.toUpperCase();
+                document.getElementById('btn' + upper).classList.toggle('active', isOn);
+                document.getElementById('stateText' + upper).textContent = isOn ? 'ON' : 'OFF';
+                const led = document.getElementById('led' + upper);
+                if (ch === 'r') led.className = isOn ? 'led-dot w-3 h-3 rounded-full bg-white shadow-[0_0_10px_#fff]' : 'led-dot w-3 h-3 rounded-full bg-red-950 border border-red-400/40';
+                if (ch === 'g') led.className = isOn ? 'led-dot w-3 h-3 rounded-full bg-white shadow-[0_0_10px_#fff]' : 'led-dot w-3 h-3 rounded-full bg-green-950 border border-green-400/40';
+                if (ch === 'b') led.className = isOn ? 'led-dot w-3 h-3 rounded-full bg-white shadow-[0_0_10px_#fff]' : 'led-dot w-3 h-3 rounded-full bg-blue-950 border border-blue-400/40';
+            });
+
+            document.getElementById('btnIR').classList.toggle('active', em === 'ir');
+            document.getElementById('btnUV').classList.toggle('active', em === 'uv');
+
+            // Formula Bar
+            let formulaHtml = `R(${r}) + G(${g}) + B(${b}) = <span style="color:${beamMix.hex === '#000000' ? '#94a3b8' : beamMix.hex}">${beamMix.th} (${beamMix.en})</span>`;
+            if (em === 'ir') formulaHtml += ` + <span class="text-rose-300">IR</span>`;
+            if (em === 'uv') formulaHtml += ` + <span class="text-purple-300">UV</span>`;
+            document.getElementById('liveFormulaPill').innerHTML = formulaHtml;
+
+            // Sandbox Explanations
+            if (state.mode === 'sandbox') {
+                document.getElementById('sandboxExplainShirt').innerHTML =
+                    `• <strong>เสื้อจริง ${sObj.name}</strong> โดนแสง <strong>${beamMix.th}</strong> → สะท้อนออกมาเป็น <strong class="text-amber-300">${sPerceived.th}</strong>`;
+                document.getElementById('sandboxExplainSign').innerHTML =
+                    `• <strong>ป้ายจริง ${signObj.name}</strong> → ${isHidden ? '<strong class="text-rose-400">ดูดกลืนแสงหมด มองไม่เห็น (กลืนกับพื้นดำ)</strong>' : `<strong class="text-emerald-300">สะท้อนสว่างเป็น ${signPerceived.th}</strong>`}`;
+            }
+        }
+
+        function toggleLight(ch) {
+            state[ch] = state[ch] ? 0 : 1;
+            const freqs = { r: 330, g: 440, b: 554.37 };
+            playTone(state[ch] ? freqs[ch] : 220, 0.08, 'triangle', 0.14);
+            updateStageVisuals();
+        }
+
+        function toggleEmWave(wave) {
+            state.em = state.em === wave ? null : wave;
+            playTone(state.em ? 660 : 240, 0.1, 'sine', 0.12);
+            updateStageVisuals();
+        }
+
+        function allLightsOff() {
+            state.r = 0; state.g = 0; state.b = 0; state.em = null;
+            playTone(180, 0.08, 'sine', 0.12);
+            updateStageVisuals();
+        }
+
+        // =========================================================================
+        // 6. MODE SWITCHING & MISSION LOGIC
+        // =========================================================================
+        function switchMode(mode) {
+            state.mode = mode;
+            const tabM = document.getElementById('tabMission');
+            const tabS = document.getElementById('tabSandbox');
+            const panelM = document.getElementById('missionPanel');
+            const panelS = document.getElementById('sandboxPanel');
+
+            if (mode === 'mission') {
+                tabM.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow transition cursor-pointer';
+                tabS.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer';
+                panelM.classList.remove('hidden');
+                panelS.classList.add('hidden');
+                loadMission(state.missionIdx);
+            } else {
+                tabS.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow transition cursor-pointer';
+                tabM.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer';
+                panelS.classList.remove('hidden');
+                panelM.classList.add('hidden');
+                stopTimer();
+                state.signText = 'PHYSICS ROCK!';
+                updateStageVisuals();
+            }
+        }
+
+        function loadMission(idx) {
+            if (idx >= MISSIONS.length) idx = 0;
+            state.missionIdx = idx;
+            const m = MISSIONS[idx];
+            state.shirt = m.shirt;
+            state.signColor = m.signColor;
+            state.signText = m.signText;
+            state.r = 0; state.g = 0; state.b = 0; state.em = null;
+            state.answered = false;
+            state.paused = false;
+            state.timeLeft = 45;
+
+            document.getElementById('missionCounter').textContent = `${String(idx + 1).padStart(2, '0')} / ${MISSIONS.length}`;
+            document.getElementById('missionChapterBadge').textContent = m.chapter;
+            document.getElementById('missionTitle').innerHTML = m.prompt;
+            document.getElementById('hintBox').classList.add('hidden');
+            document.getElementById('feedbackBox').classList.add('hidden');
+            document.getElementById('nextMissionBtn').classList.add('hidden');
+            document.getElementById('verifyBtn').classList.remove('hidden');
+            document.getElementById('pauseBtn').textContent = '⏸ พัก';
+
+            updateStageVisuals();
+            startTimer();
+        }
+
+        function startTimer() {
+            stopTimer();
+            updateTimerUI();
+            state.timerId = setInterval(() => {
+                if (state.paused || state.answered || state.mode !== 'mission') return;
+                state.timeLeft--;
+                updateTimerUI();
+                if (state.timeLeft <= 0) {
+                    stopTimer();
+                    handleMissionFail('หมดเวลา! ลองดูคำอธิบายด้านล่างแล้วกดด่านถัดไปครับ');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (state.timerId) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+        }
+
+        function updateTimerUI() {
+            document.getElementById('timerVal').textContent = `${Math.max(0, state.timeLeft)}s`;
+            const pct = Math.max(0, (state.timeLeft / 45) * 100);
+            document.getElementById('timerBar').style.width = `${pct}%`;
+        }
+
+        function togglePause() {
+            state.paused = !state.paused;
+            document.getElementById('pauseBtn').textContent = state.paused ? '▶ เล่นต่อ' : '⏸ พัก';
+        }
+
+        function showHint() {
+            const m = MISSIONS[state.missionIdx];
+            const hb = document.getElementById('hintBox');
+            hb.textContent = `💡 คำใบ้: ${m.hint}`;
+            hb.classList.remove('hidden');
+            playTone(587.33, 0.08, 'sine', 0.12);
+        }
+
+        function verifyMission() {
+            if (state.answered) return;
+            const m = MISSIONS[state.missionIdx];
+            const ok = m.check(state);
+            const fb = document.getElementById('feedbackBox');
+
+            if (ok) {
+                state.answered = true;
+                stopTimer();
+                state.streak++;
+                const bonus = state.timeLeft * 2;
+                state.score += 100 + bonus;
+                document.getElementById('scoreVal').textContent = state.score;
+                document.getElementById('streakVal').textContent = state.streak;
+
+                playTone(523.25, 0.1, 'triangle', 0.16);
+                setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.18), 90);
+                setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.2), 180);
+
+                fb.className = 'rounded-xl p-3 text-xs sm:text-sm leading-relaxed border bg-emerald-950/90 border-emerald-500 text-emerald-100';
+                fb.innerHTML = `<strong>✅ ถูกต้อง! (+${100 + bonus} คะแนน)</strong><br>${m.explain}`;
+                fb.classList.remove('hidden');
+
+                document.getElementById('verifyBtn').classList.add('hidden');
+                const nextBtn = document.getElementById('nextMissionBtn');
+                nextBtn.textContent = state.missionIdx < MISSIONS.length - 1 ? 'ด่านถัดไป ➜' : '🔄 เล่นใหม่อีกรอบ (ครบ 10 ด่านแล้ว!)';
+                nextBtn.classList.remove('hidden');
+            } else {
+                handleMissionWrong();
+            }
+        }
+
+        function handleMissionWrong() {
+            state.streak = 0;
+            document.getElementById('streakVal').textContent = 0;
+            playTone(170, 0.24, 'sawtooth', 0.16);
+
+            const frame = document.getElementById('stageFrame');
+            frame.classList.remove('shake-it');
+            void frame.offsetWidth;
+            frame.classList.add('shake-it');
+
+            const fb = document.getElementById('feedbackBox');
+            fb.className = 'rounded-xl p-3 text-xs sm:text-sm leading-relaxed border bg-rose-950/90 border-rose-500 text-rose-100';
+            fb.innerHTML = `<strong>❌ ยังไม่ตรงเงื่อนไข!</strong> ลองสังเกตสีเสื้อและป้ายข้อความบนเวที แล้วปรับสวิตช์ R-G-B ใหม่ดูนะครับ`;
+            fb.classList.remove('hidden');
+        }
+
+        function handleMissionFail(msg) {
+            state.answered = true;
+            state.streak = 0;
+            document.getElementById('streakVal').textContent = 0;
+            playTone(140, 0.35, 'sawtooth', 0.18);
+
+            const m = MISSIONS[state.missionIdx];
+            const fb = document.getElementById('feedbackBox');
+            fb.className = 'rounded-xl p-3 text-xs sm:text-sm leading-relaxed border bg-rose-950/90 border-rose-500 text-rose-100';
+            fb.innerHTML = `<strong>⏱️ ${msg}</strong><br>${m.explain}`;
+            fb.classList.remove('hidden');
+
+            document.getElementById('verifyBtn').classList.add('hidden');
+            document.getElementById('nextMissionBtn').classList.remove('hidden');
+        }
+
+        function nextMission() {
+            if (state.missionIdx >= MISSIONS.length - 1) {
+                restartMissionMode();
+            } else {
+                loadMission(state.missionIdx + 1);
+            }
+        }
+
+        function skipMission() {
+            loadMission((state.missionIdx + 1) % MISSIONS.length);
+        }
+
+        function restartMissionMode() {
+            state.score = 0;
+            state.streak = 0;
+            document.getElementById('scoreVal').textContent = 0;
+            document.getElementById('streakVal').textContent = 0;
+            loadMission(0);
+        }
+
+        // =========================================================================
+        // 7. SANDBOX PICKERS
+        // =========================================================================
+        function buildSandboxPickers() {
+            const shirtWrap = document.getElementById('shirtPicker');
+            Object.keys(COLOR_PROFILES).forEach(key => {
+                const p = COLOR_PROFILES[key];
+                const btn = document.createElement('button');
+                btn.className = 'py-1.5 px-1 rounded-lg border border-slate-600 text-[11px] font-bold cursor-pointer transition hover:scale-105';
+                btn.style.backgroundColor = p.swatch;
+                btn.style.color = p.text;
+                btn.textContent = p.name.split(' ')[0];
+                btn.onclick = () => {
+                    state.shirt = key;
+                    playTone(480, 0.05, 'sine', 0.1);
+                    updateStageVisuals();
+                };
+                shirtWrap.appendChild(btn);
+            });
+
+            const signWrap = document.getElementById('signPicker');
+            SIGN_COLORS.forEach(key => {
+                const p = COLOR_PROFILES[key];
+                const btn = document.createElement('button');
+                btn.className = 'py-1.5 px-1 rounded-lg border border-slate-600 text-[11px] font-bold cursor-pointer transition hover:scale-105';
+                btn.style.backgroundColor = p.swatch;
+                btn.style.color = p.text;
+                btn.textContent = p.name.split(' ')[0];
+                btn.onclick = () => {
+                    state.signColor = key;
+                    playTone(520, 0.05, 'sine', 0.1);
+                    updateStageVisuals();
+                };
+                signWrap.appendChild(btn);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            buildSandboxPickers();
+            loadMission(0);
+        });
+    </script>
+</body>
+</html>
