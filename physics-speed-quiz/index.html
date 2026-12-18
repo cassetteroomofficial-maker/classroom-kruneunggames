@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHYSICS BLITZ: สสวท. SPEED TEST</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --theme-primary: #f59e0b;
+      --theme-secondary: #ea580c;
+      --theme-glow: rgba(245, 158, 11, 0.35);
+      --theme-bg-accent: #451a03;
+    }
+
+    body[data-theme="primary"] {
+      --theme-primary: #fbbf24;
+      --theme-secondary: #f97316;
+      --theme-glow: rgba(251, 191, 36, 0.35);
+      --theme-bg-accent: #431407;
+    }
+
+    body[data-theme="lower_sec"] {
+      --theme-primary: #34d399;
+      --theme-secondary: #06b6d4;
+      --theme-glow: rgba(52, 211, 153, 0.35);
+      --theme-bg-accent: #042f2e;
+    }
+
+    body[data-theme="upper_sec"] {
+      --theme-primary: #c084fc;
+      --theme-secondary: #ec4899;
+      --theme-glow: rgba(192, 132, 252, 0.38);
+      --theme-bg-accent: #2e1065;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 15% 15%, var(--theme-bg-accent) 0%, #13112b 45%, #090b16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      transition: background 0.5s ease;
+    }
+
+    .font-display {
+      font-family: 'Chakra Petch', 'Sarabun', sans-serif;
+    }
+
+    /* Background Canvas */
+    #bgParticleCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bgParticleCanvas { z-index: 0; }
+    #confettiCanvas { z-index: 60; }
+
+    /* Arcade Glass Panel */
+    .arcade-panel {
+      background: rgba(19, 24, 48, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 35px var(--theme-glow);
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    /* Crisp White Question Flashcard for Ultra High Readability */
+    .question-flashcard {
+      background: linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%);
+      color: #0f172a;
+      border: 4px solid var(--theme-primary);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5), 0 0 40px var(--theme-glow);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.4s ease;
+    }
+
+    .card-bounce {
+      animation: cardBounceIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardBounceIn {
+      0% { opacity: 0.4; transform: scale(0.95) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); color: #f87171; }
+      50% { transform: scale(1.1); color: #ef4444; }
+    }
+    .timer-urgent {
+      animation: pulseUrgent 0.55s infinite;
+    }
+
+    @keyframes comboPop {
+      0% { transform: scale(0.7) rotate(-6deg); }
+      60% { transform: scale(1.18) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .combo-animate {
+      animation: comboPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 3D Arcade Tactile Buttons */
+    .btn-arcade {
+      position: relative;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn-arcade:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+    .btn-arcade:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    .btn-start-glow {
+      background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-secondary) 100%);
+      color: #090d16;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 12px 30px var(--theme-glow);
+    }
+
+    .btn-correct-3d {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 6px 0 #064e3b, 0 14px 28px rgba(16, 185, 129, 0.35);
+    }
+    .btn-correct-3d:active {
+      box-shadow: 0 2px 0 #064e3b, 0 6px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-skip-3d {
+      background: linear-gradient(135deg, #f97316 0%, #e11d48 100%);
+      box-shadow: 0 6px 0 #881337, 0 14px 28px rgba(244, 63, 94, 0.32);
+    }
+    .btn-skip-3d:active {
+      box-shadow: 0 2px 0 #881337, 0 6px 14px rgba(244, 63, 94, 0.32);
+    }
+
+    /* Fallback Layout Helpers in case CDN is slow */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+  </style>
+</head>
+<body data-theme="primary">
+
+  <!-- Animated Physics Background & Confetti Canvas -->
+  <canvas id="bgParticleCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Top Navigation Header -->
+  <header class="relative z-30 w-full border-b border-white/10 bg-slate-950/75 backdrop-blur-md sticky top-0">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div id="brandLogoBox" class="w-11 h-11 rounded-2xl flex items-center justify-center text-slate-950 font-display font-bold text-2xl shadow-lg transition-all" style="background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary));">
+          ⚡
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-lg sm:text-2xl tracking-wide text-white leading-none">
+              PHYSICS BLITZ
+            </h1>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-display font-bold bg-white/15 text-amber-300 border border-white/20">
+              สสวท. SPEED TEST
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">เกมโชว์ประลองความเร็วฟิสิกส์หน้าชั้นเรียน (ป.4–ม.6)</p>
+        </div>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnOpenBank" type="button" class="btn-arcade px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 flex items-center gap-1.5">
+          <span>📚</span>
+          <span>คลังโจทย์ 165 ข้อ</span>
+        </button>
+
+        <button id="btnOpenImport" type="button" class="btn-arcade px-3.5 py-2 rounded-xl text-xs font-bold bg-fuchsia-500/25 hover:bg-fuchsia-500/35 border border-fuchsia-400/40 text-fuchsia-200 flex items-center gap-1.5">
+          <span>📥</span>
+          <span>นำเข้าโจทย์</span>
+        </button>
+
+        <button id="btnOpenSync" type="button" class="btn-arcade px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 flex items-center gap-1.5">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="syncBadgeText">โหมดเครื่องเดียว</span>
+        </button>
+
+        <button id="btnToggleMute" type="button" class="btn-arcade px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200">
+          🔊 เสียงเปิด
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Interactive Stage -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 py-6 flex flex-col justify-center">
+
+    <!-- ==========================================
+         SCREEN 1: LOBBY & SETUP
+         ========================================== -->
+    <section id="screenSetup" class="arcade-panel rounded-3xl p-5 sm:p-8 card-bounce">
+      <!-- Lobby Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/15">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow">
+              🏆 CLASSROOM ARCADE QUIZ
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              ✓ ตรงตามหลักสูตร สสวท. 100%
+            </span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            เลือกระดับชั้นและบทเรียนที่ต้องการดวล!
+          </h2>
+          <p class="text-sm text-slate-300 mt-1">กดเลือกหมวดหมู่ด้านล่างแล้วกดปุ่ม <strong class="text-amber-300">"เริ่มเกม SPEED TEST"</strong> เพื่อทดลองเล่นทันที</p>
+        </div>
+
+        <div class="bg-slate-950/60 border border-white/15 px-5 py-3 rounded-2xl text-center shrink-0">
+          <div class="text-xs text-slate-400 font-bold">คลังข้อสอบในระบบ</div>
+          <div id="totalBankCount" class="font-display text-3xl font-bold text-amber-400">165 ข้อ</div>
+        </div>
+      </div>
+
+      <!-- Step 1: Grade Level Cards with Vibrant Distinct Themes -->
+      <div class="mt-6">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-3">
+          1. เลือกระดับชั้น (เปลี่ยนธีมสีอัตโนมัติตามช่วงชั้น)
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5" id="levelSelector">
+          <!-- Primary -->
+          <button type="button" data-level="primary" class="level-btn btn-arcade p-4 rounded-2xl border-2 text-left flex items-center justify-between bg-gradient-to-br from-amber-500/30 to-orange-600/30 border-amber-400 shadow-lg">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-400 text-slate-950 mb-1">LEVEL 1 • SUNSET GOLD</span>
+              <div class="font-display font-bold text-lg sm:text-xl text-white">ประถมศึกษา (ป.4–ป.6)</div>
+              <div class="text-xs text-amber-100/80 mt-0.5">แรง เสียง แสง วงจรไฟฟ้าอย่างง่าย</div>
+            </div>
+            <span class="text-3xl drop-shadow">🎈</span>
+          </button>
+
+          <!-- Lower Secondary -->
+          <button type="button" data-level="lower_sec" class="level-btn btn-arcade p-4 rounded-2xl border-2 text-left flex items-center justify-between bg-slate-900/50 border-white/15 hover:border-emerald-400/60">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-400 text-slate-950 mb-1">LEVEL 2 • EMERALD WAVE</span>
+              <div class="font-display font-bold text-lg sm:text-xl text-white">มัธยมต้น (ม.1–ม.3)</div>
+              <div class="text-xs text-emerald-100/80 mt-0.5">ความร้อน การเคลื่อนที่ งานพลังงาน ไฟฟ้า แสง</div>
+            </div>
+            <span class="text-3xl drop-shadow">🔭</span>
+          </button>
+
+          <!-- Upper Secondary -->
+          <button type="button" data-level="upper_sec" class="level-btn btn-arcade p-4 rounded-2xl border-2 text-left flex items-center justify-between bg-slate-900/50 border-white/15 hover:border-fuchsia-400/60">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-fuchsia-400 text-slate-950 mb-1">LEVEL 3 • COSMIC NEON</span>
+              <div class="font-display font-bold text-lg sm:text-xl text-white">มัธยมปลาย (ม.4–ม.6)</div>
+              <div class="text-xs text-fuchsia-100/80 mt-0.5">กลศาสตร์ คลื่น ไฟฟ้าแม่เหล็ก ฟิสิกส์ยุคใหม่</div>
+            </div>
+            <span class="text-3xl drop-shadow">⚛️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Topic Selection -->
+      <div class="mt-6">
+        <div class="flex items-center justify-between mb-3">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            2. เลือกบทเรียน / หน่วยการเรียนรู้ สสวท.
+          </label>
+          <span id="selectedTopicCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-amber-300 border border-white/15">
+            พร้อมเล่น 45 ข้อ
+          </span>
+        </div>
+        <div id="topicGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Step 3-5: Match Settings -->
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-white/15">
+        <!-- Question Count -->
+        <div class="bg-slate-950/55 p-4 rounded-2xl border border-white/10">
+          <label class="block text-xs font-extrabold text-slate-300 mb-2.5">3. จำนวนข้อต่อรอบ</label>
+          <div class="grid grid-cols-4 gap-2" id="qCountGroup">
+            <button type="button" data-qcount="5" class="qcount-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-slate-800 text-slate-300">5 ข้อ</button>
+            <button type="button" data-qcount="10" class="qcount-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-amber-400 text-slate-950 shadow">10 ข้อ</button>
+            <button type="button" data-qcount="15" class="qcount-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-slate-800 text-slate-300">15 ข้อ</button>
+            <button type="button" data-qcount="20" class="qcount-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-slate-800 text-slate-300">20 ข้อ</button>
+          </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="bg-slate-950/55 p-4 rounded-2xl border border-white/10">
+          <label class="block text-xs font-extrabold text-slate-300 mb-2.5">4. เวลาจับถอยหลัง</label>
+          <div class="grid grid-cols-4 gap-2" id="timeGroup">
+            <button type="button" data-time="60" class="time-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-slate-800 text-slate-300">60 วิ</button>
+            <button type="button" data-time="90" class="time-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-amber-400 text-slate-950 shadow">90 วิ</button>
+            <button type="button" data-time="120" class="time-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-slate-800 text-slate-300">120 วิ</button>
+            <button type="button" data-time="180" class="time-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-slate-800 text-slate-300">180 วิ</button>
+          </div>
+        </div>
+
+        <!-- Answer Visibility -->
+        <div class="bg-slate-950/55 p-4 rounded-2xl border border-white/10 flex flex-col justify-between">
+          <label class="block text-xs font-extrabold text-slate-300 mb-2">5. การแสดงเฉลยระหว่างเล่น</label>
+          <label class="flex items-center justify-between cursor-pointer select-none bg-slate-900 px-3.5 py-2.5 rounded-xl border border-white/15 hover:border-white/30 transition">
+            <span id="hideAnswerLabel" class="text-xs sm:text-sm font-bold text-emerald-300">แสดงเฉลยบนการ์ด (พร้อมทดลองเล่น)</span>
+            <input type="checkbox" id="chkHideAnswer" class="w-5 h-5 accent-amber-400 rounded cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Big Launch Bar -->
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-xs text-slate-300 flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-bold text-amber-300">⌨️ คีย์ลัด</span>
+          <span><strong>ลูกศรขวา / Enter</strong> = ตอบถูก | <strong>ลูกศรซ้าย / Space</strong> = ข้าม (วนท้ายคิว)</span>
+        </div>
+        <button id="btnStartGame" type="button" class="btn-arcade btn-start-glow w-full sm:w-auto px-9 py-4 rounded-2xl font-display font-extrabold text-xl sm:text-2xl tracking-wide flex items-center justify-center gap-2.5">
+          <span>🚀 เริ่มเกม SPEED TEST!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 2: LIVE GAME SHOW STAGE
+         ========================================== -->
+    <section id="screenGame" class="hidden flex-col gap-5">
+      <!-- Top Arcade HUD -->
+      <div class="arcade-panel rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <!-- Timer + Score + Combo -->
+          <div class="flex items-center gap-3 flex-wrap">
+            <!-- Digital Timer -->
+            <div class="bg-slate-950/85 border-2 border-white/15 px-4 py-2 rounded-2xl text-center min-w-[115px]">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-extrabold">⏱️ เวลาที่เหลือ</div>
+              <div id="hudTimer" class="font-display text-3xl sm:text-4xl font-bold text-amber-400 leading-none mt-1">01:30</div>
+            </div>
+
+            <!-- Score Box -->
+            <div class="bg-slate-950/85 border-2 border-emerald-500/40 px-4 py-2 rounded-2xl text-center min-w-[110px]">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-extrabold">🎯 ตอบถูกแล้ว</div>
+              <div class="font-display text-3xl sm:text-4xl font-bold text-emerald-400 leading-none mt-1">
+                <span id="hudScore">0</span><span id="hudTotal" class="text-lg text-slate-500">/10</span>
+              </div>
+            </div>
+
+            <!-- Combo Streak Badge -->
+            <div id="hudComboBox" class="hidden bg-gradient-to-r from-amber-500 to-rose-500 px-4 py-2 rounded-2xl text-center shadow-lg border border-amber-200/50">
+              <div class="text-[10px] uppercase tracking-wider text-slate-950 font-extrabold">🔥 STREAK</div>
+              <div id="hudComboText" class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-none mt-0.5">x2 COMBO!</div>
+            </div>
+          </div>
+
+          <!-- Queue Pills & Progress -->
+          <div class="flex-1 min-w-[220px]">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span id="hudTopicTag" class="font-bold text-amber-300 truncate">บทเรียน: ฟิสิกส์</span>
+              <span id="hudQueueStatus" class="font-bold text-slate-300">เหลือในคิว 10 ข้อ</span>
+            </div>
+            <div id="queuePills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Quick Controls -->
+          <div class="flex items-center gap-2">
+            <button id="btnToggleAnswerInGame" type="button" class="btn-arcade px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-white/20 text-white">
+              🙈 ซ่อนเฉลย
+            </button>
+            <button id="btnPauseGame" type="button" class="btn-arcade px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200">
+              ⏸️ พักเวลา
+            </button>
+            <button id="btnQuitGame" type="button" class="btn-arcade px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200">
+              ✖ จบรอบ
+            </button>
+          </div>
+        </div>
+
+        <!-- Animated Time Progress Bar -->
+        <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-white/10 p-0.5">
+          <div id="timerProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 100%; background: linear-gradient(90deg, #10b981, #fbbf24, #f43f5e);"></div>
+        </div>
+      </div>
+
+      <!-- High-Contrast Question Flashcard -->
+      <div id="questionCardEl" class="question-flashcard rounded-3xl p-6 sm:p-10 min-h-[300px] sm:min-h-[350px] flex flex-col justify-between relative overflow-hidden">
+        <!-- Card Top Meta -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span id="cardQuestionBadge" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-display font-extrabold bg-slate-900 text-white shadow">
+              ข้อที่ 1 / 10
+            </span>
+            <span id="cardRefTag" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+              สสวท.
+            </span>
+          </div>
+          <span id="cardRetryBadge" class="hidden px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500 text-slate-950 shadow">
+            🔄 วนกลับมาถามซ้ำ
+          </span>
+        </div>
+
+        <!-- Main Question Prompt -->
+        <div class="my-6 text-center px-2">
+          <div id="cardQuestionText" class="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-slate-900 leading-snug tracking-tight">
+            กำลังโหลดคำถาม...
+          </div>
+        </div>
+
+        <!-- Answer Strip -->
+        <div id="cardAnswerContainer" class="mt-2 pt-4 border-t-2 border-slate-200 text-center">
+          <div id="cardAnswerRevealed">
+            <span class="text-xs uppercase tracking-wider text-emerald-700 font-extrabold block mb-1">💡 เฉลยตามหลักสูตร สสวท.</span>
+            <div id="cardAnswerText" class="font-display text-xl sm:text-2xl font-extrabold text-emerald-900 bg-emerald-100 border-2 border-emerald-400 inline-block px-6 py-2 rounded-2xl shadow-sm">
+              -
+            </div>
+          </div>
+          <div id="cardAnswerHidden" class="hidden text-xs sm:text-sm text-slate-500 font-semibold">
+            🔒 โหมดโปรเจกเตอร์: ซ่อนเฉลยบนหน้าจอ (กดปุ่ม <strong>"👁️ แสดงเฉลย"</strong> ด้านบนหากต้องการดู)
+          </div>
+        </div>
+
+        <!-- Pause Curtain Overlay -->
+        <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center z-20 p-6 text-center text-white">
+          <div class="text-6xl mb-3">⏸️</div>
+          <h3 class="font-display text-3xl font-bold">หยุดเวลาชั่วคราว</h3>
+          <p class="text-slate-300 text-sm mt-1 mb-6">พักเบรกอธิบายเพิ่มเติมได้ตามต้องการ</p>
+          <button id="btnResumeGame" type="button" class="btn-arcade btn-start-glow px-8 py-4 rounded-2xl font-display font-extrabold text-xl">
+            ▶️ เล่นต่อทันที!
+          </button>
+        </div>
+      </div>
+
+      <!-- Giant Tactile Arcade Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button id="btnWrongSkip" type="button" class="btn-arcade btn-skip-3d py-5 sm:py-6 px-6 rounded-2xl text-white font-display font-extrabold text-xl sm:text-2xl flex items-center justify-center gap-3">
+          <span>⏭️ ข้าม / ตอบผิด (วนท้ายคิว)</span>
+        </button>
+
+        <button id="btnCorrect" type="button" class="btn-arcade btn-correct-3d py-5 sm:py-6 px-6 rounded-2xl text-white font-display font-extrabold text-xl sm:text-2xl flex items-center justify-center gap-3">
+          <span>✅ ถูกต้อง! (+1 คะแนน)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 3: VICTORY & SUMMARY PODIUM
+         ========================================== -->
+    <section id="screenSummary" class="hidden arcade-panel rounded-3xl p-6 sm:p-8 card-bounce">
+      <div class="text-center pb-6 border-b border-white/15">
+        <div id="summaryEmoji" class="text-6xl mb-2">🏆</div>
+        <h2 id="summaryTitle" class="font-display text-3xl sm:text-4xl font-extrabold text-white">สรุปผลการแข่งขัน</h2>
+        <p id="summarySubtitle" class="text-slate-300 text-sm mt-1">ยอดเยี่ยมมาก! ตรวจสอบสถิติความเร็วและเฉลยรายข้อด้านล่าง</p>
+      </div>
+
+      <!-- 4 Score Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 my-6">
+        <div class="bg-gradient-to-br from-emerald-500/20 to-teal-600/20 border border-emerald-400/40 p-4 rounded-2xl text-center">
+          <div class="text-xs text-emerald-200 font-bold">คะแนนที่ได้</div>
+          <div id="statScore" class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-1">0/10</div>
+        </div>
+        <div class="bg-gradient-to-br from-sky-500/20 to-indigo-600/20 border border-sky-400/40 p-4 rounded-2xl text-center">
+          <div class="text-xs text-sky-200 font-bold">ความแม่นยำ</div>
+          <div id="statAccuracy" class="font-display text-3xl sm:text-4xl font-extrabold text-sky-400 mt-1">0%</div>
+        </div>
+        <div class="bg-gradient-to-br from-amber-500/20 to-orange-600/20 border border-amber-400/40 p-4 rounded-2xl text-center">
+          <div class="text-xs text-amber-200 font-bold">คอมโบสูงสุด</div>
+          <div id="statMaxCombo" class="font-display text-3xl sm:text-4xl font-extrabold text-amber-400 mt-1">x0</div>
+        </div>
+        <div class="bg-gradient-to-br from-fuchsia-500/20 to-pink-600/20 border border-fuchsia-400/40 p-4 rounded-2xl text-center">
+          <div class="text-xs text-fuchsia-200 font-bold">ความเร็วเฉลี่ย</div>
+          <div id="statPace" class="font-display text-3xl sm:text-4xl font-extrabold text-fuchsia-300 mt-1">- วิ/ข้อ</div>
+        </div>
+      </div>
+
+      <!-- Review List -->
+      <div>
+        <h3 class="font-display text-lg font-bold text-white mb-3">📋 ทบทวนคำถามและเฉลยทั้งหมด</h3>
+        <div id="summaryReviewList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <button id="btnPlayAgainSame" type="button" class="btn-arcade btn-start-glow px-7 py-4 rounded-2xl font-display font-extrabold text-lg sm:text-xl">
+          🔄 เล่นหัวข้อนี้อีกรอบ
+        </button>
+        <button id="btnBackToSetup" type="button" class="btn-arcade px-7 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/20 text-white font-display font-bold text-lg sm:text-xl">
+          🏠 เปลี่ยนหัวข้อ / ระดับชั้น
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Attribution Footer -->
+  <footer class="relative z-20 w-full text-center py-4 px-4 border-t border-white/10 bg-slate-950/80 text-xs sm:text-sm font-semibold text-slate-300">
+    จัดทำโดย คุณครูพี่น้องหนึ่ง สอนคณิต ฟิสิกส์
+  </footer>
+
+  <!-- ==========================================
+       MODAL 1: QUESTION BANK BROWSER
+       ========================================== -->
+  <div id="modalBank" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="arcade-panel rounded-3xl max-w-4xl w-full p-6 max-h-[90vh] flex flex-col card-bounce">
+      <div class="flex items-center justify-between pb-4 border-b border-white/15">
+        <div>
+          <h3 class="font-display text-xl font-bold text-white">📚 คลังข้อสอบฟิสิกส์ สสวท. ทั้งหมดในระบบ</h3>
+          <p class="text-xs text-slate-300 mt-0.5">ค้นหาและตรวจสอบเฉลยรายข้อได้ทันที</p>
+        </div>
+        <button type="button" class="close-modal text-slate-300 hover:text-white text-3xl leading-none">&times;</button>
+      </div>
+
+      <div class="py-3 flex flex-wrap items-center gap-2 border-b border-white/10">
+        <select id="bankFilterLevel" class="bg-slate-900 border border-white/20 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
+          <option value="ALL">ทุกระดับชั้น (ประถม / ม.ต้น / ม.ปลาย)</option>
+          <option value="primary">ประถมศึกษา (ป.4–ป.6)</option>
+          <option value="lower_sec">มัธยมต้น (ม.1–ม.3)</option>
+          <option value="upper_sec">มัธยมปลาย (ม.4–ม.6)</option>
+        </select>
+        <input type="text" id="bankSearchInput" placeholder="พิมพ์คำค้นหา เช่น กฎของโอห์ม, โพรเจกไทล์, ความร้อนแฝง..." class="flex-1 min-w-[200px] bg-slate-900 border border-white/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+        <span id="bankFilteredCount" class="text-xs font-extrabold text-amber-300 px-2">165 ข้อ</span>
+      </div>
+
+      <div id="bankListContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1"></div>
+
+      <div class="pt-4 border-t border-white/15 flex justify-end">
+        <button type="button" class="close-modal btn-arcade px-5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-white border border-white/15">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 2: SMART IMPORT & AUTO-CLASSIFIER
+       ========================================== -->
+  <div id="modalImport" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="arcade-panel rounded-3xl max-w-3xl w-full p-6 max-h-[90vh] flex flex-col card-bounce">
+      <div class="flex items-center justify-between pb-4 border-b border-white/15">
+        <div>
+          <h3 class="font-display text-xl font-bold text-white">📥 นำเข้าคลังโจทย์อัจฉริยะ (จัดหมวดหมู่ให้อัตโนมัติ)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">รองรับไฟล์ .csv, .txt, .json หรือวางข้อความรูปแบบ: คำถาม | คำตอบ</p>
+        </div>
+        <button type="button" class="close-modal text-slate-300 hover:text-white text-3xl leading-none">&times;</button>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-4 flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 p-3 rounded-xl border border-white/10">
+          <div class="flex items-center gap-2">
+            <label class="btn-arcade px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+              📁 เลือกไฟล์ (.csv / .txt / .json)
+              <input type="file" id="fileImportInput" accept=".csv,.txt,.json" class="hidden" />
+            </label>
+            <button type="button" id="btnDownloadTemplate" class="btn-arcade px-3.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-slate-200 font-bold text-xs">
+              ⬇️ โหลดไฟล์ตัวอย่าง CSV
+            </button>
+          </div>
+          <button type="button" id="btnClearCustomQuestions" class="btn-arcade px-3 py-1.5 rounded-lg text-xs text-rose-300 bg-rose-950/50 border border-rose-500/30">
+            🗑️ ล้างโจทย์ที่นำเข้าเอง
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-200 mb-1.5">หรือวางโจทย์ทีละบรรทัด (คั่นคำถามและคำตอบด้วยเครื่องหมาย | หรือ ,)</label>
+          <textarea id="txtBulkImport" rows="4" placeholder="ตัวอย่าง:&#10;หน่วย SI ของแรงคืออะไร | นิวตัน (N)&#10;คลื่นเสียงเป็นคลื่นตามยาวหรือตามขวาง | คลื่นตามยาว&#10;ความเร่งโน้มถ่วงโลกมีค่าประมาณเท่าใด | 9.8 m/s² (หรือ 10 m/s²)" class="w-full rounded-xl bg-slate-950/90 border border-white/20 p-3 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+          <div class="mt-2 flex justify-end">
+            <button type="button" id="btnParseBulk" class="btn-arcade px-4 py-2 rounded-xl bg-indigo-500 text-white text-xs font-bold">
+              🔍 วิเคราะห์และจัดหมวดหมู่อัตโนมัติ
+            </button>
+          </div>
+        </div>
+
+        <div id="importPreviewSection" class="hidden">
+          <div class="text-xs font-bold text-emerald-300 mb-2">
+            พบโจทย์พร้อมนำเข้า <span id="importPreviewCount">0</span> ข้อ (แก้ไขหมวดหมู่ได้ก่อนบันทึก)
+          </div>
+          <div class="max-h-48 overflow-y-auto rounded-xl border border-white/15 bg-slate-950/80">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-300 sticky top-0">
+                <tr>
+                  <th class="p-2.5">คำถาม</th>
+                  <th class="p-2.5">คำตอบ</th>
+                  <th class="p-2.5">ระดับชั้น / บทเรียน</th>
+                </tr>
+              </thead>
+              <tbody id="importPreviewBody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-white/15 flex justify-end gap-2">
+        <button type="button" class="close-modal btn-arcade px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">ปิดหน้าต่าง</button>
+        <button type="button" id="btnSaveImported" disabled class="btn-arcade px-5 py-2 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 text-xs font-extrabold">
+          💾 บันทึกลงคลังข้อสอบ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 3: 2-DEVICE SYNC (PROJECTOR + REMOTE)
+       ========================================== -->
+  <div id="modalSync" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="arcade-panel rounded-3xl max-w-lg w-full p-6 card-bounce">
+      <div class="flex items-center justify-between pb-4 border-b border-white/15">
+        <div>
+          <h3 class="font-display text-xl font-bold text-white">📡 เชื่อมต่อ 2 อุปกรณ์ (iPad ขึ้นจอ + มือถือครู)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">ใช้มือถือครูกด ถูก/ผิด พร้อมดูเฉลย โดยซ่อนเฉลยบนจอโปรเจกเตอร์</p>
+        </div>
+        <button type="button" class="close-modal text-slate-300 hover:text-white text-3xl leading-none">&times;</button>
+      </div>
+
+      <div class="py-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-950/70 border border-white/15 p-4 rounded-2xl flex flex-col justify-between">
+            <div>
+              <div class="text-2xl mb-1">🖥️</div>
+              <h4 class="font-display font-bold text-white">1. จอโปรเจกเตอร์ (iPad/PC)</h4>
+              <p class="text-xs text-slate-300 mt-1">สร้างรหัสห้อง 4 หลัก และล็อกซ่อนเฉลยบนหน้าจอนี้</p>
+            </div>
+            <button type="button" id="btnStartProjectorHost" class="btn-arcade mt-4 w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">
+              สร้างรหัสห้อง (Projector)
+            </button>
+          </div>
+
+          <div class="bg-slate-950/70 border border-white/15 p-4 rounded-2xl flex flex-col justify-between">
+            <div>
+              <div class="text-2xl mb-1">📱</div>
+              <h4 class="font-display font-bold text-white">2. รีโมตครู (มือถือ)</h4>
+              <p class="text-xs text-slate-300 mt-1">กรอกรหัส 4 หลักเพื่อดูเฉลยและกดคุมเกมจากมือถือ</p>
+            </div>
+            <div class="mt-4 flex gap-1.5">
+              <input type="text" id="inputRoomCode" maxlength="4" placeholder="รหัส 4 หลัก" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-center font-display font-bold tracking-widest text-sm text-white uppercase focus:outline-none" />
+              <button type="button" id="btnJoinRemote" class="btn-arcade px-3.5 py-2 rounded-xl bg-indigo-500 text-white font-bold text-xs whitespace-nowrap">
+                เชื่อมต่อ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="syncActiveBox" class="hidden bg-emerald-950/60 border border-emerald-400/50 p-4 rounded-2xl text-center">
+          <div class="text-xs text-emerald-300 font-bold" id="syncRoleText">กำลังเชื่อมต่อ...</div>
+          <div class="font-display text-3xl font-extrabold text-white tracking-widest my-1" id="syncRoomDisplay">----</div>
+          <p class="text-xs text-slate-200" id="syncHintText">รอการเชื่อมต่อจากอุปกรณ์อีกเครื่อง</p>
+          <button type="button" id="btnDisconnectSync" class="btn-arcade mt-3 px-4 py-1.5 rounded-lg bg-rose-500/30 border border-rose-400/50 text-rose-200 text-xs font-bold">
+            ตัดการเชื่อมต่อ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==========================================
+    // 1. VERIFIED IPST / สสวท. QUESTION BANK (165 QUESTIONS)
+    // ==========================================
+    const CURRICULUM_DATA = {
+      primary: {
+        label: "ประถมศึกษา (ป.4–ป.6)",
+        accentBadge: "bg-amber-400 text-slate-950",
+        topics: {
+          pri_force: {
+            name: "แรงโน้มถ่วงและแรงเสียดทาน (ป.4–ป.5)",
+            ref: "สสวท. วิทย์ ป.4–ป.5",
+            questions: [
+              { q: "แรงที่โลกดึงดูดวัตถุให้ตกลงสู่พื้นโลกเสมอเรียกว่าแรงอะไร", a: "แรงโน้มถ่วงของโลก" },
+              { q: "หน่วยมาตรฐานของแรงและน้ำหนักในระบบ SI คืออะไร", a: "นิวตัน (N)" },
+              { q: "เครื่องมือพื้นฐานที่ใช้วัดขนาดของแรงในห้องเรียนวิทยาศาสตร์คืออะไร", a: "เครื่องชั่งสปริง" },
+              { q: "หากนำวัตถุไปชั่งบนดวงจันทร์ มวลของวัตถุจะเปลี่ยนไปหรือไม่", a: "ไม่เปลี่ยน (มวลคงที่เสมอ)" },
+              { q: "หากนำวัตถุไปชั่งบนดวงจันทร์ น้ำหนักจะมากกว่าหรือน้อยกว่าบนโลก", a: "น้อยกว่าบนโลก (ประมาณ 1 ใน 6 ของบนโลก)" },
+              { q: "มวลของวัตถุมีหน่วยมาตรฐานทางวิทยาศาสตร์คืออะไร", a: "กิโลกรัม (kg)" },
+              { q: "แรงที่ต้านการเคลื่อนที่ของวัตถุที่เกิดขึ้นระหว่างผิวสัมผัสเรียกว่าแรงอะไร", a: "แรงเสียดทาน" },
+              { q: "ทิศทางของแรงเสียดทานเป็นอย่างไรเมื่อเทียบกับทิศทางการเคลื่อนที่ของวัตถุ", a: "ทิศตรงข้ามกับการเคลื่อนที่" },
+              { q: "ดอกยางรถยนต์ช่วยเพิ่มหรือลดแรงเสียดทานระหว่างล้อกับพื้นถนน", a: "เพิ่มแรงเสียดทาน" },
+              { q: "การหยอดน้ำมันหล่อลื่นที่โซ่จักรยานช่วยเพิ่มหรือลดแรงเสียดทาน", a: "ลดแรงเสียดทาน" },
+              { q: "พื้นกระเบื้องเรียบเปียกน้ำกับพื้นซีเมนต์หยาบ พื้นใดมีแรงเสียดทานมากกว่า", a: "พื้นซีเมนต์หยาบ" },
+              { q: "แรงพยุงของของเหลวที่กระทำต่อวัตถุมีทิศทางชี้ไปทางใด", a: "ทิศชี้ขึ้น (ตรงข้ามแรงโน้มถ่วง)" },
+              { q: "วัตถุจะลอยน้ำได้เมื่อความหนาแน่นเฉลี่ยของวัตถุเป็นอย่างไรเทียบกับน้ำ", a: "น้อยกว่าความหนาแน่นของน้ำ" },
+              { q: "หากออกแรง 2 แรงในทิศทางเดียวกันผลักกล่อง แรงลัพธ์หาได้อย่างไร", a: "นำขนาดของแรงทั้งสองมาบวกกัน" },
+              { q: "หากออกแรงดึงเชือกคนละฝั่งด้วยแรงเท่ากันพอดี แรงลัพธ์มีค่าเท่าใด", a: "0 นิวตัน (วัตถุอยู่นิ่ง)" }
+            ]
+          },
+          pri_light_sound: {
+            name: "แสงและการมองเห็น & เสียง (ป.4–ป.5)",
+            ref: "สสวท. วิทย์ ป.4–ป.5",
+            questions: [
+              { q: "ในตัวกลางชนิดเดียวกัน แสงเดินทางเป็นเส้นตรงหรือเส้นโค้ง", a: "เส้นตรง" },
+              { q: "วัตถุที่ไม่ยอมให้แสงผ่านได้เลย เช่น แผ่นไม้และแผ่นเหล็ก เรียกว่าอะไร", a: "วัตถุทึบแสง" },
+              { q: "กระจกฝ้าและกระดาษไขที่ยอมให้แสงผ่านได้บางส่วนจัดเป็นตัวกลางชนิดใด", a: "ตัวกลางโปร่งแสง" },
+              { q: "กระจกใสและน้ำใสที่ยอมให้แสงผ่านได้ดีจนมองเห็นชัดเจนจัดเป็นตัวกลางชนิดใด", a: "ตัวกลางโปร่งใส" },
+              { q: "เงามืดเกิดขึ้นในบริเวณที่มีแสงผ่านไปถึงหรือไม่", a: "ไม่มีแสงผ่านไปถึงเลย (มืดสนิท)" },
+              { q: "เมื่อแสงตกกระทบกระจกเงาราบ มุมตกกระทบจะเท่ากับมุมใดเสมอ", a: "มุมสะท้อน" },
+              { q: "รุ้งกินน้ำเกิดจากแสงอาทิตย์เกิดปรากฏการณ์ใดผ่านละอองน้ำในอากาศ", a: "การหักเหและการกระจายแสง" },
+              { q: "เสียงเกิดจากการทำอะไรของแหล่งกำเนิดเสียง", a: "การสั่นสะเทือน" },
+              { q: "เสียงสามารถเดินทางผ่านอวกาศที่เป็นสุญญากาศได้หรือไม่", a: "ไม่ได้ (เสียงต้องอาศัยตัวกลาง)" },
+              { q: "เสียงเดินทางผ่านตัวกลางใดได้เร็วที่สุด: ของแข็ง ของเหลว หรือแก๊ส", a: "ของแข็ง" },
+              { q: "ระดับเสียงสูง-ต่ำ ขึ้นอยู่กับปริมาณใดของการสั่น", a: "ความถี่ (หน่วย เฮิรตซ์ Hz)" },
+              { q: "ความดัง-ค่อยของเสียง มีหน่วยวัดระดับเสียงคืออะไร", a: "เดซิเบล (dB)" },
+              { q: "สายกีตาร์เส้นเล็กและขึงตึงมากจะให้เสียงสูงหรือเสียงต่ำ", a: "เสียงสูง" },
+              { q: "องค์การอนามัยโลกแนะนำว่าไม่ควรฟังเสียงดังเกินกี่เดซิเบลติดต่อกันนาน", a: "85 เดซิเบล" },
+              { q: "ปรากฏการณ์เสียงสะท้อนกลับในถ้ำหรือหน้าผากว้างเรียกว่าอะไร", a: "เสียงก้อง (Echo)" }
+            ]
+          },
+          pri_electric: {
+            name: "ไฟฟ้า วงจรอย่างง่าย และแม่เหล็ก (ป.6)",
+            ref: "สสวท. วิทย์ ป.6",
+            questions: [
+              { q: "วัสดุที่ยอมให้กระแสไฟฟ้าไหลผ่านได้เรียกว่าอะไร", a: "ตัวนำไฟฟ้า" },
+              { q: "ทองแดง เงิน และไส้ดินสอ (แกรไฟต์) เป็นตัวนำหรือฉนวนไฟฟ้า", a: "ตัวนำไฟฟ้า" },
+              { q: "พลาสติก ยาง และไม้แห้ง เป็นตัวนำหรือฉนวนไฟฟ้า", a: "ฉนวนไฟฟ้า" },
+              { q: "อุปกรณ์ในวงจรไฟฟ้าที่ทำหน้าที่เปิดหรือปิดวงจรเรียกว่าอะไร", a: "สวิตช์" },
+              { q: "เมื่อสับสวิตช์ลงจนกระแสไฟฟ้าไหลครบวงจร เรียกว่าวงจรเปิดหรือวงจรปิด", a: "วงจรปิด" },
+              { q: "การต่อถ่านไฟฉายแบบอนุกรมหลายก้อนทำให้หลอดไฟสว่างขึ้นหรือลดลง", a: "สว่างมากขึ้น" },
+              { q: "การต่อหลอดไฟ 2 ดวงแบบใด หากหลอดหนึ่งขาด อีกหลอดยังสว่างอยู่", a: "ต่อแบบขนาน" },
+              { q: "เครื่องใช้ไฟฟ้าภายในบ้านส่วนใหญ่ต่อวงจรแบบอนุกรมหรือแบบขนาน", a: "ต่อแบบขนาน" },
+              { q: "เมื่อนำวัตถุ 2 ชนิดที่มีประจุไฟฟ้าชนิดเดียวกันเข้าใกล้กัน จะเกิดแรงใด", a: "แรงผลัก" },
+              { q: "เมื่อนำลูกโป่งขัดถูกับผ้าแห้ง แล้วนำไปใกล้เศษกระดาษเล็กๆ เกิดแรงใด", a: "แรงดึงดูด (แรงไฟฟ้าสถิต)" },
+              { q: "แม่เหล็กมีกี่ขั้ว และขั้วใดชี้ไปทางทิศเหนือทางภูมิศาสตร์ของโลกเสมอ", a: "2 ขั้ว (ขั้วเหนือและขั้วใต้) / ขั้วเหนือ" },
+              { q: "ขั้วแม่เหล็กต่างชนิดกันเข้าใกล้กันจะดูดหรือผลักกัน", a: "ดูดกัน" },
+              { q: "ขั้วแม่เหล็กชนิดเดียวกันเข้าใกล้กันจะดูดหรือผลักกัน", a: "ผลักกัน" },
+              { q: "แหล่งกำเนิดไฟฟ้ากระแสตรงขนาดเล็กที่พกพาได้ เช่น ในไฟฉาย คืออะไร", a: "ถ่านไฟฉาย (เซลล์ไฟฟ้าเคมี)" },
+              { q: "อุปกรณ์ป้องกันไฟฟ้าลัดวงจรในบ้านที่ตัดไฟอัตโนมัติคืออะไร", a: "ฟิวส์ หรือ เบรกเกอร์" }
+            ]
+          }
+        }
+      },
+      lower_sec: {
+        label: "มัธยมต้น (ม.1–ม.3)",
+        accentBadge: "bg-emerald-400 text-slate-950",
+        topics: {
+          ls_heat: {
+            name: "พลังงานความร้อน (ม.1)",
+            ref: "สสวท. วิทย์ ม.1 เล่ม 2",
+            questions: [
+              { q: "หน่วย SI ของอุณหภูมิคืออะไร", a: "เคลวิน (K)" },
+              { q: "อุณหภูมิ 27 องศาเซลเซียส คิดเป็นกี่เคลวิน", a: "300 K (27 + 273)" },
+              { q: "อุณหภูมิ 100 องศาเซลเซียส คิดเป็นกี่เคลวิน", a: "373 K (100 + 273)" },
+              { q: "น้ำบริสุทธิ์มีจุดเยือกแข็งและจุดเดือดกี่องศาเซลเซียสที่ความดัน 1 บรรยากาศ", a: "0 °C และ 100 °C" },
+              { q: "สูตรคำนวณปริมาณความร้อนที่ทำให้อุณหภูมิเปลี่ยนโดยไม่เปลี่ยนสถานะคืออะไร", a: "Q = mcΔt" },
+              { q: "ปริมาณความร้อนที่ทำให้สารเปลี่ยนสถานะโดยอุณหภูมิคงที่เรียกว่าอะไร", a: "ความร้อนแฝง (Q = mL)" },
+              { q: "ขณะน้ำแข็งกำลังหลอมเหลวเป็นน้ำ อุณหภูมิของระบบจะเพิ่มขึ้นหรือคงที่", a: "คงที่ (0 °C)" },
+              { q: "น้ำแข็ง 1 กรัม ที่ 0 °C หลอมเหลวเป็นน้ำ 0 °C ต้องใช้ความร้อนแฝงกี่แคลอรี", a: "80 แคลอรี" },
+              { q: "น้ำ 1 กรัม ที่ 100 °C กลายเป็นไอน้ำ 100 °C ต้องใช้ความร้อนแฝงกี่แคลอรี", a: "540 แคลอรี" },
+              { q: "การถ่ายโอนความร้อนผ่านช้อนโลหะขณะคนน้ำร้อนเรียกว่าวิธีใด", a: "การนำความร้อน" },
+              { q: "การเกิดลมบก-ลมทะเล อาศัยการถ่ายโอนความร้อนวิธีใดเป็นหลัก", a: "การพาความร้อน" },
+              { q: "ความร้อนจากดวงอาทิตย์เดินทางมายังโลกโดยไม่ต้องอาศัยตัวกลางด้วยวิธีใด", a: "การแผ่รังสีความร้อน" },
+              { q: "เมื่อสสารได้รับความร้อน ปริมาตรของสสารส่วนใหญ่จะขยายตัวหรือหดตัว", a: "ขยายตัว" },
+              { q: "ภาวะสมดุลความร้อนเกิดขึ้นเมื่อวัตถุสองชิ้นมีสิ่งใดเท่ากัน", a: "อุณหภูมิเท่ากัน" },
+              { q: "ตามกฎการอนุรักษ์พลังงานความร้อน ความร้อนที่วัตถุหนึ่งสูญเสียจะเท่ากับสิ่งใด", a: "ความร้อนที่อีกวัตถุหนึ่งได้รับ (Qลด = Qเพิ่ม)" }
+            ]
+          },
+          ls_motion: {
+            name: "การเคลื่อนที่และแรง (ม.2)",
+            ref: "สสวท. วิทย์ ม.2 เล่ม 1",
+            questions: [
+              { q: "ปริมาณที่บอกทั้งขนาดและทิศทางเรียกว่าปริมาณอะไร", a: "ปริมาณเวกเตอร์" },
+              { q: "ระยะทางเป็นปริมาณสเกลาร์ ส่วนการกระจัดเป็นปริมาณอะไร", a: "ปริมาณเวกเตอร์" },
+              { q: "วิ่งรอบสนามวงกลม 400 เมตร ครบ 1 รอบพอดี การกระจัดเท่ากับเท่าใด", a: "0 เมตร" },
+              { q: "เดินไปทางทิศตะวันออก 3 เมตร แล้วเดินไปทางทิศเหนือ 4 เมตร การกระจัดกี่เมตร", a: "5 เมตร (พีทาโกรัส 3-4-5)" },
+              { q: "สูตรคำนวณอัตราเร็วเฉลี่ยคืออะไร", a: "v = s / t (ระยะทาง / เวลา)" },
+              { q: "รถวิ่งได้ระยะทาง 100 เมตร ในเวลา 20 วินาที อัตราเร็วเฉลี่ยกี่ m/s", a: "5 m/s" },
+              { q: "ความเร็ว 72 km/h คิดเป็นกี่ m/s", a: "20 m/s (หารด้วย 3.6)" },
+              { q: "ความเร็วที่เปลี่ยนไปในหนึ่งหน่วยเวลาเรียกว่าปริมาณใด", a: "ความเร่ง (a)" },
+              { q: "วัตถุเคลื่อนที่ด้วยความเร็วคงที่ ความเร่งมีค่าเท่าใด", a: "0 m/s²" },
+              { q: "แรงลัพธ์ที่กระทำต่อวัตถุที่หยุดนิ่งหรือเคลื่อนที่ด้วยความเร็วคงที่มีค่าเท่าใด", a: "0 นิวตัน" },
+              { q: "ออกแรง 30 N ไปทางขวา และ 12 N ไปทางซ้าย แรงลัพธ์เท่ากับเท่าใด", a: "18 N ไปทางขวา" },
+              { q: "ความดันในของเหลวขึ้นอยู่กับความลึกและความหนาแน่น หน่วย SI ของความดันคืออะไร", a: "ปาสคาล (Pa) หรือ N/m²" },
+              { q: "ยิ่งดำน้ำลึกลงไป ความดันของน้ำจะมากขึ้นหรือน้อยลง", a: "มากขึ้น" },
+              { q: "โมเมนต์ของแรงมีสูตรคำนวณอย่างไร", a: "M = F × L (แรง × ระยะตั้งฉากจากจุดหมุน)" },
+              { q: "เมื่อคานอยู่ในภาวะสมดุลต่อการหมุน ผลรวมโมเมนต์ทวนเข็มนาฬิกาจะเท่ากับสิ่งใด", a: "ผลรวมโมเมนต์ตามเข็มนาฬิกา" }
+            ]
+          },
+          ls_work_energy: {
+            name: "งานและพลังงาน (ม.2)",
+            ref: "สสวท. วิทย์ ม.2 เล่ม 2",
+            questions: [
+              { q: "หน่วย SI ของงานและพลังงานคืออะไร", a: "จูล (J)" },
+              { q: "ออกแรงผลักกำแพงอย่างเต็มที่แต่กำแพงไม่ขยับ งานทางฟิสิกส์เท่ากับเท่าใด", a: "0 จูล" },
+              { q: "แบกของหนัก 50 N เดินไปตามพื้นราบ 10 เมตร งานเนื่องจากแรงแบกเท่ากับเท่าใด", a: "0 จูล (แรงตั้งฉากกับการเคลื่อนที่)" },
+              { q: "ออกแรง 20 N ดึงกล่องเคลื่อนที่ไปตามแนวแรงได้ 4 เมตร เกิดงานกี่จูล", a: "80 จูล" },
+              { q: "อัตราการทำงานในหนึ่งหน่วยเวลาเรียกว่าปริมาณใด และมีหน่วยอะไร", a: "กำลัง (Power) หน่วย วัตต์ (W)" },
+              { q: "ทำงาน 500 จูล ในเวลา 10 วินาที คิดเป็นกำลังกี่วัตต์", a: "50 วัตต์" },
+              { q: "พลังงานที่สะสมอยู่ในวัตถุที่กำลังเคลื่อนที่เรียกว่าพลังงานอะไร", a: "พลังงานจลน์ (Ek)" },
+              { q: "พลังงานที่สะสมอยู่ในวัตถุที่อยู่สูงจากพื้นโลกเรียกว่าพลังงานอะไร", a: "พลังงานศักย์โน้มถ่วง (Ep)" },
+              { q: "สูตรคำนวณพลังงานศักย์โน้มถ่วงคืออะไร", a: "Ep = mgh" },
+              { q: "เมื่อปล่อยก้อนหินตกจากที่สูง พลังงานศักย์โน้มถ่วงจะเปลี่ยนเป็นพลังงานใด", a: "พลังงานจลน์" },
+              { q: "รอกเดี่ยวตายตัวช่วยผ่อนแรงหรือไม่", a: "ไม่ผ่อนแรง (ช่วยอำนวยความสะดวก)" },
+              { q: "รอกเดี่ยวเคลื่อนที่ 1 ตัว ช่วยผ่อนแรงได้กี่เท่า (ไม่คิดน้ำหนักรอก)", a: "ผ่อนแรงได้ 2 เท่า (ออกแรงครึ่งหนึ่ง)" },
+              { q: "คานอันดับ 1 มีจุดใดอยู่ตรงกลาง", a: "จุดหมุน (Fulcrum)" },
+              { q: "กรรไกรและชะแลง จัดเป็นคานอันดับที่เท่าใด", a: "คานอันดับที่ 1" },
+              { q: "ประสิทธิภาพของเครื่องกลในทางปฏิบัติมีค่าเกิน 100% ได้หรือไม่", a: "ไม่ได้" }
+            ]
+          },
+          ls_elec_wave: {
+            name: "ไฟฟ้าและคลื่นแสง (ม.3)",
+            ref: "สสวท. วิทย์ ม.3 เล่ม 2",
+            questions: [
+              { q: "ความต่างศักย์ไฟฟ้า กระแสไฟฟ้า และความต้านทาน มีหน่วย SI ตามลำดับคืออะไร", a: "โวลต์ (V), แอมแปร์ (A), โอห์ม (Ω)" },
+              { q: "กฎของโอห์มเขียนเป็นสมการได้อย่างไร", a: "V = IR" },
+              { q: "ตัวต้านทาน 5 Ω มีกระแสไหลผ่าน 2 A ความต่างศักย์ตกคร่อมกี่โวลต์", a: "10 โวลต์" },
+              { q: "ต่อตัวต้านทาน 4 Ω และ 6 Ω แบบอนุกรม ความต้านทานรวมเท่ากับกี่โอห์ม", a: "10 Ω" },
+              { q: "ต่อตัวต้านทาน 6 Ω สองตัวแบบขนาน ความต้านทานรวมเท่ากับกี่โอห์ม", a: "3 Ω" },
+              { q: "กำลังไฟฟ้าคำนวณจากสมการพื้นฐานอะไร", a: "P = IV" },
+              { q: "เครื่องใช้ไฟฟ้าขนาด 2,000 วัตต์ เปิดใช้งาน 3 ชั่วโมง ใช้พลังงานไฟฟ้ากี่ยูนิต", a: "6 ยูนิต (2 kW × 3 h)" },
+              { q: "หน่วยของพลังงานไฟฟ้าที่การไฟฟ้าใช้คิดค่าไฟ (1 ยูนิต) คืออะไร", a: "กิโลวัตต์-ชั่วโมง (kWh)" },
+              { q: "เลนส์ชนิดใดใช้แก้ไขสายตาสั้น", a: "เลนส์เว้า" },
+              { q: "เลนส์ชนิดใดใช้แก้ไขสายตายาว", a: "เลนส์นูน" },
+              { q: "กระจกเงาราบให้ภาพจริงหรือภาพเสมือน และขนาดเป็นอย่างไร", a: "ภาพเสมือน ขนาดเท่าวัตถุ" },
+              { q: "กระจกมองข้างรถยนต์นิยมใช้กระจกโค้งชนิดใดเพื่อเพิ่มมุมมองภาพ", a: "กระจกนูน" },
+              { q: "กระจกเว้าที่วางวัตถุไว้ใกล้กว่าความยาวโฟกัสจะเกิดภาพชนิดใด", a: "ภาพเสมือน หัวตั้ง ขนาดใหญ่กว่าวัตถุ (ใช้ส่องฟัน/แต่งหน้า)" },
+              { q: "เมื่อแสงเดินทางจากอากาศเข้าสู่แท่งแก้ว มุมหักเหจะโตกว่าหรือเล็กกว่ามุมตกกระทบ", a: "เล็กกว่ามุมตกกระทบ (เบนเข้าหาเส้นปกติ)" },
+              { q: "เซลล์รับแสงในจอตา (Retina) ที่ทำหน้าที่รับภาพสีในที่มีแสงสว่างมากคือเซลล์ใด", a: "เซลล์รูปกรวย (Cone cell)" }
+            ]
+          }
+        }
+      },
+      upper_sec: {
+        label: "มัธยมปลาย (ม.4–ม.6)",
+        accentBadge: "bg-fuchsia-400 text-slate-950",
+        topics: {
+          us_kinematics: {
+            name: "การเคลื่อนที่แนวตรงและวิถีโค้ง (ม.4)",
+            ref: "สสวท. ฟิสิกส์ ม.4 เล่ม 1",
+            questions: [
+              { q: "ความชันของกราฟระหว่างการกระจัดกับเวลา (s-t) คือปริมาณใด", a: "ความเร็ว (v)" },
+              { q: "ความชันของกราฟระหว่างความเร็วกับเวลา (v-t) คือปริมาณใด", a: "ความเร่ง (a)" },
+              { q: "พื้นที่ใต้กราฟระหว่างความเร็วกับเวลา (v-t) คือปริมาณใด", a: "การกระจัด (s)" },
+              { q: "โยนวัตถุขึ้นในแนวดิ่ง ที่จุดสูงสุดวัตถุมีความเร็วและความเร่งเท่าใด", a: "v = 0 m/s, a = g (9.8 หรือ 10 m/s² ทิศลง)" },
+              { q: "ปล่อยวัตถุตกอิสระจากหยุดนิ่ง ผ่านไป 3 วินาที วัตถุมีความเร็วเท่าใด (ใช้ g = 10)", a: "30 m/s" },
+              { q: "ปล่อยวัตถุตกอิสระจากหยุดนิ่ง ผ่านไป 2 วินาที วัตถุตกได้ระยะทางกี่เมตร (ใช้ g = 10)", a: "20 เมตร (s = 1/2 gt²)" },
+              { q: "การเคลื่อนที่แบบโพรเจกไทล์ ความเร็วในแนวระดับคงที่หรือไม่ (ไม่คิดแรงต้านอากาศ)", a: "คงที่เสมอ (ax = 0)" },
+              { q: "ยิงวัตถุแบบโพรเจกไทล์ด้วยอัตราเร็วต้นเท่ากัน ต้องยิงทำมุมกี่องศาจึงจะไปได้ไกลสุดในแนวราบ", a: "45 องศา" },
+              { q: "ยิงโพรเจกไทล์มุม 30° กับมุม 60° ด้วยอัตราเร็วต้นเท่ากัน ระยะตกในแนวราบเป็นอย่างไร", a: "ตกไกลเท่ากัน (มุมรวมกันได้ 90°)" },
+              { q: "วัตถุเคลื่อนที่เป็นวงกลมด้วยอัตราเร็วคงที่ ความเร่งสู่ศูนย์กลางมีทิศทางไปทางใด", a: "พุ่งเข้าหาจุดศูนย์กลางวงกลม" },
+              { q: "สูตรหาขนาดความเร่งสู่ศูนย์กลาง ac คืออะไร", a: "ac = v² / R หรือ ω²R" },
+              { q: "ความสัมพันธ์ระหว่างอัตราเร็วเชิงเส้น (v) กับอัตราเร็วเชิงมุม (ω) คืออะไร", a: "v = ωR" },
+              { q: "การเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย (SHM) ที่ตำแหน่งสมดุล ปริมาณใดมีค่าสูงสุด", a: "อัตราเร็ว (vmax = ωA)" },
+              { q: "ที่ตำแหน่งการกระจัดสูงสุดของ SHM แรงดึงกลับและความเร่งมีค่าเป็นอย่างไร", a: "มีค่าสูงสุด (ทิศชี้เข้าหาจุดสมดุล)" },
+              { q: "คาบการแกว่งของลูกตุ้มนาฬิกาอย่างง่ายขึ้นอยู่กับความยาวเชือกและค่า g หรือขึ้นกับมวล", a: "ขึ้นกับความยาวเชือกและค่า g (T = 2π√(L/g))" }
+            ]
+          },
+          us_newton_momentum: {
+            name: "กฎของนิวตัน งานพลังงาน และโมเมนตัม (ม.4)",
+            ref: "สสวท. ฟิสิกส์ ม.4 เล่ม 1–2",
+            questions: [
+              { q: "กฎข้อที่ 1 ของนิวตันเรียกอีกชื่อหนึ่งว่ากฎแห่งอะไร", a: "กฎแห่งความเฉื่อย (ΣF = 0)" },
+              { q: "สมการตามกฎข้อที่ 2 ของนิวตันคืออะไร", a: "ΣF = ma" },
+              { q: "แรงกิริยาและแรงปฏิกิริยาตามกฎข้อที่ 3 ของนิวตัน หักล้างกันได้หรือไม่", a: "ไม่ได้ เพราะกระทำกับวัตถุคนละก้อน" },
+              { q: "แรงเสียดทานสถิตสูงสุดคำนวณจากสูตรใด", a: "fs(max) = μs N" },
+              { q: "วัตถุมวล 4 kg ถูกแรงลัพธ์ 20 N กระทำ จะเคลื่อนที่ด้วยความเร่งกี่ m/s²", a: "5 m/s²" },
+              { q: "สูตรพลังงานจลน์ของวัตถุมวล m อัตราเร็ว v คืออะไร", a: "Ek = 1/2 mv²" },
+              { q: "สูตรพลังงานศักย์ยืดหยุ่นของสปริงที่มีค่านิจ k และระยะยืด x คืออะไร", a: "Eps = 1/2 kx²" },
+              { q: "ทฤษฎีบทงาน-พลังงานจลน์ กล่าวว่างานของแรงลัพธ์เท่ากับสิ่งใด", a: "พลังงานจลน์ที่เปลี่ยนไป (Wรวม = ΔEk)" },
+              { q: "กฎการอนุรักษ์พลังงานกลจะเป็นจริงเมื่อไม่มีแรงใดมากระทำ", a: "แรงภายนอกและแรงไม่อนุรักษ์ (เช่น แรงเสียดทาน)" },
+              { q: "โมเมนตัม (p) เป็นปริมาณสเกลาร์หรือเวกเตอร์ และมีสูตรอย่างไร", a: "เวกเตอร์ / p = mv" },
+              { q: "การดล (I) มีค่าเท่ากับปริมาณใด", a: "โมเมนตัมที่เปลี่ยนไป (Δp = FΔt)" },
+              { q: "พื้นที่ใต้กราฟระหว่างแรงลัพธ์กับเวลา (F-t) คือปริมาณใด", a: "การดล (I)" },
+              { q: "การชนแบบยืดหยุ่น ปริมาณใดบ้างที่อนุรักษ์", a: "ทั้งโมเมนตัมรวมและพลังงานจลน์รวม" },
+              { q: "การชนแบบไม่ยืดหยุ่น (เช่น ชนแล้วติดกันไป) ปริมาณใดอนุรักษ์", a: "โมเมนตัมรวมอนุรักษ์ (พลังงานจลน์ไม่คงที่)" },
+              { q: "วัตถุมวล 2 kg เคลื่อนที่ด้วยความเร็ว 6 m/s มีขนาดโมเมนตัมเท่าใด", a: "12 kg·m/s" }
+            ]
+          },
+          us_waves_light: {
+            name: "คลื่น เสียง และแสงเชิงคลื่น (ม.5)",
+            ref: "สสวท. ฟิสิกส์ ม.5 เล่ม 1",
+            questions: [
+              { q: "สมการพื้นฐานแสดงความสัมพันธ์ระหว่างอัตราเร็วคลื่น ความถี่ และความยาวคลื่นคืออะไร", a: "v = fλ" },
+              { q: "สมบัติของคลื่น 4 ประการได้แก่อะไรบ้าง", a: "สะท้อน หักเห แทรกสอด เลี้ยวเบน" },
+              { q: "สมบัติใดของคลื่นที่ใช้อธิบายว่าคลื่นไม่ใช่อนุภาค", a: "การแทรกสอดและการเลี้ยวเบน" },
+              { q: "เมื่อคลื่นเคลื่อนที่เปลี่ยนตัวกลาง ปริมาณใดของคลื่นที่ไม่เปลี่ยนแปลง", a: "ความถี่ (f)" },
+              { q: "การแทรกสอดแบบเสริมกันจะเกิดแนวปฏิบัพ (Antinode) เมื่อผลต่างระยะทางเป็นกี่เท่าของ λ", a: "จำนวนเต็มเท่า (nλ)" },
+              { q: "คลื่นนิ่งเกิดจากคลื่นสองขบวนที่มีสมบัติเหมือนกันเคลื่อนที่สวนทางกัน ระยะห่างระหว่างบัพที่ติดกันเท่ากับเท่าใด", a: "λ / 2" },
+              { q: "ปรากฏการณ์ดอปเพลอร์ (Doppler Effect) ของเสียงทำให้ผู้ฟังได้ยินสิ่งใดเปลี่ยนไป", a: "ความถี่เสียง (ระดับเสียงสูง-ต่ำ)" },
+              { q: "เสียงบีตส์ (Beats) เกิดจากคลื่นเสียง 2 ขบวนที่มีความถี่ต่างกันเล็กน้อยมารวมกัน ความถี่บีตส์หาได้อย่างไร", a: "fb = |f1 - f2|" },
+              { q: "อัตราเร็วเสียงในอากาศที่อุณหภูมิ t องศาเซลเซียส คำนวณโดยประมาณได้อย่างไร", a: "v = 331 + 0.6t" },
+              { q: "ช่วงความถี่เสียงที่หูมนุษย์ปกติสามารถได้ยินคือช่วงกี่เฮิรตซ์", a: "20 – 20,000 Hz" },
+              { q: "ปรากฏการณ์สั่นพ้อง (Resonance) ของเสียงเกิดขึ้นเมื่อใด", a: "ความถี่กระตุ้นเท่ากับความถี่ธรรมชาติของระบบ" },
+              { q: "การสะท้อนกลับหมดของแสงจะเกิดได้เมื่อแสงเดินทางจากตัวกลางดัชนีหักเหมากไปน้อย หรือน้อยไปมาก", a: "มากไปน้อย (เช่น น้ำไปอากาศ)" },
+              { q: "เกรตติง (Grating) และสลิตคู่ (Double Slit) อาศัยสมบัติใดของแสง", a: "การเลี้ยวเบนและการแทรกสอด" },
+              { q: "โพลาไรเซชัน (Polarization) พิสูจน์ได้ว่าแสงเป็นคลื่นชนิดใด", a: "คลื่นตามขวาง" },
+              { q: "แสงสีปฐมภูมิ (Primary Colors of Light) 3 สี มีสีอะไรบ้าง", a: "แดง เขียว น้ำเงิน (RGB)" }
+            ]
+          },
+          us_em_modern: {
+            name: "ไฟฟ้าแม่เหล็กและฟิสิกส์อะตอม/นิวเคลียร์ (ม.6)",
+            ref: "สสวท. ฟิสิกส์ ม.6 เล่ม 1–2",
+            questions: [
+              { q: "แรงระหว่างประจุไฟฟ้าตามกฎของคูลอมบ์แปรผกผันกับสิ่งใด", a: "กำลังสองของระยะห่างระหว่างประจุ (1/r²)" },
+              { q: "ภายในตัวนำทรงกลมที่มีประจุไฟฟ้า สนามไฟฟ้ามีค่าเท่าใด", a: "0 N/C" },
+              { q: "ความจุไฟฟ้า (C) มีหน่วย SI คืออะไร", a: "ฟารัด (F)" },
+              { q: "เส้นแรงแม่เหล็กภายนอกแท่งแม่เหล็กมีทิศพุ่งออกจากขั้วใดไปขั้วใด", a: "ขั้วเหนือ (N) ไป ขั้วใต้ (S)" },
+              { q: "อนุภาคมีประจุเคลื่อนที่ขนานกับสนามแม่เหล็ก แรงแม่เหล็กที่กระทำมีค่าเท่าใด", a: "0 นิวตัน (F = qvB sin 0° = 0)" },
+              { q: "กฎการเหนี่ยวนำของฟาราเดย์ระบุว่าแรงเคลื่อนไฟฟ้าเหนี่ยวนำแปรผันตรงกับสิ่งใด", a: "อัตราการเปลี่ยนแปลงฟลักซ์แม่เหล็ก (ΔΦ/Δt)" },
+              { q: "หม้อแปลงไฟฟ้า (Transformer) ใช้ได้กับไฟฟ้ากระแสตรงหรือกระแสสลับ", a: "ไฟฟ้ากระแสสลับ (AC)" },
+              { q: "คลื่นแม่เหล็กไฟฟ้าทุกชนิดในสุญญากาศมีอัตราเร็วเท่ากับเท่าใด", a: "3 × 10^8 m/s (อัตราเร็วแสง c)" },
+              { q: "คลื่นแม่เหล็กไฟฟ้าใดมีความถี่สูงที่สุดและพลังงานโฟตอนมากที่สุด", a: "รังสีแกมมา (Gamma ray)" },
+              { q: "พลังงานของโฟตอน 1 ตัวตามทฤษฎีควอนตัมของพลังค์คำนวณจากสูตรใด", a: "E = hf หรือ hc/λ" },
+              { q: "ปรากฏการณ์โฟโตอิเล็กทริกแสดงให้เห็นว่าแสงมีสมบัติเป็นอะไร", a: "อนุภาค (โฟตอน)" },
+              { q: "การทดลองยิงอนุภาคแอลฟาผ่านแผ่นทองคำบางของรัทเทอร์ฟอร์ดค้นพบโครงสร้างใดในอะตอม", a: "นิวเคลียสที่มีขนาดเล็กมากและมีประจุบวก" },
+              { q: "รังสีแอลฟา (α) คืออนุภาคของนิวเคลียสของธาตุใด", a: "ฮีเลียม (4/2 He)" },
+              { q: "รังสีชนิดใดในกัมมันตภาพรังสีที่มีอำนาจทะลุทะลวงสูงที่สุด", a: "รังสีแกมมา (γ)" },
+              { q: "เวลาที่ธาตุกัมมันตรังสีกำลังสลายตัวจนเหลือครึ่งหนึ่งของปริมาณเริ่มต้นเรียกว่าอะไร", a: "ครึ่งชีวิต (Half-life, T1/2)" }
+            ]
+          }
+        }
+      }
+    };
+
+    // ==========================================
+    // 2. APPLICATION STATE & STORAGE
+    // ==========================================
+    const STORAGE_KEY = 'physics_blitz_arcade_v3';
+
+    const state = {
+      selectedLevel: 'primary',
+      selectedTopic: 'ALL',
+      questionCount: 10,
+      timeLimit: 90,
+      hideAnswer: false, // Default false so user can immediately see answers while testing
+      isMuted: false,
+      // Active Game State
+      isPlaying: false,
+      isPaused: false,
+      timeLeft: 90,
+      timerInterval: null,
+      queue: [],
+      completed: [],
+      allRoundQuestions: [],
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      // Custom Questions
+      customQuestions: [],
+      pendingImports: [],
+      // Optional 2-Device Sync
+      syncMode: 'none',
+      peer: null,
+      conn: null,
+      roomCode: ''
+    };
+
+    function loadCustomQuestions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.customQuestions = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveCustomQuestions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.customQuestions));
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 3. SYNTHESIZED SOUND ENGINE (WEB AUDIO API)
+    // ==========================================
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, type, duration, offset = 0, gainVal = 0.2) {
+      if (state.isMuted) return;
+      ensureAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime + offset;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const SFX = {
+      correct: (combo = 1) => {
+        const pitchBoost = Math.min(combo - 1, 6) * 45;
+        playTone(523.25 + pitchBoost, 'triangle', 0.12, 0, 0.22);
+        playTone(783.99 + pitchBoost, 'sine', 0.24, 0.08, 0.26);
+      },
+      skip: () => {
+        playTone(250, 'sawtooth', 0.14, 0, 0.14);
+        playTone(195, 'sawtooth', 0.2, 0.09, 0.14);
+      },
+      tick: () => {
+        playTone(980, 'sine', 0.06, 0, 0.13);
+      },
+      timeUp: () => {
+        playTone(310, 'square', 0.25, 0, 0.18);
+        playTone(220, 'square', 0.45, 0.22, 0.2);
+      },
+      victory: () => {
+        playTone(523.25, 'triangle', 0.14, 0, 0.22);
+        playTone(659.25, 'triangle', 0.14, 0.11, 0.22);
+        playTone(783.99, 'triangle', 0.14, 0.22, 0.22);
+        playTone(1046.5, 'triangle', 0.42, 0.33, 0.28);
+      }
+    };
+
+    // ==========================================
+    // 4. BUILT-IN PARTICLE BACKGROUND & CONFETTI
+    // ==========================================
+    function initBackgroundParticles() {
+      const canvas = document.getElementById('bgParticleCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const symbols = ['⚡', '⚛️', '∑', 'Δ', 'λ', 'Ω', 'F=ma', 'E=hf', 'v=fλ'];
+      const particles = Array.from({ length: 22 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -0.2 - Math.random() * 0.4,
+        size: 13 + Math.random() * 11,
+        alpha: 0.07 + Math.random() * 0.1,
+        text: symbols[Math.floor(Math.random() * symbols.length)]
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -30) { p.y = h + 20; p.x = Math.random() * w; }
+          if (p.x < -30) p.x = w + 20;
+          if (p.x > w + 30) p.x = -20;
+
+          ctx.font = `bold ${p.size}px "Chakra Petch", sans-serif`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+          ctx.fillText(p.text, p.x, p.y);
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function fireBuiltInConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a78bfa', '#fb7185'];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 260,
+        y: canvas.height * 0.55,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -7 - Math.random() * 11,
+        size: 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12
+      }));
+
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // gravity
+          p.rot += p.vrot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 140) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      step();
+    }
+
+    // ==========================================
+    // 5. QUESTION BANK HELPERS
+    // ==========================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 border-amber-400 text-white',
+        success: 'bg-emerald-900 border-emerald-400 text-emerald-100',
+        warn: 'bg-amber-900 border-amber-400 text-amber-100',
+        error: 'bg-rose-900 border-rose-400 text-rose-100'
+      };
+      el.className = `px-4 py-3 rounded-2xl border-2 shadow-2xl text-xs sm:text-sm font-bold card-bounce ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function getMergedBank() {
+      const bank = JSON.parse(JSON.stringify(CURRICULUM_DATA));
+      state.customQuestions.forEach(item => {
+        const lvl = bank[item.level] ? item.level : 'upper_sec';
+        const topKey = bank[lvl].topics[item.topic] ? item.topic : Object.keys(bank[lvl].topics)[0];
+        bank[lvl].topics[topKey].questions.push({
+          q: item.q,
+          a: item.a,
+          isCustom: true
+        });
+      });
+      return bank;
+    }
+
+    function getPoolForSelection(level, topic) {
+      const bank = getMergedBank();
+      const lvlObj = bank[level];
+      if (!lvlObj) return [];
+      if (topic === 'ALL') {
+        let all = [];
+        Object.entries(lvlObj.topics).forEach(([tKey, tObj]) => {
+          tObj.questions.forEach(item => {
+            all.push({ ...item, topicName: tObj.name, ref: tObj.ref || 'สสวท.' });
+          });
+        });
+        return all;
+      }
+      const tObj = lvlObj.topics[topic];
+      if (!tObj) return [];
+      return tObj.questions.map(item => ({ ...item, topicName: tObj.name, ref: tObj.ref || 'สสวท.' }));
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ==========================================
+    // 6. RENDER SETUP & THEME SWITCHING
+    // ==========================================
+    function renderSetup() {
+      document.body.setAttribute('data-theme', state.selectedLevel);
+
+      const bank = getMergedBank();
+      let totalCount = 0;
+      Object.values(bank).forEach(lvl => {
+        Object.values(lvl.topics).forEach(top => {
+          totalCount += top.questions.length;
+        });
+      });
+      document.getElementById('totalBankCount').textContent = `${totalCount} ข้อ`;
+
+      // Highlight Level Buttons with distinct vibrant themes
+      const levelStyles = {
+        primary: 'bg-gradient-to-br from-amber-500/35 to-orange-600/35 border-amber-400 shadow-lg',
+        lower_sec: 'bg-gradient-to-br from-emerald-500/35 to-teal-600/35 border-emerald-400 shadow-lg',
+        upper_sec: 'bg-gradient-to-br from-fuchsia-500/35 to-purple-700/35 border-fuchsia-400 shadow-lg'
+      };
+
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        const lvl = btn.dataset.level;
+        const isSel = lvl === state.selectedLevel;
+        btn.className = isSel
+          ? `level-btn btn-arcade p-4 rounded-2xl border-2 text-left flex items-center justify-between ${levelStyles[lvl]}`
+          : 'level-btn btn-arcade p-4 rounded-2xl border-2 text-left flex items-center justify-between bg-slate-950/50 border-white/10 hover:border-white/30 opacity-80 hover:opacity-100';
+      });
+
+      // Render Topic Grid
+      const topicGrid = document.getElementById('topicGrid');
+      topicGrid.innerHTML = '';
+
+      const lvlObj = bank[state.selectedLevel];
+      const allLevelQuestions = getPoolForSelection(state.selectedLevel, 'ALL');
+
+      // All Topics Card
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      const isAllSelected = state.selectedTopic === 'ALL';
+      allBtn.className = isAllSelected
+        ? 'btn-arcade p-4 rounded-2xl border-2 border-white bg-white/15 text-left flex items-center justify-between shadow-md'
+        : 'btn-arcade p-4 rounded-2xl border border-white/15 bg-slate-950/50 hover:bg-slate-900/80 text-left flex items-center justify-between';
+      allBtn.innerHTML = `
+        <div>
+          <div class="font-bold text-sm sm:text-base text-white">🎲 รวมทุกบทเรียน (สุ่มผสม)</div>
+          <div class="text-xs text-slate-300 mt-0.5">${lvlObj.label}</div>
+        </div>
+        <span class="px-3 py-1 rounded-xl font-display font-extrabold text-xs ${lvlObj.accentBadge}">${allLevelQuestions.length} ข้อ</span>
+      `;
+      allBtn.onclick = () => {
+        state.selectedTopic = 'ALL';
+        renderSetup();
+      };
+      topicGrid.appendChild(allBtn);
+
+      // Specific Topics
+      Object.entries(lvlObj.topics).forEach(([tKey, tObj]) => {
+        const isSel = state.selectedTopic === tKey;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSel
+          ? 'btn-arcade p-4 rounded-2xl border-2 border-white bg-white/15 text-left flex items-center justify-between shadow-md'
+          : 'btn-arcade p-4 rounded-2xl border border-white/15 bg-slate-950/50 hover:bg-slate-900/80 text-left flex items-center justify-between';
+        btn.innerHTML = `
+          <div class="pr-2">
+            <div class="font-bold text-sm sm:text-base text-white">${tObj.name}</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">${tObj.ref || 'สสวท.'}</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-white/15 text-white font-display font-bold text-xs whitespace-nowrap">${tObj.questions.length} ข้อ</span>
+        `;
+        btn.onclick = () => {
+          state.selectedTopic = tKey;
+          renderSetup();
+        };
+        topicGrid.appendChild(btn);
+      });
+
+      const currentPool = getPoolForSelection(state.selectedLevel, state.selectedTopic);
+      document.getElementById('selectedTopicCountBadge').textContent = `พร้อมเล่น ${currentPool.length} ข้อ`;
+
+      // Question count buttons
+      document.querySelectorAll('.qcount-btn').forEach(btn => {
+        const val = parseInt(btn.dataset.qcount, 10);
+        btn.className = val === state.questionCount
+          ? `qcount-btn btn-arcade py-2 rounded-xl font-display font-extrabold text-sm shadow ${lvlObj.accentBadge}`
+          : 'qcount-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-slate-800/90 text-slate-300 hover:bg-slate-700';
+      });
+
+      // Time buttons
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        const val = parseInt(btn.dataset.time, 10);
+        btn.className = val === state.timeLimit
+          ? `time-btn btn-arcade py-2 rounded-xl font-display font-extrabold text-sm shadow ${lvlObj.accentBadge}`
+          : 'time-btn btn-arcade py-2 rounded-xl font-display font-bold text-sm bg-slate-800/90 text-slate-300 hover:bg-slate-700';
+      });
+
+      // Answer checkbox
+      const chk = document.getElementById('chkHideAnswer');
+      const lbl = document.getElementById('hideAnswerLabel');
+      chk.checked = !state.hideAnswer;
+      if (state.syncMode === 'projector') {
+        chk.checked = false;
+        chk.disabled = true;
+        lbl.textContent = 'ล็อกซ่อนเฉลย (โหมดโปรเจกเตอร์)';
+        lbl.className = 'text-xs sm:text-sm font-bold text-amber-300';
+      } else if (state.syncMode === 'remote') {
+        chk.checked = true;
+        chk.disabled = true;
+        lbl.textContent = 'แสดงเฉลยบนมือถือครู (โหมดรีโมต)';
+        lbl.className = 'text-xs sm:text-sm font-bold text-emerald-300';
+      } else {
+        chk.disabled = false;
+        lbl.textContent = !state.hideAnswer
+          ? 'แสดงเฉลยบนการ์ด (พร้อมทดลองเล่น)'
+          : 'ซ่อนเฉลยบนการ์ด (ขึ้นจอโปรเจกเตอร์)';
+        lbl.className = !state.hideAnswer
+          ? 'text-xs sm:text-sm font-bold text-emerald-300'
+          : 'text-xs sm:text-sm font-bold text-amber-300';
+      }
+    }
+
+    function renderBankBrowser() {
+      const bank = getMergedBank();
+      const lvlFilter = document.getElementById('bankFilterLevel').value;
+      const keyword = document.getElementById('bankSearchInput').value.trim().toLowerCase();
+      const container = document.getElementById('bankListContainer');
+      container.innerHTML = '';
+
+      let items = [];
+      Object.entries(bank).forEach(([lvlKey, lvlObj]) => {
+        if (lvlFilter !== 'ALL' && lvlFilter !== lvlKey) return;
+        Object.entries(lvlObj.topics).forEach(([topKey, topObj]) => {
+          topObj.questions.forEach(qItem => {
+            if (keyword && !qItem.q.toLowerCase().includes(keyword) && !qItem.a.toLowerCase().includes(keyword) && !topObj.name.toLowerCase().includes(keyword)) {
+              return;
+            }
+            items.push({
+              levelLabel: lvlObj.label,
+              accentBadge: lvlObj.accentBadge,
+              topicName: topObj.name,
+              ref: topObj.ref || 'สสวท.',
+              q: qItem.q,
+              a: qItem.a,
+              isCustom: qItem.isCustom
+            });
+          });
+        });
+      });
+
+      document.getElementById('bankFilteredCount').textContent = `พบ ${items.length} ข้อ`;
+
+      items.forEach((it, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl bg-slate-950/75 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        card.innerHTML = `
+          <div class="pr-2">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${it.accentBadge}">${it.levelLabel}</span>
+              <span class="text-[11px] text-slate-300">${it.topicName} (${it.ref})</span>
+              ${it.isCustom ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">นำเข้าเอง</span>' : ''}
+            </div>
+            <div class="text-sm font-bold text-white">${idx + 1}. ${it.q}</div>
+          </div>
+          <div class="sm:text-right shrink-0 bg-emerald-950/60 border border-emerald-400/35 px-3.5 py-1.5 rounded-xl">
+            <div class="text-[10px] text-emerald-300 font-bold">เฉลย</div>
+            <div class="text-xs sm:text-sm font-extrabold text-emerald-200">${it.a}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // 7. GAMEPLAY & SPEED TEST QUEUE ENGINE
+    // ==========================================
+    function switchScreen(screenId) {
+      ['screenSetup', 'screenGame', 'screenSummary'].forEach(id => {
+        const el = document.getElementById(id);
+        if (id === screenId) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startGame(fromRemotePayload = null) {
+      ensureAudio();
+
+      if (fromRemotePayload) {
+        state.allRoundQuestions = fromRemotePayload.questions;
+        state.timeLimit = fromRemotePayload.timeLimit;
+        state.questionCount = fromRemotePayload.questions.length;
+      } else {
+        const pool = getPoolForSelection(state.selectedLevel, state.selectedTopic);
+        if (pool.length === 0) {
+          showToast('ไม่มีโจทย์ในหมวดหมู่ที่เลือก', 'error');
+          return;
+        }
+        const count = Math.min(state.questionCount, pool.length);
+        state.allRoundQuestions = shuffleArray(pool).slice(0, count).map((item, idx) => ({
+          id: idx + 1,
+          q: item.q,
+          a: item.a,
+          topicName: item.topicName,
+          ref: item.ref || 'สสวท.',
+          attempts: 0,
+          status: 'pending'
+        }));
+      }
+
+      state.queue = state.allRoundQuestions.map(q => ({ ...q }));
+      state.completed = [];
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.timeLeft = state.timeLimit;
+      state.isPlaying = true;
+      state.isPaused = false;
+
+      if (state.syncMode === 'projector') state.hideAnswer = true;
+      if (state.syncMode === 'remote') state.hideAnswer = false;
+
+      switchScreen('screenGame');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      renderGameHUD(true);
+      startTimer();
+
+      if (!fromRemotePayload && state.syncMode !== 'none') {
+        broadcastSync({
+          type: 'START_GAME',
+          questions: state.allRoundQuestions,
+          timeLimit: state.timeLimit
+        });
+      }
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (!state.isPlaying || state.isPaused) return;
+        state.timeLeft--;
+        updateTimerDisplay();
+
+        if (state.timeLeft <= 10 && state.timeLeft > 0) {
+          SFX.tick();
+        }
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateTimerDisplay();
+          SFX.timeUp();
+          endGame(false);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const timerEl = document.getElementById('hudTimer');
+      timerEl.textContent = formatTime(state.timeLeft);
+      if (state.timeLeft <= 10) {
+        timerEl.classList.add('timer-urgent');
+      } else {
+        timerEl.classList.remove('timer-urgent');
+      }
+
+      const pct = Math.max(0, Math.min(100, (state.timeLeft / state.timeLimit) * 100));
+      document.getElementById('timerProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderGameHUD(animateCard = false) {
+      updateTimerDisplay();
+      document.getElementById('hudScore').textContent = state.score;
+      document.getElementById('hudTotal').textContent = `/${state.allRoundQuestions.length}`;
+      document.getElementById('hudQueueStatus').textContent = `เหลือในคิว ${state.queue.length} ข้อ`;
+
+      // Combo Streak Badge
+      const comboBox = document.getElementById('hudComboBox');
+      if (state.combo >= 2) {
+        comboBox.classList.remove('hidden');
+        document.getElementById('hudComboText').textContent = `x${state.combo} COMBO!`;
+        comboBox.classList.remove('combo-animate');
+        void comboBox.offsetWidth;
+        comboBox.classList.add('combo-animate');
+      } else {
+        comboBox.classList.add('hidden');
+      }
+
+      // Queue Pills
+      const pillsEl = document.getElementById('queuePills');
+      pillsEl.innerHTML = '';
+      state.allRoundQuestions.forEach(orig => {
+        const inDone = state.completed.find(c => c.id === orig.id);
+        const inQueue = state.queue.find(q => q.id === orig.id);
+        const isCurrent = state.queue[0] && state.queue[0].id === orig.id;
+
+        const pill = document.createElement('div');
+        let cls = 'w-7 h-7 rounded-lg font-display font-extrabold text-xs flex items-center justify-center border transition ';
+        if (inDone) {
+          cls += 'bg-emerald-500 text-slate-950 border-emerald-200 shadow-sm';
+        } else if (isCurrent) {
+          cls += 'bg-amber-400 text-slate-950 border-white scale-110 shadow-md';
+        } else if (inQueue && inQueue.attempts > 0) {
+          cls += 'bg-rose-500/30 text-rose-200 border-rose-400';
+        } else {
+          cls += 'bg-slate-900/90 text-slate-400 border-white/15';
+        }
+        pill.className = cls;
+        pill.textContent = orig.id;
+        pillsEl.appendChild(pill);
+      });
+
+      const current = state.queue[0];
+      if (!current) return;
+
+      document.getElementById('hudTopicTag').textContent = `บทเรียน: ${current.topicName}`;
+      document.getElementById('cardQuestionBadge').textContent = `ข้อที่ ${current.id} / ${state.allRoundQuestions.length}`;
+      document.getElementById('cardRefTag').textContent = current.ref || 'สสวท.';
+
+      const retryBadge = document.getElementById('cardRetryBadge');
+      if (current.attempts > 0) {
+        retryBadge.classList.remove('hidden');
+        retryBadge.textContent = `🔄 วนกลับมาถามรอบที่ ${current.attempts + 1}`;
+      } else {
+        retryBadge.classList.add('hidden');
+      }
+
+      document.getElementById('cardQuestionText').textContent = current.q;
+      document.getElementById('cardAnswerText').textContent = current.a;
+
+      if (animateCard) {
+        const cardEl = document.getElementById('questionCardEl');
+        cardEl.classList.remove('card-bounce');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('card-bounce');
+      }
+
+      const btnToggle = document.getElementById('btnToggleAnswerInGame');
+      if (state.hideAnswer) {
+        document.getElementById('cardAnswerRevealed').classList.add('hidden');
+        document.getElementById('cardAnswerHidden').classList.remove('hidden');
+        btnToggle.textContent = '👁️ แสดงเฉลย';
+      } else {
+        document.getElementById('cardAnswerRevealed').classList.remove('hidden');
+        document.getElementById('cardAnswerHidden').classList.add('hidden');
+        btnToggle.textContent = '🙈 ซ่อนเฉลย';
+      }
+    }
+
+    function handleCorrect(fromRemote = false) {
+      if (!state.isPlaying || state.isPaused || state.queue.length === 0) return;
+
+      state.combo++;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      SFX.correct(state.combo);
+
+      const current = state.queue.shift();
+      current.status = 'correct';
+      state.completed.push(current);
+      state.score++;
+
+      if (!fromRemote && state.syncMode !== 'none') {
+        broadcastSync({ type: 'ACTION_CORRECT' });
+      }
+
+      if (state.queue.length === 0) {
+        endGame(true);
+      } else {
+        renderGameHUD(true);
+      }
+    }
+
+    function handleWrongOrSkip(fromRemote = false) {
+      if (!state.isPlaying || state.isPaused || state.queue.length === 0) return;
+
+      state.combo = 0;
+      SFX.skip();
+
+      const current = state.queue.shift();
+      current.attempts += 1;
+      current.status = 'skipped';
+      state.queue.push(current);
+
+      if (!fromRemote && state.syncMode !== 'none') {
+        broadcastSync({ type: 'ACTION_SKIP' });
+      }
+
+      renderGameHUD(true);
+    }
+
+    function togglePause(forceState = null, fromRemote = false) {
+      if (!state.isPlaying) return;
+      state.isPaused = forceState !== null ? forceState : !state.isPaused;
+      const overlay = document.getElementById('pauseOverlay');
+      if (state.isPaused) {
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+
+      if (!fromRemote && state.syncMode !== 'none') {
+        broadcastSync({ type: 'ACTION_PAUSE', isPaused: state.isPaused });
+      }
+    }
+
+    function endGame(clearedAll = false, fromRemote = false) {
+      state.isPlaying = false;
+      clearInterval(state.timerInterval);
+
+      if (!fromRemote && state.syncMode !== 'none') {
+        broadcastSync({ type: 'ACTION_QUIT', clearedAll });
+      }
+
+      const total = state.allRoundQuestions.length;
+      const timeUsed = Math.max(1, state.timeLimit - state.timeLeft);
+      const accuracy = total > 0 ? Math.round((state.score / total) * 100) : 0;
+      const pace = state.score > 0 ? (timeUsed / state.score).toFixed(1) : '-';
+
+      document.getElementById('statScore').textContent = `${state.score}/${total}`;
+      document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('statMaxCombo').textContent = `x${state.maxCombo}`;
+      document.getElementById('statPace').textContent = pace === '-' ? '-' : `${pace} วิ/ข้อ`;
+
+      if (clearedAll || accuracy >= 80) {
+        SFX.victory();
+        document.getElementById('summaryEmoji').textContent = '🏆';
+        document.getElementById('summaryTitle').textContent = clearedAll ? 'เคลียร์ครบทุกข้อก่อนหมดเวลา!' : 'จบการแข่งขัน ยอดเยี่ยมมาก!';
+        fireBuiltInConfetti();
+      } else {
+        document.getElementById('summaryEmoji').textContent = '⏱️';
+        document.getElementById('summaryTitle').textContent = 'หมดเวลาการแข่งขัน!';
+      }
+
+      const reviewList = document.getElementById('summaryReviewList');
+      reviewList.innerHTML = '';
+
+      state.allRoundQuestions.forEach(orig => {
+        const doneItem = state.completed.find(c => c.id === orig.id);
+        const queueItem = state.queue.find(q => q.id === orig.id);
+        const isCorrect = Boolean(doneItem);
+        const attempts = doneItem ? doneItem.attempts : (queueItem ? queueItem.attempts : 0);
+
+        const row = document.createElement('div');
+        row.className = `p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+          isCorrect
+            ? 'bg-emerald-950/45 border-emerald-400/40'
+            : 'bg-rose-950/40 border-rose-400/40'
+        }`;
+        row.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-display font-extrabold text-xs px-2.5 py-0.5 rounded ${isCorrect ? 'bg-emerald-400 text-slate-950' : 'bg-rose-500 text-white'}">
+                ข้อ ${orig.id}
+              </span>
+              <span class="text-xs text-slate-300">${orig.topicName}</span>
+              ${attempts > 0 ? `<span class="text-[11px] text-amber-300 font-bold">(ข้าม ${attempts} ครั้ง)</span>` : ''}
+            </div>
+            <div class="font-bold text-sm sm:text-base text-white mt-1">${orig.q}</div>
+          </div>
+          <div class="sm:text-right shrink-0">
+            <div class="text-[11px] text-slate-300">เฉลย:</div>
+            <div class="font-display font-extrabold text-sm text-amber-300">${orig.a}</div>
+          </div>
+        `;
+        reviewList.appendChild(row);
+      });
+
+      switchScreen('screenSummary');
+    }
+
+    // ==========================================
+    // 8. SMART IMPORT & AUTO-CLASSIFIER
+    // ==========================================
+    function classifyQuestion(text) {
+      const t = text.toLowerCase();
+
+      if (/โพรเจกไทล์|ฮาร์มอนิก|โมเมนตัม|การดล|คูลอมบ์|ฟาราเดย์|ฟลักซ์|โฟตอน|โฟโตอิเล็กทริก|ครึ่งชีวิต|กัมมันตรังสี|ดอปเพลอร์|เกรตติง|สลิต|โพลาไร|ความเร่งสู่ศูนย์กลาง|แอลฟา|หม้อแปลง|รัทเทอร์ฟอร์ด|สั่นพ้อง/.test(t)) {
+        if (/โมเมนตัม|การดล|นิวตัน|สปริง|ยืดหยุ่น/.test(t)) return { level: 'upper_sec', topic: 'us_newton_momentum' };
+        if (/คลื่น|เสียง|แสง|ดอปเพลอร์|เกรตติง|สลิต|โพลาไร|บีตส์|สั่นพ้อง/.test(t)) return { level: 'upper_sec', topic: 'us_waves_light' };
+        if (/คูลอมบ์|ฟาราเดย์|ฟลักซ์|โฟตอน|โฟโต|ครึ่งชีวิต|กัมมันต|แอลฟา|สนามแม่เหล็ก|ประจุ|หม้อแปลง|รัทเทอร์ฟอร์ด/.test(t)) return { level: 'upper_sec', topic: 'us_em_modern' };
+        return { level: 'upper_sec', topic: 'us_kinematics' };
+      }
+
+      if (/เวกเตอร์|สเกลาร์|การกระจัด|อัตราเร็ว|ความเร่ง|จูล|วัตต์|พลังงานจลน์|พลังงานศักย์|รอก|คาน|เคลวิน|ความร้อนแฝง|นำความร้อน|พาความร้อน|แผ่รังสี|โอห์ม|แอมแปร์|เลนส์เว้า|เลนส์นูน|กิโลวัตต์|โมเมนต์|ความดัน/.test(t)) {
+        if (/จูล|วัตต์|พลังงานจลน์|พลังงานศักย์|รอก|คาน|งาน|กรรไกร/.test(t)) return { level: 'lower_sec', topic: 'ls_work_energy' };
+        if (/เคลวิน|ความร้อน|อุณหภูมิ|หลอมเหลว|เดือด|เซลเซียส|แคลอรี/.test(t)) return { level: 'lower_sec', topic: 'ls_heat' };
+        if (/โอห์ม|แอมแปร์|โวลต์|เลนส์|กระจก|หักเห|กิโลวัตต์|ยูนิต|จอตา/.test(t)) return { level: 'lower_sec', topic: 'ls_elec_wave' };
+        return { level: 'lower_sec', topic: 'ls_motion' };
+      }
+
+      if (/แรงโน้มถ่วง|เครื่องชั่งสปริง|ดวงจันทร์|แรงเสียดทาน|ดอกยาง|ตัวกลางโปร่ง|วัตถุทึบแสง|สุญญากาศ|เดซิเบล|ตัวนำไฟฟ้า|ฉนวนไฟฟ้า|ถ่านไฟฉาย|ขั้วแม่เหล็ก|เงามืด|วงจรปิด/.test(t)) {
+        if (/แสง|เสียง|โปร่ง|ทึบ|เดซิเบล|สุญญากาศ|เงามืด/.test(t)) return { level: 'primary', topic: 'pri_light_sound' };
+        if (/ไฟฟ้า|ตัวนำ|ฉนวน|ถ่านไฟฉาย|แม่เหล็ก|สวิตช์|วงจร/.test(t)) return { level: 'primary', topic: 'pri_electric' };
+        return { level: 'primary', topic: 'pri_force' };
+      }
+
+      return { level: 'upper_sec', topic: 'us_kinematics' };
+    }
+
+    function parseRawLinesToQuestions(rawText) {
+      const results = [];
+      const trimmed = rawText.trim();
+      if (!trimmed) return results;
+
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+          arr.forEach(item => {
+            const q = (item.q || item.question || '').toString().trim();
+            const a = (item.a || item.answer || '').toString().trim();
+            if (q && a) {
+              const cls = classifyQuestion(q + ' ' + a);
+              results.push({ q, a, level: item.level || cls.level, topic: item.topic || cls.topic });
+            }
+          });
+          return results;
+        } catch (e) {}
+      }
+
+      const lines = trimmed.split(/\r?\n/);
+      lines.forEach((line, index) => {
+        const clean = line.trim();
+        if (!clean) return;
+        if (index === 0 && /^(question|คำถาม)/i.test(clean)) return;
+
+        let parts = [];
+        if (clean.includes('|')) {
+          parts = clean.split('|');
+        } else if (clean.includes('\t')) {
+          parts = clean.split('\t');
+        } else if (clean.includes(',')) {
+          parts = clean.split(',');
+        }
+
+        if (parts.length >= 2) {
+          const q = parts[0].replace(/^["']|["']$/g, '').trim();
+          const a = parts.slice(1).join(',').replace(/^["']|["']$/g, '').trim();
+          if (q && a) {
+            const cls = classifyQuestion(q + ' ' + a);
+            results.push({ q, a, level: cls.level, topic: cls.topic });
+          }
+        }
+      });
+
+      return results;
+    }
+
+    function renderImportPreview() {
+      const section = document.getElementById('importPreviewSection');
+      const tbody = document.getElementById('importPreviewBody');
+      const saveBtn = document.getElementById('btnSaveImported');
+
+      if (state.pendingImports.length === 0) {
+        section.classList.add('hidden');
+        saveBtn.disabled = true;
+        return;
+      }
+
+      section.classList.remove('hidden');
+      saveBtn.disabled = false;
+      document.getElementById('importPreviewCount').textContent = state.pendingImports.length;
+      tbody.innerHTML = '';
+
+      state.pendingImports.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/5';
+
+        let optionsHtml = '';
+        Object.entries(CURRICULUM_DATA).forEach(([lvlKey, lvlObj]) => {
+          Object.entries(lvlObj.topics).forEach(([topKey, topObj]) => {
+            const val = `${lvlKey}::${topKey}`;
+            const selected = (item.level === lvlKey && item.topic === topKey) ? 'selected' : '';
+            optionsHtml += `<option value="${val}" ${selected}>${lvlObj.label.split(' ')[0]} - ${topObj.name}</option>`;
+          });
+        });
+
+        tr.innerHTML = `
+          <td class="p-2.5 text-white">${item.q}</td>
+          <td class="p-2.5 text-emerald-300 font-bold">${item.a}</td>
+          <td class="p-2.5">
+            <select data-idx="${idx}" class="import-cat-select bg-slate-900 border border-white/20 rounded-lg px-2 py-1 text-xs text-amber-300">
+              ${optionsHtml}
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.import-cat-select').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          const [lvl, top] = e.target.value.split('::');
+          state.pendingImports[idx].level = lvl;
+          state.pendingImports[idx].topic = top;
+        });
+      });
+    }
+
+    // ==========================================
+    // 9. OPTIONAL 2-DEVICE SYNC (LAZY-LOADED PEERJS)
+    // ==========================================
+    function loadPeerJSScript(callback) {
+      if (typeof Peer !== 'undefined') {
+        callback(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+      script.onload = () => callback(true);
+      script.onerror = () => callback(false);
+      document.head.appendChild(script);
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncBadgeText');
+      if (state.syncMode === 'projector') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+        txt.textContent = `Projector ห้อง: ${state.roomCode}`;
+      } else if (state.syncMode === 'remote') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        txt.textContent = `Remote ห้อง: ${state.roomCode}`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        txt.textContent = 'โหมดเครื่องเดียว';
+      }
+    }
+
+    function broadcastSync(payload) {
+      if (state.conn && state.conn.open) {
+        try { state.conn.send(payload); } catch (e) {}
+      }
+    }
+
+    function handleIncomingSync(data) {
+      if (!data || !data.type) return;
+      if (data.type === 'START_GAME') {
+        startGame(data);
+        showToast('เริ่มเกมซิงค์จากอุปกรณ์คู่เชื่อมต่อแล้ว!', 'success');
+      } else if (data.type === 'ACTION_CORRECT') {
+        handleCorrect(true);
+      } else if (data.type === 'ACTION_SKIP') {
+        handleWrongOrSkip(true);
+      } else if (data.type === 'ACTION_PAUSE') {
+        togglePause(data.isPaused, true);
+      } else if (data.type === 'ACTION_QUIT') {
+        endGame(data.clearedAll, true);
+      }
+    }
+
+    function disconnectPeer() {
+      if (state.conn) { try { state.conn.close(); } catch (e) {} }
+      if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
+      state.conn = null;
+      state.peer = null;
+      state.syncMode = 'none';
+      state.roomCode = '';
+      document.getElementById('syncActiveBox').classList.add('hidden');
+      updateSyncBadge();
+      renderSetup();
+    }
+
+    function initProjectorHost() {
+      loadPeerJSScript((ok) => {
+        if (!ok || typeof Peer === 'undefined') {
+          showToast('เครือข่ายนี้ไม่รองรับการซิงค์ 2 เครื่อง ใช้โหมดเครื่องเดียวได้ทันที', 'warn');
+          return;
+        }
+        disconnectPeer();
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        try {
+          const peer = new Peer(`physblitz-room-${code}`);
+          state.peer = peer;
+          state.syncMode = 'projector';
+          state.roomCode = code;
+          state.hideAnswer = true;
+          updateSyncBadge();
+          renderSetup();
+
+          const box = document.getElementById('syncActiveBox');
+          box.classList.remove('hidden');
+          document.getElementById('syncRoleText').textContent = '🖥️ โหมดโปรเจกเตอร์ (ซ่อนเฉลยอัตโนมัติ)';
+          document.getElementById('syncRoomDisplay').textContent = code;
+          document.getElementById('syncHintText').textContent = 'นำรหัส 4 หลักนี้ไปกรอกในมือถือของครูเพื่อเชื่อมต่อ';
+
+          peer.on('connection', (conn) => {
+            state.conn = conn;
+            document.getElementById('syncHintText').textContent = '✅ เชื่อมต่อกับมือถือครูสำเร็จแล้ว!';
+            showToast('มือถือครูเชื่อมต่อกับจอโปรเจกเตอร์แล้ว!', 'success');
+            conn.on('data', handleIncomingSync);
+          });
+          peer.on('error', () => {
+            showToast('ไม่สามารถเปิดห้องซิงค์ได้', 'error');
+            disconnectPeer();
+          });
+        } catch (e) {
+          showToast('เกิดข้อผิดพลาดในการสร้างห้อง', 'error');
+        }
+      });
+    }
+
+    function initRemoteClient() {
+      const code = document.getElementById('inputRoomCode').value.trim();
+      if (!/^\d{4}$/.test(code)) {
+        showToast('กรุณากรอกรหัสห้องตัวเลข 4 หลัก', 'warn');
+        return;
+      }
+      loadPeerJSScript((ok) => {
+        if (!ok || typeof Peer === 'undefined') {
+          showToast('เครือข่ายนี้ไม่รองรับการซิงค์ 2 เครื่อง', 'warn');
+          return;
+        }
+        disconnectPeer();
+        try {
+          const peer = new Peer();
+          state.peer = peer;
+          state.syncMode = 'remote';
+          state.roomCode = code;
+          state.hideAnswer = false;
+
+          peer.on('open', () => {
+            const conn = peer.connect(`physblitz-room-${code}`);
+            state.conn = conn;
+            conn.on('open', () => {
+              updateSyncBadge();
+              renderSetup();
+              const box = document.getElementById('syncActiveBox');
+              box.classList.remove('hidden');
+              document.getElementById('syncRoleText').textContent = '📱 โหมดรีโมตครู (เห็นเฉลยบนมือถือ)';
+              document.getElementById('syncRoomDisplay').textContent = code;
+              document.getElementById('syncHintText').textContent = '✅ เชื่อมต่อสำเร็จ!';
+              showToast(`เชื่อมต่อห้อง ${code} สำเร็จ!`, 'success');
+            });
+            conn.on('data', handleIncomingSync);
+          });
+          peer.on('error', () => {
+            showToast('ไม่พบห้องรหัสนี้', 'error');
+            disconnectPeer();
+          });
+        } catch (e) {
+          showToast('เชื่อมต่อไม่สำเร็จ', 'error');
+        }
+      });
+    }
+
+    // ==========================================
+    // 10. INITIALIZE & BIND ALL INTERACTIONS
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initBackgroundParticles();
+      loadCustomQuestions();
+      renderSetup();
+
+      // Level Selection
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedLevel = btn.dataset.level;
+          state.selectedTopic = 'ALL';
+          renderSetup();
+        });
+      });
+
+      // Question Count
+      document.querySelectorAll('.qcount-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.questionCount = parseInt(btn.dataset.qcount, 10);
+          renderSetup();
+        });
+      });
+
+      // Time Limit
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timeLimit = parseInt(btn.dataset.time, 10);
+          renderSetup();
+        });
+      });
+
+      // Show/Hide Answer Checkbox
+      document.getElementById('chkHideAnswer').addEventListener('change', (e) => {
+        state.hideAnswer = !e.target.checked;
+        renderSetup();
+      });
+
+      // Mute Toggle
+      document.getElementById('btnToggleMute').addEventListener('click', () => {
+        state.isMuted = !state.isMuted;
+        const btn = document.getElementById('btnToggleMute');
+        btn.textContent = state.isMuted ? '🔇 ปิดเสียง' : '🔊 เสียงเปิด';
+        if (!state.isMuted) ensureAudio();
+      });
+
+      // Start Game
+      document.getElementById('btnStartGame').addEventListener('click', () => startGame());
+
+      // Active Game Buttons
+      document.getElementById('btnCorrect').addEventListener('click', () => handleCorrect(false));
+      document.getElementById('btnWrongSkip').addEventListener('click', () => handleWrongOrSkip(false));
+      document.getElementById('btnPauseGame').addEventListener('click', () => togglePause(true, false));
+      document.getElementById('btnResumeGame').addEventListener('click', () => togglePause(false, false));
+      document.getElementById('btnQuitGame').addEventListener('click', () => endGame(false, false));
+
+      document.getElementById('btnToggleAnswerInGame').addEventListener('click', () => {
+        state.hideAnswer = !state.hideAnswer;
+        renderGameHUD(false);
+      });
+
+      // Summary Buttons
+      document.getElementById('btnPlayAgainSame').addEventListener('click', () => startGame());
+      document.getElementById('btnBackToSetup').addEventListener('click', () => {
+        renderSetup();
+        switchScreen('screenSetup');
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (!state.isPlaying || state.isPaused) return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        if (e.key === 'ArrowRight' || e.key === 'Enter') {
+          e.preventDefault();
+          handleCorrect(false);
+        } else if (e.key === 'ArrowLeft' || e.key === ' ') {
+          e.preventDefault();
+          handleWrongOrSkip(false);
+        }
+      });
+
+      // Modals Open/Close
+      document.getElementById('btnOpenBank').addEventListener('click', () => {
+        renderBankBrowser();
+        document.getElementById('modalBank').classList.remove('hidden');
+      });
+      document.getElementById('bankFilterLevel').addEventListener('change', renderBankBrowser);
+      document.getElementById('bankSearchInput').addEventListener('input', renderBankBrowser);
+
+      document.getElementById('btnOpenImport').addEventListener('click', () => {
+        document.getElementById('modalImport').classList.remove('hidden');
+      });
+      document.getElementById('btnOpenSync').addEventListener('click', () => {
+        document.getElementById('modalSync').classList.remove('hidden');
+      });
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('modalBank').classList.add('hidden');
+          document.getElementById('modalImport').classList.add('hidden');
+          document.getElementById('modalSync').classList.add('hidden');
+        });
+      });
+
+      // Smart Import
+      document.getElementById('btnParseBulk').addEventListener('click', () => {
+        const raw = document.getElementById('txtBulkImport').value;
+        const parsed = parseRawLinesToQuestions(raw);
+        if (parsed.length === 0) {
+          showToast('ไม่พบรูปแบบ คำถาม | คำตอบ ที่ถูกต้อง', 'warn');
+          return;
+        }
+        state.pendingImports = parsed;
+        renderImportPreview();
+        showToast(`วิเคราะห์สำเร็จ ${parsed.length} ข้อ`, 'success');
+      });
+
+      document.getElementById('fileImportInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = ev.target.result;
+          document.getElementById('txtBulkImport').value = text;
+          const parsed = parseRawLinesToQuestions(text);
+          if (parsed.length === 0) {
+            showToast('ไม่พบข้อมูลคำถาม-คำตอบในไฟล์นี้', 'warn');
+            return;
+          }
+          state.pendingImports = parsed;
+          renderImportPreview();
+          showToast(`อ่านไฟล์สำเร็จ ${parsed.length} ข้อ`, 'success');
+        };
+        reader.readAsText(file, 'UTF-8');
+        e.target.value = '';
+      });
+
+      document.getElementById('btnSaveImported').addEventListener('click', () => {
+        if (state.pendingImports.length === 0) return;
+        state.customQuestions.push(...state.pendingImports);
+        saveCustomQuestions();
+        const addedCount = state.pendingImports.length;
+        state.pendingImports = [];
+        document.getElementById('txtBulkImport').value = '';
+        renderImportPreview();
+        renderSetup();
+        document.getElementById('modalImport').classList.add('hidden');
+        showToast(`บันทึกโจทย์ใหม่ ${addedCount} ข้อลงคลังเรียบร้อย!`, 'success');
+      });
+
+      document.getElementById('btnClearCustomQuestions').addEventListener('click', () => {
+        state.customQuestions = [];
+        saveCustomQuestions();
+        renderSetup();
+        showToast('ล้างโจทย์ที่นำเข้าเองเรียบร้อยแล้ว', 'info');
+      });
+
+      document.getElementById('btnDownloadTemplate').addEventListener('click', () => {
+        const csvContent = '\uFEFF' +
+          'Question,Answer\n' +
+          'หน่วย SI ของแรงคืออะไร,นิวตัน (N)\n' +
+          'ความเร็ว 72 km/h คิดเป็นกี่ m/s,20 m/s\n' +
+          'ปรากฏการณ์โฟโตอิเล็กทริกแสดงว่าแสงมีสมบัติเป็นอะไร,อนุภาค (โฟตอน)\n';
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'physics_blitz_ipst_template.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // 2-Device Sync
+      document.getElementById('btnStartProjectorHost').addEventListener('click', initProjectorHost);
+      document.getElementById('btnJoinRemote').addEventListener('click', initRemoteClient);
+      document.getElementById('btnDisconnectSync').addEventListener('click', () => {
+        disconnectPeer();
+        showToast('ตัดการเชื่อมต่อแล้ว', 'info');
+      });
+    });
+  </script>
+</body>
+</html>
