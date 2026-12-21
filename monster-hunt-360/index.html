@@ -80,7 +80,7 @@
             <button onclick="regenRoomCode()" class="mt-1 px-3 py-1 rounded-lg bg-sky-600/30 border border-sky-400/50 text-xs text-sky-300 hover:bg-sky-600/50">🔄 สุ่มรหัสห้องใหม่</button>
             <div id="hostQrBox" class="mt-3 flex flex-col items-center">
               <img id="hostQrImg" class="w-32 h-32 rounded-lg bg-white p-1" alt="QR Code" />
-              <span class="text-[11px] text-slate-400 mt-1">สแกนด้วยกล้องปกติ (ไม่ใช่ LINE)</span>
+              <span class="text-[11px] text-emerald-300 mt-1">สแกนเข้าห้องนี้อัตโนมัติ (ไม่ต้องกรอกรหัส)</span>
             </div>
           </div>
 
@@ -175,7 +175,7 @@
       </div>
 
       <div>
-        <label class="text-xs text-slate-300">กรอกรหัสเข้าห้องจากจอคุณครู (4 หลัก)</label>
+        <label class="text-xs text-slate-300">รหัสเข้าห้อง (สแกน QR จะกรอกให้อัตโนมัติ)</label>
         <input id="joinRoomCode" type="text" maxlength="6" oninput="previewRoomInfoFromFirebase()" placeholder="เช่น 4829" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-2xl font-bold tracking-widest text-amber-300" />
         <div id="joinRoomStatus" class="text-[11px] text-center text-sky-300 mt-1.5">กรอกรหัสห้องเพื่อซิงค์โหมดวิชาจากคุณครู</div>
       </div>
@@ -229,6 +229,9 @@
       </div>
     </div>
 
+    <!-- Camera Error Warning Banner -->
+    <div id="camErrorBanner" class="hidden fixed top-20 left-3 right-3 z-25 glass rounded-xl p-2.5 text-center border border-amber-400/50 text-[11px] text-amber-200"></div>
+
     <!-- Boss HP Overlay (Only in BOSS phase) -->
     <div id="playerBossBarWrap" class="hidden fixed top-16 left-3 right-3 z-20 glass rounded-2xl p-2.5">
       <div class="flex justify-between text-xs font-bold mb-1">
@@ -256,7 +259,7 @@
       </button>
     </div>
 
-    <!-- Bottom Left Controls (Player cannot override teacher's subject) -->
+    <!-- Bottom Left Controls -->
     <div class="fixed bottom-4 left-3 z-20 flex flex-col gap-2">
       <button onclick="openEndCard()" class="glass px-3 py-1.5 rounded-xl text-[11px] text-slate-300">จบเกม / ดูการ์ดคะแนน</button>
       <div id="syncIndicator" class="glass px-2.5 py-1 rounded-lg text-[10px] text-emerald-300">ห้อง: ----</div>
@@ -544,7 +547,7 @@
     { subject: 'อังกฤษ', topic: 'Grammar', q: 'The class starts ___ 8:30 AM.', choices: ['in', 'on', 'at', 'by'], ans: 2, diff: 1 },
     { subject: 'อังกฤษ', topic: 'Grammar', q: 'This book is ___ than that one.', choices: ['good', 'better', 'best', 'well'], ans: 1, diff: 1 },
     { subject: 'อังกฤษ', topic: 'Grammar', q: 'How ___ water do you drink?', choices: ['many', 'much', 'long', 'far'], ans: 1, diff: 1 },
-    { subject: 'อังกฤษ', topic: 'Grammar', q: 'There are two ___ on the table.', choices: ['apple', 'apples', 'an apple', 'apple\'s'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'There are two ___ on the table.', choices: ['apple', 'apples', 'an apple', "apple's"], ans: 1, diff: 1 },
   ];
 
   const DEFAULT_FIREBASE_URL = 'https://clessroomgamekruneung-default-rtdb.firebaseio.com';
@@ -573,6 +576,12 @@
   localStorage.setItem('armh_roomCode', state.roomCode);
   document.getElementById('landingHeroSvg').innerHTML = DEFAULT_MONSTERS[1].svg;
 
+  function updateHostQr() {
+    const baseUrl = window.location.href.split('?')[0].split('#')[0];
+    const joinUrl = `${baseUrl}?room=${state.roomCode}`;
+    document.getElementById('hostQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(joinUrl)}`;
+  }
+
   function setActiveSubject(subj) {
     state.activeSubject = subj;
     localStorage.setItem('armh_subject', subj);
@@ -590,8 +599,10 @@
       stopPlayerSync();
       initHostView();
     } else if (id === 'screenPlayerJoin') {
-      document.getElementById('joinRoomCode').value = '';
-      document.getElementById('joinRoomStatus').textContent = 'กรอกรหัสห้องจากหน้าจอคุณครูเพื่อซิงค์วิชา';
+      const codeInput = document.getElementById('joinRoomCode');
+      if (!codeInput.value) {
+        document.getElementById('joinRoomStatus').textContent = 'กรอกรหัสห้องจากหน้าจอคุณครูเพื่อซิงค์วิชา';
+      }
     } else {
       stopPlayerSync();
     }
@@ -603,8 +614,7 @@
     document.getElementById('firebaseUrlInput').value = state.firebaseUrl;
     document.getElementById('hostSubjectMode').value = state.activeSubject;
     document.getElementById('hostActiveModeLabel').textContent = state.activeSubject === 'ALL' ? 'รวมทุกวิชา' : state.activeSubject;
-    const url = encodeURIComponent(window.location.href.split('#')[0]);
-    document.getElementById('hostQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${url}`;
+    updateHostQr();
     renderHostMonsters();
     renderQuestionPreview();
     pushRoomStateToFirebase();
@@ -614,6 +624,7 @@
     state.roomCode = genCode();
     localStorage.setItem('armh_roomCode', state.roomCode);
     document.getElementById('hostRoomCode').textContent = state.roomCode;
+    updateHostQr();
     pushRoomStateToFirebase();
     showToast(`สร้างรหัสห้องใหม่แล้ว: ${state.roomCode}`);
   }
@@ -794,6 +805,7 @@
     savePlayerLocal();
     updateHud();
     document.getElementById('syncIndicator').textContent = `ห้อง: ${state.roomCode} • กำลังซิงค์...`;
+    document.getElementById('camErrorBanner').classList.add('hidden');
     goScreen('screenPlay');
     await pullRoomStateFromFirebase();
     document.getElementById('hudSubjectBadge').textContent = `โหมด: ${state.activeSubject === 'ALL' ? 'รวมทุกวิชา' : state.activeSubject}`;
@@ -803,7 +815,11 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
         document.getElementById('cameraVideo').srcObject = stream;
-      } catch {}
+      } catch (err) {
+        const banner = document.getElementById('camErrorBanner');
+        banner.textContent = '⚠️ เปิดกล้องไม่ได้ (แตะรูปแม่กุญแจข้างชื่อเว็บ → สิทธิ์ → อนุญาตกล้อง) ตอนนี้ใช้โหมดลากนิ้วแทนได้ครับ';
+        banner.classList.remove('hidden');
+      }
     }
 
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -1013,6 +1029,18 @@
     t.classList.remove('hidden');
     setTimeout(() => t.classList.add('hidden'), 1800);
   }
+
+  // --- 7. AUTO-JOIN ROOM WHEN SCANNED VIA QR CODE (?room=XXXX) ---
+  (function checkRoomFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const roomFromUrl = params.get('room');
+    if (roomFromUrl) {
+      goScreen('screenPlayerJoin');
+      const input = document.getElementById('joinRoomCode');
+      input.value = roomFromUrl;
+      previewRoomInfoFromFirebase();
+    }
+  })();
 </script>
 </body>
 </html>
