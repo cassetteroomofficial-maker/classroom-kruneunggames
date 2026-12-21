@@ -85,10 +85,10 @@
           </div>
 
           <div class="space-y-2 text-sm">
-            <label class="block text-slate-300 text-xs">Firebase Realtime DB URL (เว้นว่าง = โหมดทดสอบในเครื่อง)</label>
-            <input id="firebaseUrlInput" type="text" placeholder="https://your-db.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <label class="block text-slate-300 text-xs">Firebase Realtime DB URL (ฝังค่าให้แล้ว)</label>
+            <input id="firebaseUrlInput" type="text" value="https://clessroomgamekruneung-default-rtdb.firebaseio.com" placeholder="https://your-db.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
             <button onclick="saveFirebaseUrl()" class="w-full py-2 rounded-xl bg-sky-600/80 hover:bg-sky-600 text-xs font-semibold">เชื่อมต่อ Firebase</button>
-            <div id="fbStatus" class="text-[11px] text-amber-300">สถานะ: โหมดทดสอบออฟไลน์ (พร้อมเล่นเดี่ยว/ทดลอง)</div>
+            <div id="fbStatus" class="text-[11px] text-emerald-400">สถานะ: เชื่อมต่อ Firebase อัตโนมัติแล้ว (พร้อมซิงค์ REST)</div>
           </div>
 
           <div class="space-y-2 pt-2 border-t border-slate-800">
@@ -361,9 +361,12 @@
     { subject: 'อังกฤษ', q: 'คำว่า "Enormous" มีความหมายใกล้เคียงกับคำใดมากที่สุด?', choices: ['Tiny', 'Huge', 'Fast', 'Cold'], ans: 1, diff: 1 },
   ];
 
+  // ฝัง URL Firebase Realtime Database เรียบร้อยแล้ว
+  const DEFAULT_FIREBASE_URL = 'https://clessroomgamekruneung-default-rtdb.firebaseio.com';
+
   let state = {
     roomCode: '4829',
-    firebaseUrl: '',
+    firebaseUrl: DEFAULT_FIREBASE_URL,
     phase: 'FARM', // FARM | CONTEST | BOSS | END
     bossHp: 1000,
     bossMaxHp: 1000,
@@ -390,6 +393,10 @@
   // --- 4. HOST MODE LOGIC ---
   function initHostView() {
     document.getElementById('hostRoomCode').textContent = state.roomCode;
+    document.getElementById('firebaseUrlInput').value = state.firebaseUrl;
+    document.getElementById('fbStatus').textContent = state.firebaseUrl
+      ? 'สถานะ: เชื่อมต่อ Firebase อัตโนมัติแล้ว (พร้อมซิงค์ REST)'
+      : 'สถานะ: โหมดทดสอบออฟไลน์';
     const url = encodeURIComponent(window.location.href.split('#')[0]);
     document.getElementById('hostQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${url}`;
     renderHostMonsters();
