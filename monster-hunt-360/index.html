@@ -46,7 +46,7 @@
     <div class="max-w-md w-full glass rounded-3xl p-6 text-center shadow-2xl">
       <div id="landingHeroSvg" class="w-28 h-28 mx-auto mb-2"></div>
       <h1 class="text-3xl font-bold bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 bg-clip-text text-transparent">AR Monster Hunt</h1>
-      <p class="text-slate-300 text-sm mb-6">เกมล่ามอนสเตอร์ 360° สเกล 10–300 คน</p>
+      <p class="text-slate-300 text-sm mb-6">เกมล่ามอนสเตอร์ 360° • คลังโจทย์ 6 วิชา 120 ข้อ</p>
 
       <div class="space-y-3">
         <button onclick="goScreen('screenPlayerJoin')" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-lg shadow-lg active:scale-95 transition">
@@ -85,6 +85,19 @@
           </div>
 
           <div class="space-y-2 text-sm">
+            <label class="block text-amber-300 text-xs font-bold">เลือกโหมดวิชาที่จะใช้เล่นในห้องนี้:</label>
+            <select id="hostSubjectMode" onchange="setActiveSubject(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-amber-400/50 text-sm font-semibold text-white">
+              <option value="คณิต">คณิตศาสตร์ (20 ข้อ)</option>
+              <option value="ฟิสิกส์">ฟิสิกส์ (20 ข้อ)</option>
+              <option value="เคมี">เคมี (20 ข้อ)</option>
+              <option value="ชีวะ">ชีววิทยา (20 ข้อ)</option>
+              <option value="ภาษาไทย">ภาษาไทย (20 ข้อ)</option>
+              <option value="อังกฤษ">ภาษาอังกฤษ (20 ข้อ)</option>
+              <option value="ALL">รวมทุกวิชา (120 ข้อ)</option>
+            </select>
+          </div>
+
+          <div class="space-y-2 text-sm">
             <label class="block text-slate-300 text-xs">Firebase Realtime DB URL (ฝังค่าให้แล้ว)</label>
             <input id="firebaseUrlInput" type="text" value="https://clessroomgamekruneung-default-rtdb.firebaseio.com" placeholder="https://your-db.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
             <button onclick="saveFirebaseUrl()" class="w-full py-2 rounded-xl bg-sky-600/80 hover:bg-sky-600 text-xs font-semibold">เชื่อมต่อ Firebase</button>
@@ -106,7 +119,7 @@
           <div class="glass rounded-2xl p-4">
             <div class="flex justify-between items-center mb-1">
               <span class="font-bold text-sm">สถานะห้อง: <span id="hostPhaseLabel" class="text-emerald-400">รอเริ่มเกม</span></span>
-              <span class="text-xs text-slate-300">ผู้เล่นในห้อง: <b id="hostPlayerCount">1</b> คน | บอส HP: <b id="hostBossHpText">1000/1000</b></span>
+              <span class="text-xs text-slate-300">โหมดวิชา: <b id="hostActiveModeLabel" class="text-amber-300">คณิต</b> | บอส HP: <b id="hostBossHpText">1000/1000</b></span>
             </div>
             <div class="w-full h-5 bg-slate-800 rounded-full overflow-hidden">
               <div id="hostBossHpBar" class="h-full bg-gradient-to-r from-rose-500 via-orange-400 to-amber-300 transition-all duration-300" style="width:100%"></div>
@@ -128,14 +141,15 @@
           <!-- Multi-Subject Question Importer -->
           <div class="glass rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2">
-              <h3 class="font-bold text-sm text-sky-300">คลังโจทย์กลาง (<span id="qCountLabel">0</span> ข้อ) — นำเข้าได้ทุกวิชา</h3>
+              <h3 class="font-bold text-sm text-sky-300">คลังโจทย์กลาง (<span id="qCountLabel">120</span> ข้อ) — นำเข้าเพิ่มได้ทุกวิชา</h3>
               <select id="subjectFilter" onchange="renderQuestionPreview()" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs">
-                <option value="ALL">ทุกวิชา</option>
+                <option value="ALL">แสดงทุกวิชา</option>
                 <option value="คณิต">คณิต</option>
                 <option value="ฟิสิกส์">ฟิสิกส์</option>
+                <option value="เคมี">เคมี</option>
+                <option value="ชีวะ">ชีวะ</option>
+                <option value="ภาษาไทย">ภาษาไทย</option>
                 <option value="อังกฤษ">อังกฤษ</option>
-                <option value="วิทย์">วิทย์</option>
-                <option value="ทั่วไป">ทั่วไป</option>
               </select>
             </div>
             <p class="text-[11px] text-slate-400">ก๊อปปี้จาก Excel/Google Sheets มาวางได้เลย รูปแบบ: <code>วิชา | โจทย์ | ก | ข | ค | ง | เฉลย(A/B/C/D) | ความยาก(1-3)</code> (คั่นด้วย Tab หรือ |)</p>
@@ -143,9 +157,9 @@
             <div class="flex gap-2">
               <button onclick="parseAndPreviewQuestions()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold">ตรวจสอบก่อนนำเข้า</button>
               <button onclick="commitImportedQuestions()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">ยืนยันเพิ่มลงคลัง</button>
-              <button onclick="clearCustomQuestions()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-900/60 text-xs ml-auto">ล้างโจทย์</button>
+              <button onclick="clearCustomQuestions()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-900/60 text-xs ml-auto">รีเซ็ตเป็น 120 ข้อเริ่มต้น</button>
             </div>
-            <div id="qPreviewBox" class="max-h-36 overflow-y-auto text-[11px] bg-slate-900/70 rounded-xl p-2 border border-slate-800 space-y-1"></div>
+            <div id="qPreviewBox" class="max-h-44 overflow-y-auto text-[11px] bg-slate-900/70 rounded-xl p-2 border border-slate-800 space-y-1"></div>
           </div>
         </div>
       </div>
@@ -166,6 +180,19 @@
       </div>
 
       <div>
+        <label class="text-xs text-amber-300 font-bold">เลือกโหมดวิชาที่ต้องการเล่น</label>
+        <select id="playerSubjectMode" onchange="setActiveSubject(this.value)" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-amber-400/50 text-white font-semibold text-sm">
+          <option value="คณิต">คณิตศาสตร์ (สมการ/ร้อยละ/เรขาคณิต)</option>
+          <option value="ฟิสิกส์">ฟิสิกส์ (แรง/เคลื่อนที่/ไฟฟ้า/คลื่น)</option>
+          <option value="เคมี">เคมี (ธาตุ/สารละลาย/กรด-เบส)</option>
+          <option value="ชีวะ">ชีววิทยา (เซลล์/ร่างกาย/พันธุกรรม)</option>
+          <option value="ภาษาไทย">ภาษาไทย (คำ/สำนวน/ราชาศัพท์)</option>
+          <option value="อังกฤษ">ภาษาอังกฤษ (Vocab/Grammar)</option>
+          <option value="ALL">รวมทุกวิชา (สุ่มทั้งหมด 120 ข้อ)</option>
+        </select>
+      </div>
+
+      <div>
         <label class="text-xs text-slate-300">โหมดผู้เล่น</label>
         <div class="grid grid-cols-2 gap-2 mt-1">
           <button id="btnModeSolo" onclick="selectTeamMode(1)" class="py-2.5 rounded-xl bg-emerald-600 font-bold text-sm border border-emerald-300">เล่นเดี่ยว (1 คน)</button>
@@ -180,12 +207,6 @@
       <div>
         <label class="text-xs text-slate-300">ชื่อเล่น หรือ ชื่อทีม</label>
         <input id="playerNameInput" type="text" placeholder="เช่น น้องภูมิ / ทีมสายฟ้า" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white" />
-      </div>
-
-      <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300 space-y-1">
-        <div class="font-semibold text-amber-300">ทดสอบสิทธิ์ก่อนเริ่ม:</div>
-        <p>• แตะปุ่มด้านล่างเพื่อเปิดกล้องหลัง & เซ็นเซอร์หมุน</p>
-        <p>• หากมือถือไม่มี Gyroscope สามารถ <b>ใช้นิ้วลากหน้าจอแทนได้ทันที</b></p>
       </div>
 
       <button onclick="startPlayerGame(true)" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-lg shadow-lg active:scale-95 transition">
@@ -216,7 +237,7 @@
       </div>
       <div class="glass px-3 py-1.5 rounded-2xl text-center">
         <div id="hudPhaseBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200">เฟส 1: ฟาร์ม</div>
-        <div id="hudSensorHint" class="text-[10px] text-slate-300 mt-0.5">ลากนิ้ว/หมุนตัวหา</div>
+        <div id="hudSubjectBadge" class="text-[10px] text-amber-300 font-bold mt-0.5">โหมด: คณิต</div>
       </div>
     </div>
 
@@ -247,9 +268,20 @@
       </button>
     </div>
 
-    <!-- Bottom Left Controls (Quick Powerups / Switch Phase Demo) -->
+    <!-- Bottom Left Controls (Quick Mode Switcher / Phase Demo) -->
     <div class="fixed bottom-4 left-3 z-20 flex flex-col gap-2">
-      <button onclick="openEndCard()" class="glass px-3 py-1.5 rounded-xl text-[11px] text-slate-300">จบเกม / ดูการ์ดคะแนน</button>
+      <div class="flex gap-1.5 items-center">
+        <button onclick="openEndCard()" class="glass px-3 py-1.5 rounded-xl text-[11px] text-slate-300">จบเกม</button>
+        <select id="inGameSubjectSwitch" onchange="setActiveSubject(this.value)" class="glass px-2 py-1.5 rounded-xl text-[11px] text-amber-300 bg-slate-900/90 border border-amber-400/40">
+          <option value="คณิต">โหมด: คณิต</option>
+          <option value="ฟิสิกส์">โหมด: ฟิสิกส์</option>
+          <option value="เคมี">โหมด: เคมี</option>
+          <option value="ชีวะ">โหมด: ชีวะ</option>
+          <option value="ภาษาไทย">โหมด: ภาษาไทย</option>
+          <option value="อังกฤษ">โหมด: อังกฤษ</option>
+          <option value="ALL">โหมด: รวมทุกวิชา</option>
+        </select>
+      </div>
       <div class="flex gap-1.5">
         <button onclick="switchDemoPhase('FARM')" class="px-2 py-1 rounded-lg bg-emerald-700/80 text-[10px]">ฟาร์ม</button>
         <button onclick="switchDemoPhase('CONTEST')" class="px-2 py-1 rounded-lg bg-amber-600/80 text-[10px]">แย่งชิง</button>
@@ -327,7 +359,7 @@
     document.getElementById('inAppWarn').classList.remove('hidden');
   }
 
-  // --- 2. CUTE SVG DOLL / MONSTER LIBRARY (Plus Custom PNG/WebP Upload Support) ---
+  // --- 2. CUTE SVG DOLL / MONSTER LIBRARY ---
   const makeSvgMonster = (bg, ear, belly, labelEmoji) => `
     <svg viewBox="0 0 120 120" class="w-full h-full">
       <ellipse cx="32" cy="28" rx="14" ry="18" fill="${ear}" stroke="#1e293b" stroke-width="3"/>
@@ -351,14 +383,139 @@
     { id: 'm6', name: 'เป็ดงง', tier: 'FARM', pts: 100, svg: makeSvgMonster('#facc15', '#ca8a04', '#fef9c3', '🦆') },
   ];
 
-  // --- 3. DEFAULT MULTI-SUBJECT QUESTIONS ---
+  // --- 3. MULTI-SUBJECT QUESTION BANK (6 MODES x 20 QUESTIONS = 120 ITEMS) ---
   const DEFAULT_QUESTIONS = [
-    { subject: 'คณิต', q: 'ถ้า 2x + 6 = 16 ค่าของ x เท่ากับเท่าใด?', choices: ['3', '4', '5', '6'], ans: 2, diff: 1 },
-    { subject: 'คณิต', q: 'ผลบวกมุมภายในรูปสามเหลี่ยมเท่ากับกี่องศา?', choices: ['90°', '180°', '270°', '360°'], ans: 1, diff: 1 },
-    { subject: 'ฟิสิกส์', q: 'หน่วยของแรงในระบบ SI คืออะไร?', choices: ['จูล (J)', 'วัตต์ (W)', 'นิวตัน (N)', 'ปาสคาล (Pa)'], ans: 2, diff: 1 },
-    { subject: 'ฟิสิกส์', q: 'วัตถุมวล 2 kg ถูกเร่งด้วยความเร่ง 5 m/s² ต้องใช้แรงกี่นิวตัน?', choices: ['7 N', '10 N', '12 N', '15 N'], ans: 1, diff: 2 },
-    { subject: 'วิทย์', q: 'ออร์แกเนลล์ใดทำหน้าที่สร้างพลังงาน (ATP) ให้เซลล์?', choices: ['ไมโทคอนเดรีย', 'ไรโบโซม', 'แวคิวโอล', 'ผนังเซลล์'], ans: 0, diff: 1 },
-    { subject: 'อังกฤษ', q: 'คำว่า "Enormous" มีความหมายใกล้เคียงกับคำใดมากที่สุด?', choices: ['Tiny', 'Huge', 'Fast', 'Cold'], ans: 1, diff: 1 },
+    // ================= 1. คณิต (20 ข้อ) =================
+    { subject: 'คณิต', topic: 'สมการ', q: 'ถ้า 2x + 6 = 16 ค่าของ x เท่ากับเท่าใด?', choices: ['3', '4', '5', '6'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'สมการ', q: 'ถ้า 3x - 5 = 10 ค่าของ x คือ?', choices: ['3', '5', '6', '15'], ans: 1, diff: 1 },
+    { subject: 'คณิต', topic: 'เรขาคณิต', q: 'ผลบวกมุมภายในรูปสามเหลี่ยมเท่ากับกี่องศา?', choices: ['90°', '180°', '270°', '360°'], ans: 1, diff: 1 },
+    { subject: 'คณิต', topic: 'เรขาคณิต', q: 'ผลบวกมุมภายในรูปสี่เหลี่ยมเท่ากับกี่องศา?', choices: ['180°', '270°', '360°', '540°'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'ร้อยละ', q: '25% ของ 200 เท่ากับเท่าใด?', choices: ['25', '40', '50', '75'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'ร้อยละ', q: 'เสื้อราคา 400 บาท ลดราคา 10% เหลือกี่บาท?', choices: ['340', '360', '380', '390'], ans: 1, diff: 1 },
+    { subject: 'คณิต', topic: 'เลขยกกำลัง', q: '2³ × 2² เท่ากับข้อใด?', choices: ['16', '32', '64', '128'], ans: 1, diff: 1 },
+    { subject: 'คณิต', topic: 'เลขยกกำลัง', q: '5⁰ + 3¹ มีค่าเท่ากับเท่าใด?', choices: ['1', '3', '4', '8'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'จำนวนเฉพาะ', q: 'ข้อใดเป็นจำนวนเฉพาะ?', choices: ['9', '15', '17', '21'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'จำนวนเต็ม', q: '(-7) + 12 เท่ากับเท่าใด?', choices: ['-5', '5', '19', '-19'], ans: 1, diff: 1 },
+    { subject: 'คณิต', topic: 'จำนวนเต็ม', q: '(-4) × (-6) เท่ากับเท่าใด?', choices: ['-24', '-10', '10', '24'], ans: 3, diff: 1 },
+    { subject: 'คณิต', topic: 'พหุนาม', q: 'พื้นที่สี่เหลี่ยมผืนผ้า กว้าง 6 ซม. ยาว 9 ซม. คือกี่ ตร.ซม.?', choices: ['15', '30', '54', '60'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'เรขาคณิต', q: 'สามเหลี่ยมฐาน 10 สูง 8 มีพื้นที่กี่ ตร.หน่วย?', choices: ['18', '40', '80', '160'], ans: 1, diff: 1 },
+    { subject: 'คณิต', topic: 'รากที่สอง', q: '√144 มีค่าเท่ากับเท่าใด?', choices: ['10', '11', '12', '14'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'ค่าเฉลี่ย', q: 'ค่าเฉลี่ยของ 4, 6, 8, 10 คือข้อใด?', choices: ['6', '7', '8', '9'], ans: 1, diff: 1 },
+    { subject: 'คณิต', topic: 'อัตราส่วน', q: 'อัตราส่วน 12 : 18 อย่างต่ำคือข้อใด?', choices: ['2 : 3', '3 : 4', '4 : 6', '1 : 2'], ans: 0, diff: 1 },
+    { subject: 'คณิต', topic: 'ความน่าจะเป็น', q: 'โยนเหรียญ 1 เหรียญ โอกาสออกหัวคือเท่าใด?', choices: ['1/4', '1/3', '1/2', '1'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'สมการ', q: 'ถ้า x/4 = 7 ค่าของ x คือ?', choices: ['11', '21', '28', '32'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'ลำดับ', q: '2, 5, 8, 11, ... จำนวนถัดไปคือ?', choices: ['12', '13', '14', '15'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'พีทาโกรัส', q: 'ด้านประกอบมุมฉากยาว 3 และ 4 ด้านตรงข้ามมุมฉากยาวเท่าใด?', choices: ['5', '6', '7', '12'], ans: 0, diff: 1 },
+
+    // ================= 2. ฟิสิกส์ (20 ข้อ) =================
+    { subject: 'ฟิสิกส์', topic: 'แรง', q: 'หน่วยของแรงในระบบ SI คืออะไร?', choices: ['จูล (J)', 'วัตต์ (W)', 'นิวตัน (N)', 'ปาสคาล (Pa)'], ans: 2, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'กฎนิวตัน', q: 'วัตถุมวล 2 kg ถูกเร่งด้วยความเร่ง 5 m/s² ต้องใช้แรงกี่นิวตัน?', choices: ['7 N', '10 N', '12 N', '15 N'], ans: 1, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'การเคลื่อนที่', q: 'วิ่งระยะทาง 100 m ใช้เวลา 10 s อัตราเร็วเฉลี่ยคือกี่ m/s?', choices: ['5 m/s', '10 m/s', '20 m/s', '1000 m/s'], ans: 1, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'พลังงาน', q: 'หน่วยของพลังงานและงานในระบบ SI คืออะไร?', choices: ['นิวตัน (N)', 'จูล (J)', 'โวลต์ (V)', 'แอมแปร์ (A)'], ans: 1, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'กำลัง', q: 'หน่วยของกำลังไฟฟ้าและกำลังกลคืออะไร?', choices: ['โอห์ม', 'จูล', 'วัตต์ (W)', 'เฮิรตซ์ (Hz)'], ans: 2, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'คลื่น', q: 'หน่วยของความถี่คืออะไร?', choices: ['เมตร (m)', 'วินาที (s)', 'เฮิรตซ์ (Hz)', 'เดซิเบล (dB)'], ans: 2, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'คลื่น', q: 'สูตรความสัมพันธ์อัตราเร็วคลื่น v คือข้อใด?', choices: ['v = fλ', 'v = f/λ', 'v = m/a', 'v = IR'], ans: 0, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'ไฟฟ้า', q: 'หน่วยของความต้านทานไฟฟ้าคืออะไร?', choices: ['โวลต์', 'แอมแปร์', 'โอห์ม (Ω)', 'คูลอมบ์'], ans: 2, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'ไฟฟ้า', q: 'กฎของโอห์มเขียนได้ตามข้อใด?', choices: ['V = IR', 'F = ma', 'P = W/t', 'E = mc²'], ans: 0, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'ไฟฟ้า', q: 'กระแสไฟฟ้ามีหน่วยเป็นอะไร?', choices: ['โวลต์ (V)', 'แอมแปร์ (A)', 'โอห์ม (Ω)', 'วัตต์ (W)'], ans: 1, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'แสง', q: 'อัตราเร็วของแสงในสุญญากาศประมาณเท่าใด?', choices: ['3×10⁵ m/s', '3×10⁸ m/s', '340 m/s', '9.8 m/s²'], ans: 1, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'เสียง', q: 'เสียงไม่สามารถเดินทางผ่านตัวกลางใดได้?', choices: ['อากาศ', 'น้ำ', 'เหล็ก', 'สุญญากาศ'], ans: 3, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'แรงโน้มถ่วง', q: 'ค่าความเร่งเนื่องจากแรงโน้มถ่วง g บนผิวโลกประมาณเท่าใด?', choices: ['5 m/s²', '9.8 m/s²', '15 m/s²', '30 m/s²'], ans: 1, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'งาน', q: 'ออกแรง 10 N ดันวัตถุไปตามแนวแรงได้ระยะ 5 m เกิดงานกี่จูล?', choices: ['2 J', '15 J', '50 J', '100 J'], ans: 2, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'ปริมาณ', q: 'ข้อใดเป็นปริมาณเวกเตอร์ทั้งหมด?', choices: ['มวล, เวลา', 'ระยะทาง, อัตราเร็ว', 'แรง, ความเร็ว', 'พลังงาน, งาน'], ans: 2, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'โมเมนตัม', q: 'สูตรของโมเมนตัม (p) คือข้อใด?', choices: ['p = mv', 'p = ma', 'p = F/A', 'p = mgh'], ans: 0, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'ความดัน', q: 'หน่วยของความดันในระบบ SI คืออะไร?', choices: ['นิวตัน', 'จูล', 'ปาสคาล (Pa)', 'วัตต์'], ans: 2, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'แสง', q: 'ปรากฏการณ์รุ้งกินน้ำเกิดจากแสงตกกระทบสิ่งใด?', choices: ['ละอองน้ำ', 'ฝุ่นละออง', 'ก้อนหิน', 'ควันไฟ'], ans: 0, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'ความหนาแน่น', q: 'ความหนาแน่นของน้ำบริสุทธิ์ประมาณเท่าใด?', choices: ['1 g/cm³', '10 g/cm³', '100 g/cm³', '0.1 g/cm³'], ans: 0, diff: 1 },
+    { subject: 'ฟิสิกส์', topic: 'ไฟฟ้า', q: 'การต่อหลอดไฟภายในบ้านส่วนใหญ่ต่อแบบใด?', choices: ['อนุกรม', 'ขนาน', 'ผสมเท่านั้น', 'ต่อลงดินอย่างเดียว'], ans: 1, diff: 1 },
+
+    // ================= 3. เคมี (20 ข้อ) =================
+    { subject: 'เคมี', topic: 'ธาตุ', q: 'สัญลักษณ์ทางเคมีของธาตุ "ออกซิเจน" คือ?', choices: ['Ox', 'O', 'Og', 'Os'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'ธาตุ', q: 'สัญลักษณ์ทางเคมีของ "โซเดียม" คือ?', choices: ['So', 'Sd', 'Na', 'N'], ans: 2, diff: 1 },
+    { subject: 'เคมี', topic: 'ธาตุ', q: 'สัญลักษณ์ทางเคมีของ "ทองคำ" คือ?', choices: ['Ag', 'Au', 'Go', 'Gd'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'ธาตุ', q: 'สัญลักษณ์ทางเคมีของ "เหล็ก" คือ?', choices: ['Fe', 'Ir', 'Le', 'I'], ans: 0, diff: 1 },
+    { subject: 'เคมี', topic: 'ธาตุ', q: 'สัญลักษณ์ทางเคมีของ "คาร์บอน" คือ?', choices: ['Ca', 'Co', 'C', 'Cr'], ans: 2, diff: 1 },
+    { subject: 'เคมี', topic: 'กรด-เบส', q: 'สารที่มีค่า pH เท่ากับ 7 จัดเป็นสารใด?', choices: ['กรดแก่', 'กรดอ่อน', 'กลาง', 'เบส'], ans: 2, diff: 1 },
+    { subject: 'เคมี', topic: 'กรด-เบส', q: 'น้ำมะนาวมีค่า pH อยู่ในช่วงใด?', choices: ['น้อยกว่า 7', 'เท่ากับ 7', 'มากกว่า 7', 'เท่ากับ 14'], ans: 0, diff: 1 },
+    { subject: 'เคมี', topic: 'กรด-เบส', q: 'กระดาษลิตมัสสีน้ำเงินเปลี่ยนเป็นสีแดงเมื่อทดสอบกับสารใด?', choices: ['น้ำบริสุทธิ์', 'กรด', 'เบส', 'น้ำเกลือ'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'สูตรเคมี', q: 'สูตรเคมีของ "น้ำ" คือข้อใด?', choices: ['CO₂', 'H₂O', 'O₂', 'NaCl'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'สูตรเคมี', q: 'สูตรเคมีของ "เกลือแกง" คือข้อใด?', choices: ['HCl', 'NaOH', 'NaCl', 'CaCO₃'], ans: 2, diff: 1 },
+    { subject: 'เคมี', topic: 'สูตรเคมี', q: 'สูตรเคมีของ "แก๊สคาร์บอนไดออกไซด์" คือ?', choices: ['CO', 'CO₂', 'O₃', 'CH₄'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'อะตอม', q: 'อนุภาคใดในอะตอมมีประจุไฟฟ้าเป็น "ลบ"?', choices: ['โปรตอน', 'นิวตรอน', 'อิเล็กตรอน', 'นิวเคลียส'], ans: 2, diff: 1 },
+    { subject: 'เคมี', topic: 'อะตอม', q: 'อนุภาคใดในอะตอมมีประจุไฟฟ้าเป็น "บวก"?', choices: ['โปรตอน', 'นิวตรอน', 'อิเล็กตรอน', 'โฟตอน'], ans: 0, diff: 1 },
+    { subject: 'เคมี', topic: 'สถานะสาร', q: 'การเปลี่ยนสถานะจาก "ของแข็ง" เป็น "แก๊ส" โดยไม่ผ่านของเหลวเรียกว่า?', choices: ['การหลอมเหลว', 'การระเหิด', 'การควบแน่น', 'การแข็งตัว'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'สารละลาย', q: 'อากาศจัดเป็นสารประเภทใด?', choices: ['ธาตุ', 'สารประกอบ', 'สารละลาย(สารเนื้อเดียว)', 'คอลลอยด์'], ans: 2, diff: 1 },
+    { subject: 'เคมี', topic: 'ธาตุ', q: 'แก๊สที่มีปริมาณมากที่สุดในบรรยากาศโลกคือ?', choices: ['ออกซิเจน', 'ไนโตรเจน', 'คาร์บอนไดออกไซด์', 'ไฮโดรเจน'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'ตารางธาตุ', q: 'โลหะชนิดใดที่เป็น "ของเหลว" ที่อุณหภูมิห้อง?', choices: ['เหล็ก', 'ปรอท (Hg)', 'อะลูมิเนียม', 'ทองแดง'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'ปฏิกิริยา', q: 'การเกิดสนิมเหล็กต้องอาศัยน้ำและแก๊สใด?', choices: ['ไนโตรเจน', 'ออกซิเจน', 'ฮีเลียม', 'อาร์กอน'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'กรด-เบส', q: 'น้ำสบู่มีสมบัติเป็นกรดหรือเบส?', choices: ['กรด', 'เบส', 'กลาง', 'ไม่มีสมบัติ'], ans: 1, diff: 1 },
+    { subject: 'เคมี', topic: 'สาร', q: 'ข้อใดเป็นธาตุทั้งหมด?', choices: ['H₂O, O₂', 'Fe, Au', 'NaCl, CO₂', 'HCl, Na'], ans: 1, diff: 1 },
+
+    // ================= 4. ชีวะ (20 ข้อ) =================
+    { subject: 'ชีวะ', topic: 'เซลล์', q: 'ออร์แกเนลล์ใดทำหน้าที่สร้างพลังงาน (ATP) ให้เซลล์?', choices: ['ไมโทคอนเดรีย', 'ไรโบโซม', 'แวคิวโอล', 'ผนังเซลล์'], ans: 0, diff: 1 },
+    { subject: 'ชีวะ', topic: 'เซลล์', q: 'โครงสร้างใดพบใน "เซลล์พืช" แต่ไม่พบในเซลล์สัตว์?', choices: ['นิวเคลียส', 'เยื่อหุ้มเซลล์', 'คลอโรพลาสต์', 'ไมโทคอนเดรีย'], ans: 2, diff: 1 },
+    { subject: 'ชีวะ', topic: 'เซลล์', q: 'ออร์แกเนลล์ใดทำหน้าที่สังเคราะห์โปรตีน?', choices: ['ไรโบโซม', 'กอลจิบอดี', 'ไลโซโซม', 'แวคิวโอล'], ans: 0, diff: 1 },
+    { subject: 'ชีวะ', topic: 'พืช', q: 'พืชสังเคราะห์ด้วยแสงได้ผลิตภัณฑ์หลักคือน้ำตาลและแก๊สใด?', choices: ['ไนโตรเจน', 'ออกซิเจน', 'คาร์บอนไดออกไซด์', 'มีเทน'], ans: 1, diff: 1 },
+    { subject: 'ชีวะ', topic: 'พืช', q: 'รงควัตถุสีเขียวในพืชที่ช่วยดูดกลืนแสงคือ?', choices: ['เมลานิน', 'คลอโรฟิลล์', 'ฮีโมโกลบิน', 'แคโรทีน'], ans: 1, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'หัวใจของมนุษย์แบ่งออกเป็นกี่ห้อง?', choices: ['2 ห้อง', '3 ห้อง', '4 ห้อง', '5 ห้อง'], ans: 2, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'อวัยวะใดทำหน้าที่สูบฉีดเลือดไปเลี้ยงทั่วร่างกาย?', choices: ['ปอด', 'ตับ', 'หัวใจ', 'ไต'], ans: 2, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'อวัยวะใดทำหน้าที่กรองของเสียออกจากเลือดเป็นปัสสาวะ?', choices: ['ตับ', 'ไต', 'ม้าม', 'กระเพาะอาหาร'], ans: 1, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'การแลกเปลี่ยนแก๊สในมนุษย์เกิดขึ้นที่ส่วนใดของปอด?', choices: ['หลอดลม', 'ถุงลมปอด', 'กะบังลม', 'ขั้วปอด'], ans: 1, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'เซลล์เม็ดเลือดชนิดใดทำหน้าที่ลำเลียงออกซิเจน?', choices: ['เม็ดเลือดแดง', 'เม็ดเลือดขาว', 'เกล็ดเลือด', 'พลาสมา'], ans: 0, diff: 1 },
+    { subject: 'ชีวะ', topic: 'พันธุกรรม', q: 'มนุษย์ปกติมีจำนวนโครโมโซมทั้งหมดกี่แท่ง?', choices: ['23 แท่ง', '44 แท่ง', '46 แท่ง', '48 แท่ง'], ans: 2, diff: 1 },
+    { subject: 'ชีวะ', topic: 'พันธุกรรม', q: 'โครโมโซมเพศของเพศชายปกติคือข้อใด?', choices: ['XX', 'XY', 'YY', 'XO'], ans: 1, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ระบบย่อย', q: 'การย่อยอาหารประเภท "คาร์โบไฮเดรต" เริ่มขึ้นที่อวัยวะใด?', choices: ['ปาก', 'กระเพาะอาหาร', 'ลำไส้เล็ก', 'ลำไส้ใหญ่'], ans: 0, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ระบบย่อย', q: 'การย่อยอาหารประเภท "โปรตีน" เริ่มขึ้นที่อวัยวะใด?', choices: ['ปาก', 'หลอดอาหาร', 'กระเพาะอาหาร', 'ลำไส้ใหญ่'], ans: 2, diff: 1 },
+    { subject: 'ชีวะ', topic: 'นิเวศวิทยา', q: 'ในห่วงโซ่อาหาร "พืชสีเขียว" จัดเป็นผู้ใด?', choices: ['ผู้ผลิต', 'ผู้บริโภค', 'ผู้ย่อยสลาย', 'ผู้ล่า'], ans: 0, diff: 1 },
+    { subject: 'ชีวะ', topic: 'นิเวศวิทยา', q: 'เห็ดและราจัดเป็นสิ่งมีชีวิตกลุ่มใดในระบบนิเวศ?', choices: ['ผู้ผลิต', 'ผู้บริโภคอันดับ 1', 'ผู้ย่อยสลาย', 'ปรสิตเท่านั้น'], ans: 2, diff: 1 },
+    { subject: 'ชีวะ', topic: 'วิตามิน', q: 'วิตามินซีช่วยป้องกันโรคใด?', choices: ['เหน็บชา', 'ตาฟาง', 'ลักปิดลักเปิด', 'กระดูกอ่อน'], ans: 2, diff: 1 },
+    { subject: 'ชีวะ', topic: 'วิตามิน', q: 'วิตามินใดละลายได้ใน "น้ำ"?', choices: ['วิตามิน A', 'วิตามิน D', 'วิตามิน E', 'วิตามิน C'], ans: 3, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'ต่อมใดสร้างฮอร์โมนอินซูลินเพื่อลดน้ำตาลในเลือด?', choices: ['ต่อมไทรอยด์', 'ตับอ่อน', 'ต่อมใต้สมอง', 'ต่อมหมวกไต'], ans: 1, diff: 1 },
+    { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'หน่วยพื้นฐานที่เล็กที่สุดของสิ่งมีชีวิตคืออะไร?', choices: ['เนื้อเยื่อ', 'อวัยวะ', 'เซลล์', 'ระบบอวัยวะ'], ans: 2, diff: 1 },
+
+    // ================= 5. ภาษาไทย (20 ข้อ) =================
+    { subject: 'ภาษาไทย', topic: 'ชนิดของคำ', q: 'คำว่า "วิ่ง, เดิน, กิน, นอน" เป็นคำชนิดใด?', choices: ['คำนาม', 'คำสรรพนาม', 'คำกริยา', 'คำวิเศษณ์'], ans: 2, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'ชนิดของคำ', q: 'คำว่า "สวย, ดี, เร็ว, สูง" เป็นคำชนิดใด?', choices: ['คำนาม', 'คำวิเศษณ์', 'คำบุพบท', 'คำสันธาน'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'ชนิดของคำ', q: 'คำว่า "ฉัน, เธอ, เขา, ท่าน" เป็นคำชนิดใด?', choices: ['คำนาม', 'คำสรรพนาม', 'คำกริยา', 'คำอุทาน'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'ราชาศัพท์', q: 'คำราชาศัพท์ว่า "เสวย" หมายถึงอะไร?', choices: ['นอน', 'เดิน', 'กิน/รับประทาน', 'มอง/ดู'], ans: 2, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'ราชาศัพท์', q: 'คำราชาศัพท์ว่า "บรรทม" หมายถึงอะไร?', choices: ['นอน', 'นั่ง', 'ยืน', 'อาบน้ำ'], ans: 0, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'ราชาศัพท์', q: 'คำราชาศัพท์ว่า "พระเนตร" หมายถึงอวัยวะใด?', choices: ['หู', 'ตา', 'จมูก', 'ปาก'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'ราชาศัพท์', q: 'คำราชาศัพท์ว่า "พระกรรณ" หมายถึงอวัยวะใด?', choices: ['มือ', 'เท้า', 'หู', 'ศีรษะ'], ans: 2, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'ราชาศัพท์', q: 'คำราชาศัพท์ว่า "พระหัตถ์" หมายถึงอวัยวะใด?', choices: ['มือ', 'ขา', 'แขน', 'นิ้ว'], ans: 0, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'สะกดคำ', q: 'ข้อใดเขียนสะกดคำได้ "ถูกต้อง"?', choices: ['กะเพรา', 'กระเพรา', 'กะเพา', 'กระเพา'], ans: 0, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'สะกดคำ', q: 'ข้อใดเขียนสะกดคำได้ "ถูกต้อง"?', choices: ['อนุญาติ', 'อนุญาต', 'อณุญาต', 'อณุญาติ'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'สะกดคำ', q: 'ข้อใดเขียนสะกดคำได้ "ถูกต้อง"?', choices: ['สังเกตุ', 'สังเกต', 'สังเกติ', 'สัญเกต'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'สะกดคำ', q: 'ข้อใดเขียนสะกดคำได้ "ถูกต้อง"?', choices: ['นะค่ะ', 'นะคะ', 'น่ะค่ะ', 'น่าค่ะ'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'สำนวน', q: 'สำนวน "น้ำขึ้นให้รีบตัก" หมายถึงอะไร?', choices: ['ประหยัดน้ำ', 'มีโอกาสดีควรรีบทำ', 'ทำงานหนัก', 'ใจเย็นๆ'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'สำนวน', q: 'สำนวน "ขี่ช้างจับตั๊กแตน" หมายถึงอะไร?', choices: ['เก่งมาก', 'ลงทุนมากแต่ได้ผลน้อย', 'ขยันอดทน', 'กล้าหาญ'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'สำนวน', q: 'สำนวน "ไก่เห็นตีนงู งูเห็นนมไก่" หมายถึง?', choices: ['เกลียดกัน', 'ต่างฝ่ายต่างรู้ความลับกัน', 'เป็นเพื่อนรัก', 'สู้กันไม่เลิก'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'อักษรไทย', q: 'ข้อใดเป็น "อักษรกลาง" ทั้งหมด?', choices: ['ก, จ, ด, ต', 'ข, ผ, ฝ, ถ', 'ค, ง, ช, น', 'ม, ย, ร, ล'], ans: 0, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'วรรณยุกต์', q: 'พยัญชนะไทยมีทั้งหมดกี่ตัว?', choices: ['42 ตัว', '44 ตัว', '46 ตัว', '48 ตัว'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'วรรณยุกต์', q: 'รูปวรรณยุกต์ในภาษาไทยมีกี่รูป?', choices: ['3 รูป', '4 รูป', '5 รูป', '6 รูป'], ans: 1, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'เสียง', q: 'เสียงวรรณยุกต์ในภาษาไทยมีกี่เสียง?', choices: ['3 เสียง', '4 เสียง', '5 เสียง', '6 เสียง'], ans: 2, diff: 1 },
+    { subject: 'ภาษาไทย', topic: 'คำควบกล้ำ', q: 'ข้อใดเป็นคำควบกล้ำแท้?', choices: ['จริง', 'ทราย', 'ปลา', 'สร้าง'], ans: 2, diff: 1 },
+
+    // ================= 6. อังกฤษ (20 ข้อ) =================
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำว่า "Enormous" มีความหมายใกล้เคียงกับคำใด?', choices: ['Tiny', 'Huge', 'Fast', 'Cold'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำตรงข้าม (Antonym) ของคำว่า "Hot" คือ?', choices: ['Warm', 'Cold', 'Big', 'Dry'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำตรงข้ามของ "Happy" คือข้อใด?', choices: ['Glad', 'Sad', 'Joy', 'Fun'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำว่า "Ancient" แปลว่าอะไร?', choices: ['ใหม่', 'โบราณ', 'เร็ว', 'แพง'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำว่า "Delicious" ใช้ชมสิ่งใด?', choices: ['อากาศ', 'อาหาร', 'หนังสือ', 'เพลง'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำว่า "Brave" แปลว่าอะไร?', choices: ['ขี้อาย', 'กล้าหาญ', 'ใจร้าย', 'ฉลาด'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำว่า "Library" คือสถานที่ใด?', choices: ['โรงพยาบาล', 'ห้องสมุด', 'ตลาด', 'ธนาคาร'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำเหมือน (Synonym) ของ "Fast" คือ?', choices: ['Slow', 'Quick', 'Short', 'Weak'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำตรงข้ามของ "Expensive" คือ?', choices: ['Cheap', 'Rich', 'Big', 'Hard'], ans: 0, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำว่า "Weather" แปลว่าอะไร?', choices: ['เวลา', 'สภาพอากาศ', 'น้ำ', 'ลมหายใจ'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'She ___ to school every day.', choices: ['go', 'goes', 'going', 'gone'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'They ___ playing football now.', choices: ['is', 'am', 'are', 'be'], ans: 2, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'I ___ a student.', choices: ['is', 'am', 'are', 'do'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'Yesterday, he ___ a new bag.', choices: ['buy', 'buys', 'bought', 'buying'], ans: 2, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'We live ___ Thailand.', choices: ['in', 'on', 'at', 'to'], ans: 0, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'See you ___ Monday.', choices: ['in', 'on', 'at', 'for'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'The class starts ___ 8:30 AM.', choices: ['in', 'on', 'at', 'by'], ans: 2, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'This book is ___ than that one.', choices: ['good', 'better', 'best', 'well'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'How ___ water do you drink?', choices: ['many', 'much', 'long', 'far'], ans: 1, diff: 1 },
+    { subject: 'อังกฤษ', topic: 'Grammar', q: 'There are two ___ on the table.', choices: ['apple', 'apples', 'an apple', 'apple\'s'], ans: 1, diff: 1 },
   ];
 
   // ฝัง URL Firebase Realtime Database เรียบร้อยแล้ว
@@ -367,11 +524,12 @@
   let state = {
     roomCode: '4829',
     firebaseUrl: DEFAULT_FIREBASE_URL,
+    activeSubject: localStorage.getItem('armh_subject') || 'คณิต',
     phase: 'FARM', // FARM | CONTEST | BOSS | END
     bossHp: 1000,
     bossMaxHp: 1000,
     monsters: JSON.parse(localStorage.getItem('armh_monsters') || 'null') || DEFAULT_MONSTERS,
-    questions: JSON.parse(localStorage.getItem('armh_questions') || 'null') || DEFAULT_QUESTIONS,
+    questions: JSON.parse(localStorage.getItem('armh_questions_v2') || 'null') || DEFAULT_QUESTIONS,
     pendingQuestions: [],
     player: JSON.parse(localStorage.getItem('armh_player') || 'null') || { name: 'ผู้เล่น', score: 0, caught: 0, energy: 0, teamSize: 1 },
     yaw: 0, pitch: 0,
@@ -384,10 +542,23 @@
 
   document.getElementById('landingHeroSvg').innerHTML = DEFAULT_MONSTERS[1].svg;
 
+  function setActiveSubject(subj) {
+    state.activeSubject = subj;
+    localStorage.setItem('armh_subject', subj);
+    const label = subj === 'ALL' ? 'รวมทุกวิชา' : subj;
+    const el1 = document.getElementById('hostSubjectMode'); if (el1) el1.value = subj;
+    const el2 = document.getElementById('playerSubjectMode'); if (el2) el2.value = subj;
+    const el3 = document.getElementById('inGameSubjectSwitch'); if (el3) el3.value = subj;
+    const el4 = document.getElementById('hostActiveModeLabel'); if (el4) el4.textContent = label;
+    const el5 = document.getElementById('hudSubjectBadge'); if (el5) el5.textContent = `โหมด: ${label}`;
+    pushRoomStateToFirebase();
+  }
+
   function goScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     if (id === 'screenHost') initHostView();
+    if (id === 'screenPlayerJoin') setActiveSubject(state.activeSubject);
   }
 
   // --- 4. HOST MODE LOGIC ---
@@ -397,6 +568,7 @@
     document.getElementById('fbStatus').textContent = state.firebaseUrl
       ? 'สถานะ: เชื่อมต่อ Firebase อัตโนมัติแล้ว (พร้อมซิงค์ REST)'
       : 'สถานะ: โหมดทดสอบออฟไลน์';
+    setActiveSubject(state.activeSubject);
     const url = encodeURIComponent(window.location.href.split('#')[0]);
     document.getElementById('hostQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${url}`;
     renderHostMonsters();
@@ -422,7 +594,7 @@
       await fetch(`${state.firebaseUrl}/rooms/${state.roomCode}.json`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phase: state.phase, bossHp: state.bossHp, updatedAt: Date.now() })
+        body: JSON.stringify({ phase: state.phase, bossHp: state.bossHp, subject: state.activeSubject, updatedAt: Date.now() })
       });
     } catch (e) { console.warn('FB sync skip:', e); }
   }
@@ -470,6 +642,7 @@
       const ansChar = (p[6] || 'A').toUpperCase();
       return {
         subject: p[0] || 'ทั่วไป',
+        topic: 'นำเข้า',
         q: p[1] || '',
         choices: [p[2]||'-', p[3]||'-', p[4]||'-', p[5]||'-'],
         ans: mapAns[ansChar] ?? 0,
@@ -488,7 +661,7 @@
     const validOnes = state.pendingQuestions.filter(x => x.valid).map(({valid, ...rest}) => rest);
     if (!validOnes.length) return showToast('กด "ตรวจสอบก่อนนำเข้า" ก่อนนะครับ');
     state.questions.push(...validOnes);
-    localStorage.setItem('armh_questions', JSON.stringify(state.questions));
+    localStorage.setItem('armh_questions_v2', JSON.stringify(state.questions));
     state.pendingQuestions = [];
     document.getElementById('bulkQuestionInput').value = '';
     renderQuestionPreview();
@@ -496,9 +669,9 @@
   }
 
   function clearCustomQuestions() {
-    if (!confirm('ล้างโจทย์กลับเป็นค่าเริ่มต้น?')) return;
+    if (!confirm('รีเซ็ตโจทย์กลับเป็นคลังเริ่มต้น 120 ข้อ?')) return;
     state.questions = [...DEFAULT_QUESTIONS];
-    localStorage.removeItem('armh_questions');
+    localStorage.removeItem('armh_questions_v2');
     renderQuestionPreview();
   }
 
@@ -508,7 +681,7 @@
     document.getElementById('qCountLabel').textContent = state.questions.length;
     document.getElementById('qPreviewBox').innerHTML = list.map((item, i) => `
       <div class="flex justify-between p-1.5 rounded bg-slate-800/60">
-        <span class="truncate pr-2">${i+1}. [${item.subject}] ${item.q}</span>
+        <span class="truncate pr-2">${i+1}. [${item.subject}${item.topic ? ' • ' + item.topic : ''}] ${item.q}</span>
         <span class="text-amber-300 shrink-0">ยาก ${item.diff}</span>
       </div>`).join('');
   }
@@ -525,6 +698,7 @@
     state.roomCode = document.getElementById('joinRoomCode').value.trim() || '4829';
     state.player.name = document.getElementById('playerNameInput').value.trim() || 'ผู้เล่น';
     if (state.player.teamSize > 1) state.player.teamSize = Number(document.getElementById('teamSizeInput').value) || 2;
+    setActiveSubject(document.getElementById('playerSubjectMode').value);
     savePlayerLocal();
     updateHud();
     goScreen('screenPlay');
@@ -533,12 +707,9 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
         document.getElementById('cameraVideo').srcObject = stream;
-      } catch (e) {
-        document.getElementById('hudSensorHint').textContent = 'กล้องไม่ติด • โหมดลากนิ้ว';
-      }
+      } catch (e) {}
     }
 
-    // Request iOS Gyroscope permission
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try {
         const res = await DeviceOrientationEvent.requestPermission();
@@ -558,8 +729,7 @@
     window.addEventListener('deviceorientation', e => {
       if (e.alpha === null || e.beta === null) return;
       state.yaw = e.alpha;
-      state.pitch = Math.max(-20, Math.min(45, (e.beta - 75))); // Clamped sphere belt for safety
-      document.getElementById('hudSensorHint').textContent = 'Gyro 360° พร้อม!';
+      state.pitch = Math.max(-20, Math.min(45, (e.beta - 75)));
     });
   }
 
@@ -607,7 +777,6 @@
     const diffPitch = state.targetPitch - state.pitch;
     const dist = Math.hypot(diffYaw, diffPitch);
 
-    // Update Radar Dot
     const rx = 50 + Math.max(-38, Math.min(38, diffYaw * 0.5));
     const ry = 50 + Math.max(-38, Math.min(38, -diffPitch * 1.2));
     const dot = document.getElementById('radarDot');
@@ -633,9 +802,13 @@
   function openQuizGate() {
     if (Date.now() <= state.cooldownUntil) return;
     state.powerMultiplier = 1;
-    const q = state.questions[Math.floor(Math.random() * state.questions.length)];
+    const filtered = state.activeSubject === 'ALL'
+      ? state.questions
+      : state.questions.filter(q => q.subject === state.activeSubject);
+    const pool = filtered.length ? filtered : state.questions;
+    const q = pool[Math.floor(Math.random() * pool.length)];
     state.currentQ = q;
-    document.getElementById('quizSubjectTag').textContent = q.subject;
+    document.getElementById('quizSubjectTag').textContent = q.topic ? `${q.subject} • ${q.topic}` : q.subject;
     document.getElementById('quizQuestionText').textContent = q.q;
     document.getElementById('quizEnergyLabel').textContent = state.player.energy;
     document.getElementById('btnUse5050').disabled = state.player.energy < 1;
