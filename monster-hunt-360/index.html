@@ -46,7 +46,7 @@
     <div class="max-w-md w-full glass rounded-3xl p-6 text-center shadow-2xl">
       <div id="landingHeroSvg" class="w-28 h-28 mx-auto mb-2"></div>
       <h1 class="text-3xl font-bold bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 bg-clip-text text-transparent">AR Monster Hunt</h1>
-      <p class="text-slate-300 text-sm mb-6">เกมล่ามอนสเตอร์ 360° • คลังโจทย์ 6 วิชา 120 ข้อ</p>
+      <p class="text-slate-300 text-sm mb-6">เกมล่ามอนสเตอร์ 360° • ครูคุมห้องสด 6 วิชา 120 ข้อ</p>
 
       <div class="space-y-3">
         <button onclick="goScreen('screenPlayerJoin')" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-lg shadow-lg active:scale-95 transition">
@@ -66,7 +66,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold text-amber-300">แผงควบคุมคุณครู (Host Mode)</h2>
-          <p class="text-xs text-slate-400">ฉายหน้านี้ขึ้นโปรเจกเตอร์หน้าห้อง • รองรับ 10–300 คน</p>
+          <p class="text-xs text-slate-400">ฉายหน้านี้ขึ้นโปรเจกเตอร์หน้าห้อง • ควบคุมวิชาและเฟสจากเครื่องนี้ 100%</p>
         </div>
         <button onclick="goScreen('screenLanding')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">← กลับหน้าแรก</button>
       </div>
@@ -76,8 +76,8 @@
         <div class="glass rounded-2xl p-5 space-y-4 md:col-span-1">
           <div class="text-center bg-slate-900/90 rounded-2xl p-4 border border-amber-400/30">
             <div class="text-xs text-slate-400">รหัสเข้าห้อง (Room Code)</div>
-            <div id="hostRoomCode" class="text-5xl font-bold tracking-widest text-amber-300 my-1">4829</div>
-            <button onclick="regenRoomCode()" class="text-xs text-sky-400 underline">สุ่มรหัสใหม่</button>
+            <div id="hostRoomCode" class="text-5xl font-bold tracking-widest text-amber-300 my-1">----</div>
+            <button onclick="regenRoomCode()" class="mt-1 px-3 py-1 rounded-lg bg-sky-600/30 border border-sky-400/50 text-xs text-sky-300 hover:bg-sky-600/50">🔄 สุ่มรหัสห้องใหม่</button>
             <div id="hostQrBox" class="mt-3 flex flex-col items-center">
               <img id="hostQrImg" class="w-32 h-32 rounded-lg bg-white p-1" alt="QR Code" />
               <span class="text-[11px] text-slate-400 mt-1">สแกนด้วยกล้องปกติ (ไม่ใช่ LINE)</span>
@@ -85,7 +85,7 @@
           </div>
 
           <div class="space-y-2 text-sm">
-            <label class="block text-amber-300 text-xs font-bold">เลือกโหมดวิชาที่จะใช้เล่นในห้องนี้:</label>
+            <label class="block text-amber-300 text-xs font-bold">โหมดวิชาของห้องนี้ (เด็กเปลี่ยนเองไม่ได้):</label>
             <select id="hostSubjectMode" onchange="setActiveSubject(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-amber-400/50 text-sm font-semibold text-white">
               <option value="คณิต">คณิตศาสตร์ (20 ข้อ)</option>
               <option value="ฟิสิกส์">ฟิสิกส์ (20 ข้อ)</option>
@@ -98,10 +98,10 @@
           </div>
 
           <div class="space-y-2 text-sm">
-            <label class="block text-slate-300 text-xs">Firebase Realtime DB URL (ฝังค่าให้แล้ว)</label>
-            <input id="firebaseUrlInput" type="text" value="https://clessroomgamekruneung-default-rtdb.firebaseio.com" placeholder="https://your-db.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-            <button onclick="saveFirebaseUrl()" class="w-full py-2 rounded-xl bg-sky-600/80 hover:bg-sky-600 text-xs font-semibold">เชื่อมต่อ Firebase</button>
-            <div id="fbStatus" class="text-[11px] text-emerald-400">สถานะ: เชื่อมต่อ Firebase อัตโนมัติแล้ว (พร้อมซิงค์ REST)</div>
+            <label class="block text-slate-300 text-xs">Firebase Realtime DB URL</label>
+            <input id="firebaseUrlInput" type="text" value="https://clessroomgamekruneung-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <button onclick="saveFirebaseUrl()" class="w-full py-2 rounded-xl bg-sky-600/80 hover:bg-sky-600 text-xs font-semibold">เชื่อมต่อ & ซิงค์ห้องทันที</button>
+            <div id="fbStatus" class="text-[11px] text-emerald-400">สถานะ: เชื่อมต่อ Firebase อัตโนมัติแล้ว</div>
           </div>
 
           <div class="space-y-2 pt-2 border-t border-slate-800">
@@ -129,7 +129,7 @@
           <!-- Character / Doll Pack -->
           <div class="glass rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2">
-              <h3 class="font-bold text-sm text-pink-300">ชุดตัวการ์ตูน / ตุ๊กตา (เลือกใช้หรืออัปโหลดรูปพื้นหลังใส)</h3>
+              <h3 class="font-bold text-sm text-pink-300">ตัวการ์ตูนในเกม (ดีไซน์แยกรูปทรง 6 แบบ • อัปโหลดเพิ่มได้)</h3>
               <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-pink-600/80 hover:bg-pink-600 text-xs font-semibold">
                 + เพิ่มรูป PNG/WebP
                 <input type="file" accept="image/png,image/webp,image/gif" class="hidden" onchange="uploadCustomMonster(event)" />
@@ -166,7 +166,7 @@
     </div>
   </section>
 
-  <!-- 3. PLAYER JOIN SCREEN -->
+  <!-- 3. PLAYER JOIN SCREEN (LOCKED TO TEACHER'S ROOM MODE) -->
   <section id="screenPlayerJoin" class="screen items-center justify-center p-5 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900">
     <div class="max-w-md w-full glass rounded-3xl p-6 space-y-4 shadow-2xl">
       <div class="flex justify-between items-center">
@@ -175,21 +175,9 @@
       </div>
 
       <div>
-        <label class="text-xs text-slate-300">รหัสเข้าห้อง (4 หลัก)</label>
-        <input id="joinRoomCode" type="text" maxlength="6" value="4829" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-2xl font-bold tracking-widest text-amber-300" />
-      </div>
-
-      <div>
-        <label class="text-xs text-amber-300 font-bold">เลือกโหมดวิชาที่ต้องการเล่น</label>
-        <select id="playerSubjectMode" onchange="setActiveSubject(this.value)" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-amber-400/50 text-white font-semibold text-sm">
-          <option value="คณิต">คณิตศาสตร์ (สมการ/ร้อยละ/เรขาคณิต)</option>
-          <option value="ฟิสิกส์">ฟิสิกส์ (แรง/เคลื่อนที่/ไฟฟ้า/คลื่น)</option>
-          <option value="เคมี">เคมี (ธาตุ/สารละลาย/กรด-เบส)</option>
-          <option value="ชีวะ">ชีววิทยา (เซลล์/ร่างกาย/พันธุกรรม)</option>
-          <option value="ภาษาไทย">ภาษาไทย (คำ/สำนวน/ราชาศัพท์)</option>
-          <option value="อังกฤษ">ภาษาอังกฤษ (Vocab/Grammar)</option>
-          <option value="ALL">รวมทุกวิชา (สุ่มทั้งหมด 120 ข้อ)</option>
-        </select>
+        <label class="text-xs text-slate-300">กรอกรหัสเข้าห้องจากจอคุณครู (4 หลัก)</label>
+        <input id="joinRoomCode" type="text" maxlength="6" oninput="previewRoomInfoFromFirebase()" placeholder="เช่น 4829" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-2xl font-bold tracking-widest text-amber-300" />
+        <div id="joinRoomStatus" class="text-[11px] text-center text-sky-300 mt-1.5">กรอกรหัสห้องเพื่อซิงค์โหมดวิชาจากคุณครู</div>
       </div>
 
       <div>
@@ -237,14 +225,14 @@
       </div>
       <div class="glass px-3 py-1.5 rounded-2xl text-center">
         <div id="hudPhaseBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200">เฟส 1: ฟาร์ม</div>
-        <div id="hudSubjectBadge" class="text-[10px] text-amber-300 font-bold mt-0.5">โหมด: คณิต</div>
+        <div id="hudSubjectBadge" class="text-[10px] text-amber-300 font-bold mt-0.5">โหมด: รอซิงค์ครู</div>
       </div>
     </div>
 
     <!-- Boss HP Overlay (Only in BOSS phase) -->
     <div id="playerBossBarWrap" class="hidden fixed top-16 left-3 right-3 z-20 glass rounded-2xl p-2.5">
       <div class="flex justify-between text-xs font-bold mb-1">
-        <span class="text-rose-300">🦍 บอสใหญ่กลางห้อง!</span>
+        <span class="text-rose-300">🐉 บอสใหญ่กลางห้อง!</span>
         <span id="playerBossHpText">1000 / 1000</span>
       </div>
       <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden">
@@ -268,25 +256,10 @@
       </button>
     </div>
 
-    <!-- Bottom Left Controls (Quick Mode Switcher / Phase Demo) -->
+    <!-- Bottom Left Controls (Player cannot override teacher's subject) -->
     <div class="fixed bottom-4 left-3 z-20 flex flex-col gap-2">
-      <div class="flex gap-1.5 items-center">
-        <button onclick="openEndCard()" class="glass px-3 py-1.5 rounded-xl text-[11px] text-slate-300">จบเกม</button>
-        <select id="inGameSubjectSwitch" onchange="setActiveSubject(this.value)" class="glass px-2 py-1.5 rounded-xl text-[11px] text-amber-300 bg-slate-900/90 border border-amber-400/40">
-          <option value="คณิต">โหมด: คณิต</option>
-          <option value="ฟิสิกส์">โหมด: ฟิสิกส์</option>
-          <option value="เคมี">โหมด: เคมี</option>
-          <option value="ชีวะ">โหมด: ชีวะ</option>
-          <option value="ภาษาไทย">โหมด: ภาษาไทย</option>
-          <option value="อังกฤษ">โหมด: อังกฤษ</option>
-          <option value="ALL">โหมด: รวมทุกวิชา</option>
-        </select>
-      </div>
-      <div class="flex gap-1.5">
-        <button onclick="switchDemoPhase('FARM')" class="px-2 py-1 rounded-lg bg-emerald-700/80 text-[10px]">ฟาร์ม</button>
-        <button onclick="switchDemoPhase('CONTEST')" class="px-2 py-1 rounded-lg bg-amber-600/80 text-[10px]">แย่งชิง</button>
-        <button onclick="switchDemoPhase('BOSS')" class="px-2 py-1 rounded-lg bg-rose-700/80 text-[10px]">ตีบอส</button>
-      </div>
+      <button onclick="openEndCard()" class="glass px-3 py-1.5 rounded-xl text-[11px] text-slate-300">จบเกม / ดูการ์ดคะแนน</button>
+      <div id="syncIndicator" class="glass px-2.5 py-1 rounded-lg text-[10px] text-emerald-300">ห้อง: ----</div>
     </div>
 
     <!-- Bottom Right Spherical Radar -->
@@ -359,33 +332,89 @@
     document.getElementById('inAppWarn').classList.remove('hidden');
   }
 
-  // --- 2. CUTE SVG DOLL / MONSTER LIBRARY ---
-  const makeSvgMonster = (bg, ear, belly, labelEmoji) => `
-    <svg viewBox="0 0 120 120" class="w-full h-full">
-      <ellipse cx="32" cy="28" rx="14" ry="18" fill="${ear}" stroke="#1e293b" stroke-width="3"/>
-      <ellipse cx="88" cy="28" rx="14" ry="18" fill="${ear}" stroke="#1e293b" stroke-width="3"/>
-      <rect x="20" y="28" width="80" height="76" rx="38" fill="${bg}" stroke="#1e293b" stroke-width="3.5"/>
-      <ellipse cx="60" cy="78" rx="24" ry="18" fill="${belly}" opacity="0.9"/>
-      <circle cx="44" cy="54" r="6" fill="#0f172a"/><circle cx="42" cy="52" r="2" fill="#fff"/>
-      <circle cx="76" cy="54" r="6" fill="#0f172a"/><circle cx="74" cy="52" r="2" fill="#fff"/>
-      <ellipse cx="34" cy="64" rx="6" ry="3.5" fill="#fb7185" opacity="0.6"/>
-      <ellipse cx="86" cy="64" rx="6" ry="3.5" fill="#fb7185" opacity="0.6"/>
-      <path d="M52 63 Q60 70 68 63" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-      <text x="60" y="85" font-size="18" text-anchor="middle">${labelEmoji}</text>
-    </svg>`;
-
+  // --- 2. UNIQUE SVG MONSTER DESIGNS (6 DISTINCT CHARACTERS) ---
   const DEFAULT_MONSTERS = [
-    { id: 'm1', name: 'น้องวรนุช', tier: 'CONTEST', pts: 300, svg: makeSvgMonster('#34d399', '#059669', '#a7f3d0', '🦎') },
-    { id: 'm2', name: 'หมูเด้งจิ๋ว', tier: 'CONTEST', pts: 300, svg: makeSvgMonster('#f472b6', '#db2777', '#fbcfe8', '🦛') },
-    { id: 'm3', name: 'แรดสายพุ่ง', tier: 'FARM', pts: 100, svg: makeSvgMonster('#94a3b8', '#475569', '#e2e8f0', '🦏') },
-    { id: 'm4', name: 'กบเด้งดึ๋ง', tier: 'FARM', pts: 100, svg: makeSvgMonster('#a3e635', '#65a30d', '#ecfccb', '🐸') },
-    { id: 'm5', name: 'มังกรตุ๊กตา', tier: 'BOSS', pts: 500, svg: makeSvgMonster('#fb923c', '#ea580c', '#fed7aa', '🐉') },
-    { id: 'm6', name: 'เป็ดงง', tier: 'FARM', pts: 100, svg: makeSvgMonster('#facc15', '#ca8a04', '#fef9c3', '🦆') },
+    {
+      id: 'm1', name: 'น้องวรนุช', tier: 'CONTEST', pts: 300,
+      svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <path d="M20 92 Q5 85 15 68 Q22 76 34 78" fill="#10b981" stroke="#064e3b" stroke-width="3"/>
+        <polygon points="40,26 48,12 56,26" fill="#fbbf24" stroke="#064e3b" stroke-width="2.5"/>
+        <polygon points="56,24 64,10 72,24" fill="#fbbf24" stroke="#064e3b" stroke-width="2.5"/>
+        <ellipse cx="62" cy="64" rx="34" ry="30" fill="#34d399" stroke="#064e3b" stroke-width="3.5"/>
+        <ellipse cx="62" cy="74" rx="22" ry="15" fill="#fef08a"/>
+        <circle cx="48" cy="52" r="6" fill="#0f172a"/><circle cx="46" cy="50" r="2.2" fill="#fff"/>
+        <circle cx="76" cy="52" r="6" fill="#0f172a"/><circle cx="74" cy="50" r="2.2" fill="#fff"/>
+        <path d="M52 64 Q62 72 72 64" fill="none" stroke="#064e3b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M62 68 L62 80 L57 86 M62 80 L67 86" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'm2', name: 'หมูเด้งจิ๋ว', tier: 'CONTEST', pts: 300,
+      svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <circle cx="32" cy="34" r="10" fill="#f472b6" stroke="#831843" stroke-width="3"/>
+        <circle cx="88" cy="34" r="10" fill="#f472b6" stroke="#831843" stroke-width="3"/>
+        <ellipse cx="60" cy="66" rx="44" ry="36" fill="#f472b6" stroke="#831843" stroke-width="3.5"/>
+        <ellipse cx="60" cy="76" rx="26" ry="18" fill="#fbcfe8" stroke="#831843" stroke-width="2.5"/>
+        <circle cx="51" cy="74" r="3.5" fill="#831843"/><circle cx="69" cy="74" r="3.5" fill="#831843"/>
+        <circle cx="41" cy="52" r="6.5" fill="#0f172a"/><circle cx="39" cy="50" r="2.5" fill="#fff"/>
+        <circle cx="79" cy="52" r="6.5" fill="#0f172a"/><circle cx="77" cy="50" r="2.5" fill="#fff"/>
+        <ellipse cx="30" cy="60" rx="6" ry="3" fill="#fb7185" opacity="0.7"/>
+        <ellipse cx="90" cy="60" rx="6" ry="3" fill="#fb7185" opacity="0.7"/>
+      </svg>`
+    },
+    {
+      id: 'm3', name: 'แรดสายพุ่ง', tier: 'FARM', pts: 100,
+      svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <polygon points="28,36 22,18 40,28" fill="#64748b" stroke="#1e293b" stroke-width="3"/>
+        <polygon points="92,36 98,18 80,28" fill="#64748b" stroke="#1e293b" stroke-width="3"/>
+        <rect x="22" y="34" width="76" height="62" rx="20" fill="#94a3b8" stroke="#1e293b" stroke-width="3.5"/>
+        <polygon points="60,36 50,70 70,70" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
+        <circle cx="40" cy="56" r="5" fill="#0f172a"/><circle cx="80" cy="56" r="5" fill="#0f172a"/>
+        <path d="M32 48 L46 53 M88 48 L74 53" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M44 82 Q60 76 76 82" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'm4', name: 'กบเด้งดึ๋ง', tier: 'FARM', pts: 100,
+      svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <circle cx="38" cy="34" r="15" fill="#84cc16" stroke="#365314" stroke-width="3"/>
+        <circle cx="82" cy="34" r="15" fill="#84cc16" stroke="#365314" stroke-width="3"/>
+        <ellipse cx="60" cy="68" rx="40" ry="30" fill="#a3e635" stroke="#365314" stroke-width="3.5"/>
+        <circle cx="38" cy="32" r="8" fill="#ffffff"/><circle cx="38" cy="32" r="4.5" fill="#0f172a"/>
+        <circle cx="82" cy="32" r="8" fill="#ffffff"/><circle cx="82" cy="32" r="4.5" fill="#0f172a"/>
+        <ellipse cx="60" cy="80" rx="22" ry="12" fill="#ecfccb"/>
+        <path d="M34 66 Q60 82 86 66" fill="none" stroke="#365314" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'm5', name: 'มังกรบอส', tier: 'BOSS', pts: 500,
+      svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <polygon points="10,48 34,36 28,74" fill="#ea580c" stroke="#431407" stroke-width="3"/>
+        <polygon points="110,48 86,36 92,74" fill="#ea580c" stroke="#431407" stroke-width="3"/>
+        <polygon points="40,30 28,10 50,24" fill="#fde047" stroke="#431407" stroke-width="2.5"/>
+        <polygon points="80,30 92,10 70,24" fill="#fde047" stroke="#431407" stroke-width="2.5"/>
+        <circle cx="60" cy="60" r="34" fill="#f97316" stroke="#431407" stroke-width="3.5"/>
+        <polygon points="42,50 56,56 44,60" fill="#fef08a"/><polygon points="78,50 64,56 76,60" fill="#fef08a"/>
+        <path d="M40 74 Q60 90 80 74" fill="#7f1d1d" stroke="#431407" stroke-width="3"/>
+        <polygon points="48,75 52,82 56,75" fill="#fff"/><polygon points="64,75 68,82 72,75" fill="#fff"/>
+      </svg>`
+    },
+    {
+      id: 'm6', name: 'เป็ดงง', tier: 'FARM', pts: 100,
+      svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <path d="M54 24 Q60 6 66 24" fill="#facc15" stroke="#713f12" stroke-width="3"/>
+        <circle cx="60" cy="54" r="28" fill="#facc15" stroke="#713f12" stroke-width="3.5"/>
+        <ellipse cx="60" cy="86" rx="30" ry="20" fill="#facc15" stroke="#713f12" stroke-width="3.5"/>
+        <circle cx="48" cy="48" r="5" fill="#0f172a"/><circle cx="72" cy="48" r="5" fill="#0f172a"/>
+        <ellipse cx="60" cy="62" rx="14" ry="8" fill="#f97316" stroke="#713f12" stroke-width="3"/>
+        <path d="M50 62 Q60 66 70 62" fill="none" stroke="#713f12" stroke-width="2"/>
+      </svg>`
+    }
   ];
 
   // --- 3. MULTI-SUBJECT QUESTION BANK (6 MODES x 20 QUESTIONS = 120 ITEMS) ---
   const DEFAULT_QUESTIONS = [
-    // ================= 1. คณิต (20 ข้อ) =================
+    // คณิต (20 ข้อ)
     { subject: 'คณิต', topic: 'สมการ', q: 'ถ้า 2x + 6 = 16 ค่าของ x เท่ากับเท่าใด?', choices: ['3', '4', '5', '6'], ans: 2, diff: 1 },
     { subject: 'คณิต', topic: 'สมการ', q: 'ถ้า 3x - 5 = 10 ค่าของ x คือ?', choices: ['3', '5', '6', '15'], ans: 1, diff: 1 },
     { subject: 'คณิต', topic: 'เรขาคณิต', q: 'ผลบวกมุมภายในรูปสามเหลี่ยมเท่ากับกี่องศา?', choices: ['90°', '180°', '270°', '360°'], ans: 1, diff: 1 },
@@ -397,7 +426,7 @@
     { subject: 'คณิต', topic: 'จำนวนเฉพาะ', q: 'ข้อใดเป็นจำนวนเฉพาะ?', choices: ['9', '15', '17', '21'], ans: 2, diff: 1 },
     { subject: 'คณิต', topic: 'จำนวนเต็ม', q: '(-7) + 12 เท่ากับเท่าใด?', choices: ['-5', '5', '19', '-19'], ans: 1, diff: 1 },
     { subject: 'คณิต', topic: 'จำนวนเต็ม', q: '(-4) × (-6) เท่ากับเท่าใด?', choices: ['-24', '-10', '10', '24'], ans: 3, diff: 1 },
-    { subject: 'คณิต', topic: 'พหุนาม', q: 'พื้นที่สี่เหลี่ยมผืนผ้า กว้าง 6 ซม. ยาว 9 ซม. คือกี่ ตร.ซม.?', choices: ['15', '30', '54', '60'], ans: 2, diff: 1 },
+    { subject: 'คณิต', topic: 'พื้นที่', q: 'พื้นที่สี่เหลี่ยมผืนผ้า กว้าง 6 ซม. ยาว 9 ซม. คือกี่ ตร.ซม.?', choices: ['15', '30', '54', '60'], ans: 2, diff: 1 },
     { subject: 'คณิต', topic: 'เรขาคณิต', q: 'สามเหลี่ยมฐาน 10 สูง 8 มีพื้นที่กี่ ตร.หน่วย?', choices: ['18', '40', '80', '160'], ans: 1, diff: 1 },
     { subject: 'คณิต', topic: 'รากที่สอง', q: '√144 มีค่าเท่ากับเท่าใด?', choices: ['10', '11', '12', '14'], ans: 2, diff: 1 },
     { subject: 'คณิต', topic: 'ค่าเฉลี่ย', q: 'ค่าเฉลี่ยของ 4, 6, 8, 10 คือข้อใด?', choices: ['6', '7', '8', '9'], ans: 1, diff: 1 },
@@ -407,7 +436,7 @@
     { subject: 'คณิต', topic: 'ลำดับ', q: '2, 5, 8, 11, ... จำนวนถัดไปคือ?', choices: ['12', '13', '14', '15'], ans: 2, diff: 1 },
     { subject: 'คณิต', topic: 'พีทาโกรัส', q: 'ด้านประกอบมุมฉากยาว 3 และ 4 ด้านตรงข้ามมุมฉากยาวเท่าใด?', choices: ['5', '6', '7', '12'], ans: 0, diff: 1 },
 
-    // ================= 2. ฟิสิกส์ (20 ข้อ) =================
+    // ฟิสิกส์ (20 ข้อ)
     { subject: 'ฟิสิกส์', topic: 'แรง', q: 'หน่วยของแรงในระบบ SI คืออะไร?', choices: ['จูล (J)', 'วัตต์ (W)', 'นิวตัน (N)', 'ปาสคาล (Pa)'], ans: 2, diff: 1 },
     { subject: 'ฟิสิกส์', topic: 'กฎนิวตัน', q: 'วัตถุมวล 2 kg ถูกเร่งด้วยความเร่ง 5 m/s² ต้องใช้แรงกี่นิวตัน?', choices: ['7 N', '10 N', '12 N', '15 N'], ans: 1, diff: 1 },
     { subject: 'ฟิสิกส์', topic: 'การเคลื่อนที่', q: 'วิ่งระยะทาง 100 m ใช้เวลา 10 s อัตราเร็วเฉลี่ยคือกี่ m/s?', choices: ['5 m/s', '10 m/s', '20 m/s', '1000 m/s'], ans: 1, diff: 1 },
@@ -429,7 +458,7 @@
     { subject: 'ฟิสิกส์', topic: 'ความหนาแน่น', q: 'ความหนาแน่นของน้ำบริสุทธิ์ประมาณเท่าใด?', choices: ['1 g/cm³', '10 g/cm³', '100 g/cm³', '0.1 g/cm³'], ans: 0, diff: 1 },
     { subject: 'ฟิสิกส์', topic: 'ไฟฟ้า', q: 'การต่อหลอดไฟภายในบ้านส่วนใหญ่ต่อแบบใด?', choices: ['อนุกรม', 'ขนาน', 'ผสมเท่านั้น', 'ต่อลงดินอย่างเดียว'], ans: 1, diff: 1 },
 
-    // ================= 3. เคมี (20 ข้อ) =================
+    // เคมี (20 ข้อ)
     { subject: 'เคมี', topic: 'ธาตุ', q: 'สัญลักษณ์ทางเคมีของธาตุ "ออกซิเจน" คือ?', choices: ['Ox', 'O', 'Og', 'Os'], ans: 1, diff: 1 },
     { subject: 'เคมี', topic: 'ธาตุ', q: 'สัญลักษณ์ทางเคมีของ "โซเดียม" คือ?', choices: ['So', 'Sd', 'Na', 'N'], ans: 2, diff: 1 },
     { subject: 'เคมี', topic: 'ธาตุ', q: 'สัญลักษณ์ทางเคมีของ "ทองคำ" คือ?', choices: ['Ag', 'Au', 'Go', 'Gd'], ans: 1, diff: 1 },
@@ -451,7 +480,7 @@
     { subject: 'เคมี', topic: 'กรด-เบส', q: 'น้ำสบู่มีสมบัติเป็นกรดหรือเบส?', choices: ['กรด', 'เบส', 'กลาง', 'ไม่มีสมบัติ'], ans: 1, diff: 1 },
     { subject: 'เคมี', topic: 'สาร', q: 'ข้อใดเป็นธาตุทั้งหมด?', choices: ['H₂O, O₂', 'Fe, Au', 'NaCl, CO₂', 'HCl, Na'], ans: 1, diff: 1 },
 
-    // ================= 4. ชีวะ (20 ข้อ) =================
+    // ชีวะ (20 ข้อ)
     { subject: 'ชีวะ', topic: 'เซลล์', q: 'ออร์แกเนลล์ใดทำหน้าที่สร้างพลังงาน (ATP) ให้เซลล์?', choices: ['ไมโทคอนเดรีย', 'ไรโบโซม', 'แวคิวโอล', 'ผนังเซลล์'], ans: 0, diff: 1 },
     { subject: 'ชีวะ', topic: 'เซลล์', q: 'โครงสร้างใดพบใน "เซลล์พืช" แต่ไม่พบในเซลล์สัตว์?', choices: ['นิวเคลียส', 'เยื่อหุ้มเซลล์', 'คลอโรพลาสต์', 'ไมโทคอนเดรีย'], ans: 2, diff: 1 },
     { subject: 'ชีวะ', topic: 'เซลล์', q: 'ออร์แกเนลล์ใดทำหน้าที่สังเคราะห์โปรตีน?', choices: ['ไรโบโซม', 'กอลจิบอดี', 'ไลโซโซม', 'แวคิวโอล'], ans: 0, diff: 1 },
@@ -473,7 +502,7 @@
     { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'ต่อมใดสร้างฮอร์โมนอินซูลินเพื่อลดน้ำตาลในเลือด?', choices: ['ต่อมไทรอยด์', 'ตับอ่อน', 'ต่อมใต้สมอง', 'ต่อมหมวกไต'], ans: 1, diff: 1 },
     { subject: 'ชีวะ', topic: 'ร่างกาย', q: 'หน่วยพื้นฐานที่เล็กที่สุดของสิ่งมีชีวิตคืออะไร?', choices: ['เนื้อเยื่อ', 'อวัยวะ', 'เซลล์', 'ระบบอวัยวะ'], ans: 2, diff: 1 },
 
-    // ================= 5. ภาษาไทย (20 ข้อ) =================
+    // ภาษาไทย (20 ข้อ)
     { subject: 'ภาษาไทย', topic: 'ชนิดของคำ', q: 'คำว่า "วิ่ง, เดิน, กิน, นอน" เป็นคำชนิดใด?', choices: ['คำนาม', 'คำสรรพนาม', 'คำกริยา', 'คำวิเศษณ์'], ans: 2, diff: 1 },
     { subject: 'ภาษาไทย', topic: 'ชนิดของคำ', q: 'คำว่า "สวย, ดี, เร็ว, สูง" เป็นคำชนิดใด?', choices: ['คำนาม', 'คำวิเศษณ์', 'คำบุพบท', 'คำสันธาน'], ans: 1, diff: 1 },
     { subject: 'ภาษาไทย', topic: 'ชนิดของคำ', q: 'คำว่า "ฉัน, เธอ, เขา, ท่าน" เป็นคำชนิดใด?', choices: ['คำนาม', 'คำสรรพนาม', 'คำกริยา', 'คำอุทาน'], ans: 1, diff: 1 },
@@ -495,7 +524,7 @@
     { subject: 'ภาษาไทย', topic: 'เสียง', q: 'เสียงวรรณยุกต์ในภาษาไทยมีกี่เสียง?', choices: ['3 เสียง', '4 เสียง', '5 เสียง', '6 เสียง'], ans: 2, diff: 1 },
     { subject: 'ภาษาไทย', topic: 'คำควบกล้ำ', q: 'ข้อใดเป็นคำควบกล้ำแท้?', choices: ['จริง', 'ทราย', 'ปลา', 'สร้าง'], ans: 2, diff: 1 },
 
-    // ================= 6. อังกฤษ (20 ข้อ) =================
+    // อังกฤษ (20 ข้อ)
     { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำว่า "Enormous" มีความหมายใกล้เคียงกับคำใด?', choices: ['Tiny', 'Huge', 'Fast', 'Cold'], ans: 1, diff: 1 },
     { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำตรงข้าม (Antonym) ของคำว่า "Hot" คือ?', choices: ['Warm', 'Cold', 'Big', 'Dry'], ans: 1, diff: 1 },
     { subject: 'อังกฤษ', topic: 'Vocab', q: 'คำตรงข้ามของ "Happy" คือข้อใด?', choices: ['Glad', 'Sad', 'Joy', 'Fun'], ans: 1, diff: 1 },
@@ -518,17 +547,18 @@
     { subject: 'อังกฤษ', topic: 'Grammar', q: 'There are two ___ on the table.', choices: ['apple', 'apples', 'an apple', 'apple\'s'], ans: 1, diff: 1 },
   ];
 
-  // ฝัง URL Firebase Realtime Database เรียบร้อยแล้ว
   const DEFAULT_FIREBASE_URL = 'https://clessroomgamekruneung-default-rtdb.firebaseio.com';
+  const genCode = () => String(Math.floor(1000 + Math.random() * 9000));
 
+  let syncTimer = null;
   let state = {
-    roomCode: '4829',
+    roomCode: localStorage.getItem('armh_roomCode') || genCode(),
     firebaseUrl: DEFAULT_FIREBASE_URL,
     activeSubject: localStorage.getItem('armh_subject') || 'คณิต',
-    phase: 'FARM', // FARM | CONTEST | BOSS | END
+    phase: 'FARM',
     bossHp: 1000,
     bossMaxHp: 1000,
-    monsters: JSON.parse(localStorage.getItem('armh_monsters') || 'null') || DEFAULT_MONSTERS,
+    monsters: JSON.parse(localStorage.getItem('armh_monsters_v2') || 'null') || DEFAULT_MONSTERS,
     questions: JSON.parse(localStorage.getItem('armh_questions_v2') || 'null') || DEFAULT_QUESTIONS,
     pendingQuestions: [],
     player: JSON.parse(localStorage.getItem('armh_player') || 'null') || { name: 'ผู้เล่น', score: 0, caught: 0, energy: 0, teamSize: 1 },
@@ -540,6 +570,7 @@
     cooldownUntil: 0,
   };
 
+  localStorage.setItem('armh_roomCode', state.roomCode);
   document.getElementById('landingHeroSvg').innerHTML = DEFAULT_MONSTERS[1].svg;
 
   function setActiveSubject(subj) {
@@ -547,8 +578,6 @@
     localStorage.setItem('armh_subject', subj);
     const label = subj === 'ALL' ? 'รวมทุกวิชา' : subj;
     const el1 = document.getElementById('hostSubjectMode'); if (el1) el1.value = subj;
-    const el2 = document.getElementById('playerSubjectMode'); if (el2) el2.value = subj;
-    const el3 = document.getElementById('inGameSubjectSwitch'); if (el3) el3.value = subj;
     const el4 = document.getElementById('hostActiveModeLabel'); if (el4) el4.textContent = label;
     const el5 = document.getElementById('hudSubjectBadge'); if (el5) el5.textContent = `โหมด: ${label}`;
     pushRoomStateToFirebase();
@@ -557,46 +586,57 @@
   function goScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    if (id === 'screenHost') initHostView();
-    if (id === 'screenPlayerJoin') setActiveSubject(state.activeSubject);
+    if (id === 'screenHost') {
+      stopPlayerSync();
+      initHostView();
+    } else if (id === 'screenPlayerJoin') {
+      document.getElementById('joinRoomCode').value = '';
+      document.getElementById('joinRoomStatus').textContent = 'กรอกรหัสห้องจากหน้าจอคุณครูเพื่อซิงค์วิชา';
+    } else {
+      stopPlayerSync();
+    }
   }
 
   // --- 4. HOST MODE LOGIC ---
   function initHostView() {
     document.getElementById('hostRoomCode').textContent = state.roomCode;
     document.getElementById('firebaseUrlInput').value = state.firebaseUrl;
-    document.getElementById('fbStatus').textContent = state.firebaseUrl
-      ? 'สถานะ: เชื่อมต่อ Firebase อัตโนมัติแล้ว (พร้อมซิงค์ REST)'
-      : 'สถานะ: โหมดทดสอบออฟไลน์';
-    setActiveSubject(state.activeSubject);
+    document.getElementById('hostSubjectMode').value = state.activeSubject;
+    document.getElementById('hostActiveModeLabel').textContent = state.activeSubject === 'ALL' ? 'รวมทุกวิชา' : state.activeSubject;
     const url = encodeURIComponent(window.location.href.split('#')[0]);
     document.getElementById('hostQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${url}`;
     renderHostMonsters();
     renderQuestionPreview();
+    pushRoomStateToFirebase();
   }
 
   function regenRoomCode() {
-    state.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+    state.roomCode = genCode();
+    localStorage.setItem('armh_roomCode', state.roomCode);
     document.getElementById('hostRoomCode').textContent = state.roomCode;
-    document.getElementById('joinRoomCode').value = state.roomCode;
+    pushRoomStateToFirebase();
+    showToast(`สร้างรหัสห้องใหม่แล้ว: ${state.roomCode}`);
   }
 
   function saveFirebaseUrl() {
     const val = document.getElementById('firebaseUrlInput').value.trim().replace(/\/$/, '');
     state.firebaseUrl = val;
-    document.getElementById('fbStatus').textContent = val ? `เชื่อมต่อ URL แล้ว (พร้อมซิงค์ REST)` : 'สถานะ: โหมดทดสอบออฟไลน์';
+    document.getElementById('fbStatus').textContent = val ? 'สถานะ: เชื่อมต่อ URL แล้ว' : 'สถานะ: โหมดออฟไลน์';
     if (val) pushRoomStateToFirebase();
   }
 
   async function pushRoomStateToFirebase() {
-    if (!state.firebaseUrl) return;
+    if (!state.firebaseUrl || !state.roomCode) return;
     try {
       await fetch(`${state.firebaseUrl}/rooms/${state.roomCode}.json`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phase: state.phase, bossHp: state.bossHp, subject: state.activeSubject, updatedAt: Date.now() })
       });
-    } catch (e) { console.warn('FB sync skip:', e); }
+      document.getElementById('fbStatus').textContent = `ซิงค์ห้อง ${state.roomCode} (${state.activeSubject}) สำเร็จ ✓`;
+    } catch (e) {
+      document.getElementById('fbStatus').textContent = 'ซิงค์ไม่สำเร็จ (เช็ก Rules ใน Firebase)';
+    }
   }
 
   function hostSetPhase(p) {
@@ -612,7 +652,7 @@
     const grid = document.getElementById('hostMonsterGrid');
     grid.innerHTML = state.monsters.map(m => `
       <div class="bg-slate-900 rounded-xl p-2 text-center border border-slate-800">
-        <div class="w-12 h-12 mx-auto">${m.img ? `<img src="${m.img}" class="w-full h-full object-contain"/>` : m.svg}</div>
+        <div class="w-14 h-14 mx-auto">${m.img ? `<img src="${m.img}" class="w-full h-full object-contain"/>` : m.svg}</div>
         <div class="text-[11px] font-bold truncate mt-1">${m.name}</div>
         <div class="text-[9px] text-amber-300">${m.tier} (+${m.pts})</div>
       </div>`).join('');
@@ -625,7 +665,7 @@
     reader.onload = e => {
       const name = prompt('ตั้งชื่อตัวการ์ตูน/ตุ๊กตาตัวนี้:', file.name.replace(/\.[^/.]+$/, '')) || 'ตัวแรร์';
       state.monsters.unshift({ id: 'c_' + Date.now(), name, tier: 'CONTEST', pts: 300, img: e.target.result });
-      try { localStorage.setItem('armh_monsters', JSON.stringify(state.monsters)); } catch {}
+      try { localStorage.setItem('armh_monsters_v2', JSON.stringify(state.monsters)); } catch {}
       renderHostMonsters();
     };
     reader.readAsDataURL(file);
@@ -650,8 +690,7 @@
         valid: p.length >= 7 && p[1]
       };
     });
-    const box = document.getElementById('qPreviewBox');
-    box.innerHTML = state.pendingQuestions.map((item, i) => `
+    document.getElementById('qPreviewBox').innerHTML = state.pendingQuestions.map((item, i) => `
       <div class="p-1.5 rounded ${item.valid ? 'bg-emerald-950/60 text-emerald-200' : 'bg-red-950/70 text-red-200'}">
         #${i+1} [${item.subject}] ${item.q} (เฉลย: ${item.choices[item.ans] || '?'})
       </div>`).join('');
@@ -686,7 +725,59 @@
       </div>`).join('');
   }
 
-  // --- 5. PLAYER JOIN & CAMERA / GYRO (WITH TOUCH FALLBACK) ---
+  // --- 5. PLAYER SYNC FROM TEACHER (HOST CONTROLS EVERYTHING) ---
+  async function previewRoomInfoFromFirebase() {
+    const code = document.getElementById('joinRoomCode').value.trim();
+    const statusEl = document.getElementById('joinRoomStatus');
+    if (code.length < 4) { statusEl.textContent = 'กรอกรหัสห้อง 4 หลักจากคุณครู'; return; }
+    try {
+      const res = await fetch(`${state.firebaseUrl}/rooms/${code}.json`);
+      const data = await res.json();
+      if (data && data.subject) {
+        statusEl.textContent = `พบห้อง ${code} ✓ โหมดที่ครูเลือก: ${data.subject === 'ALL' ? 'รวมทุกวิชา' : data.subject}`;
+        statusEl.className = 'text-[11px] text-center text-emerald-300 mt-1.5 font-semibold';
+      } else {
+        statusEl.textContent = `ไม่พบห้อง ${code} (ตรวจสอบรหัสบนจอคุณครู)`;
+        statusEl.className = 'text-[11px] text-center text-amber-300 mt-1.5';
+      }
+    } catch {
+      statusEl.textContent = 'เชื่อมต่อเช็กห้องไม่ได้ในขณะนี้';
+    }
+  }
+
+  async function pullRoomStateFromFirebase() {
+    if (!state.firebaseUrl || !state.roomCode) return;
+    try {
+      const res = await fetch(`${state.firebaseUrl}/rooms/${state.roomCode}.json`);
+      const data = await res.json();
+      if (!data) return;
+      if (data.subject && data.subject !== state.activeSubject) {
+        state.activeSubject = data.subject;
+        const label = data.subject === 'ALL' ? 'รวมทุกวิชา' : data.subject;
+        document.getElementById('hudSubjectBadge').textContent = `โหมด: ${label}`;
+      }
+      if (data.phase && data.phase !== state.phase) {
+        applyPhaseUI(data.phase);
+      }
+      if (typeof data.bossHp === 'number') {
+        state.bossHp = data.bossHp;
+        document.getElementById('playerBossHpText').textContent = `${state.bossHp} / ${state.bossMaxHp}`;
+        document.getElementById('playerBossHpBar').style.width = `${(state.bossHp / state.bossMaxHp) * 100}%`;
+      }
+      document.getElementById('syncIndicator').textContent = `ห้อง: ${state.roomCode} • ซิงค์ครูแล้ว ✓`;
+    } catch {}
+  }
+
+  function startPlayerSync() {
+    stopPlayerSync();
+    pullRoomStateFromFirebase();
+    syncTimer = setInterval(pullRoomStateFromFirebase, 2500);
+  }
+
+  function stopPlayerSync() {
+    if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+  }
+
   function selectTeamMode(n) {
     state.player.teamSize = n;
     document.getElementById('teamSizeBox').classList.toggle('hidden', n === 1);
@@ -695,19 +786,24 @@
   }
 
   async function startPlayerGame(useCam) {
-    state.roomCode = document.getElementById('joinRoomCode').value.trim() || '4829';
+    const code = document.getElementById('joinRoomCode').value.trim();
+    if (!code) return showToast('กรุณากรอกรหัสเข้าห้องก่อนครับ');
+    state.roomCode = code;
     state.player.name = document.getElementById('playerNameInput').value.trim() || 'ผู้เล่น';
     if (state.player.teamSize > 1) state.player.teamSize = Number(document.getElementById('teamSizeInput').value) || 2;
-    setActiveSubject(document.getElementById('playerSubjectMode').value);
     savePlayerLocal();
     updateHud();
+    document.getElementById('syncIndicator').textContent = `ห้อง: ${state.roomCode} • กำลังซิงค์...`;
     goScreen('screenPlay');
+    await pullRoomStateFromFirebase();
+    document.getElementById('hudSubjectBadge').textContent = `โหมด: ${state.activeSubject === 'ALL' ? 'รวมทุกวิชา' : state.activeSubject}`;
+    startPlayerSync();
 
     if (useCam && navigator.mediaDevices?.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
         document.getElementById('cameraVideo').srcObject = stream;
-      } catch (e) {}
+      } catch {}
     }
 
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -720,8 +816,7 @@
     }
 
     bindTouchFallback();
-    spawnNextMonster();
-    switchDemoPhase(state.phase);
+    applyPhaseUI(state.phase);
     requestAnimationFrame(radarLoop);
   }
 
@@ -874,12 +969,13 @@
     spawnNextMonster();
   }
 
-  function switchDemoPhase(p) {
+  function applyPhaseUI(p) {
     state.phase = p;
     const badge = document.getElementById('hudPhaseBadge');
-    badge.textContent = p === 'FARM' ? 'เฟส 1: ฟาร์ม' : p === 'CONTEST' ? 'เฟส 2.1: แย่งชิง' : 'เฟส 2.2: ตีบอส!';
+    badge.textContent = p === 'FARM' ? 'เฟส 1: ฟาร์ม' : p === 'CONTEST' ? 'เฟส 2.1: แย่งชิง' : p === 'END' ? 'จบเกมแล้ว' : 'เฟส 2.2: ตีบอส!';
     document.getElementById('playerBossBarWrap').classList.toggle('hidden', p !== 'BOSS');
-    spawnNextMonster();
+    if (p === 'END') openEndCard();
+    else spawnNextMonster();
   }
 
   function updateHud() {
@@ -904,6 +1000,7 @@
   }
 
   function resetAndHome() {
+    stopPlayerSync();
     document.getElementById('endModal').classList.add('hidden');
     state.player = { name: state.player.name, score: 0, caught: 0, energy: 0, teamSize: state.player.teamSize };
     savePlayerLocal();
