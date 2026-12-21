@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AR Monster Hunt — Classroom 300</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Kanit', sans-serif; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; overflow: hidden; background: #0f172a; color: #f8fafc; }
+    @keyframes floatBounce {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px) scale(1); }
+      50% { transform: translate(-50%, -50%) translateY(-14px) scale(1.04); }
+    }
+    @keyframes shakeHit {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      25% { transform: translate(-54%, -50%) rotate(-8deg); }
+      75% { transform: translate(-46%, -50%) rotate(8deg); }
+    }
+    .monster-float { animation: floatBounce 2.2s ease-in-out infinite; }
+    .monster-hit { animation: shakeHit 0.35s ease-in-out; }
+    .camera-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%); }
+    .radar-ring { background: radial-gradient(circle, rgba(16,185,129,0.18) 0%, rgba(15,23,42,0.85) 75%); }
+    .screen { display: none; position: fixed; inset: 0; z-index: 10; overflow-y: auto; }
+    .screen.active { display: flex; flex-direction: column; }
+    .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.14); }
+  </style>
+</head>
+<body>
+
+  <!-- LINE / In-App Browser Blocker Banner -->
+  <div id="inAppWarn" class="hidden fixed inset-0 z-50 bg-red-950/95 flex flex-col items-center justify-center p-6 text-center">
+    <div class="text-6xl mb-4">⚠️</div>
+    <h2 class="text-2xl font-bold text-white mb-2">กรุณาเปิดใน Safari หรือ Chrome</h2>
+    <p class="text-red-200 mb-6 max-w-sm">เบราว์เซอร์ในแอป (LINE / Facebook / IG) มักบล็อกกล้องและเซ็นเซอร์หมุนหน้าจอครับ</p>
+    <div class="bg-white/10 rounded-xl p-4 text-sm text-left mb-6 max-w-xs">
+      1. แตะปุ่ม <b>จุด 3 จุด (⋮)</b> มุมขวาบน/ล่าง<br/>
+      2. เลือก <b>"เปิดในเบราว์เซอร์เริ่มต้น / Safari / Chrome"</b>
+    </div>
+    <button onclick="document.getElementById('inAppWarn').classList.add('hidden')" class="px-5 py-2.5 bg-white/20 rounded-xl text-sm">ปิดคำเตือนและลองใช้งานต่อ</button>
+  </div>
+
+  <!-- 1. LANDING SCREEN -->
+  <section id="screenLanding" class="screen active items-center justify-center p-5 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950">
+    <div class="max-w-md w-full glass rounded-3xl p-6 text-center shadow-2xl">
+      <div id="landingHeroSvg" class="w-28 h-28 mx-auto mb-2"></div>
+      <h1 class="text-3xl font-bold bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 bg-clip-text text-transparent">AR Monster Hunt</h1>
+      <p class="text-slate-300 text-sm mb-6">เกมล่ามอนสเตอร์ 360° สเกล 10–300 คน</p>
+
+      <div class="space-y-3">
+        <button onclick="goScreen('screenPlayerJoin')" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-lg shadow-lg active:scale-95 transition">
+          📱 นักเรียนเข้าห้องเล่นเกม
+        </button>
+        <button onclick="goScreen('screenHost')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 font-semibold shadow-lg active:scale-95 transition">
+          🧑‍🏫 คุณครูสร้างห้อง & จัดการโจทย์
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-6">จัดทำโดย คุณครูพี่น้องหนึ่ง สอนคณิต ฟิสิกส์</p>
+    </div>
+  </section>
+
+  <!-- 2. HOST / TEACHER CONTROL PANEL -->
+  <section id="screenHost" class="screen p-4 md:p-6 bg-slate-950">
+    <div class="max-w-5xl w-full mx-auto space-y-4 pb-16">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-amber-300">แผงควบคุมคุณครู (Host Mode)</h2>
+          <p class="text-xs text-slate-400">ฉายหน้านี้ขึ้นโปรเจกเตอร์หน้าห้อง • รองรับ 10–300 คน</p>
+        </div>
+        <button onclick="goScreen('screenLanding')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">← กลับหน้าแรก</button>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        <!-- Room Code & Phase Controls -->
+        <div class="glass rounded-2xl p-5 space-y-4 md:col-span-1">
+          <div class="text-center bg-slate-900/90 rounded-2xl p-4 border border-amber-400/30">
+            <div class="text-xs text-slate-400">รหัสเข้าห้อง (Room Code)</div>
+            <div id="hostRoomCode" class="text-5xl font-bold tracking-widest text-amber-300 my-1">4829</div>
+            <button onclick="regenRoomCode()" class="text-xs text-sky-400 underline">สุ่มรหัสใหม่</button>
+            <div id="hostQrBox" class="mt-3 flex flex-col items-center">
+              <img id="hostQrImg" class="w-32 h-32 rounded-lg bg-white p-1" alt="QR Code" />
+              <span class="text-[11px] text-slate-400 mt-1">สแกนด้วยกล้องปกติ (ไม่ใช่ LINE)</span>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-sm">
+            <label class="block text-slate-300 text-xs">Firebase Realtime DB URL (เว้นว่าง = โหมดทดสอบในเครื่อง)</label>
+            <input id="firebaseUrlInput" type="text" placeholder="https://your-db.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <button onclick="saveFirebaseUrl()" class="w-full py-2 rounded-xl bg-sky-600/80 hover:bg-sky-600 text-xs font-semibold">เชื่อมต่อ Firebase</button>
+            <div id="fbStatus" class="text-[11px] text-amber-300">สถานะ: โหมดทดสอบออฟไลน์ (พร้อมเล่นเดี่ยว/ทดลอง)</div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <div class="text-xs text-slate-300 font-semibold">ควบคุมเฟสเกมสด:</div>
+            <button onclick="hostSetPhase('FARM')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">1. เริ่มเฟสฟาร์ม (เก็บ Energy)</button>
+            <button onclick="hostSetPhase('CONTEST')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">2. ปล่อยสัตว์แรร์ (เฟสแย่งชิง)</button>
+            <button onclick="hostSetPhase('BOSS')" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold text-sm">3. ปล่อยบอสใหญ่กลางห้อง!</button>
+            <button onclick="hostSetPhase('END')" class="w-full py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs">จบเกม & สรุปคะแนน</button>
+          </div>
+        </div>
+
+        <!-- Global Live Monitor + Monster Picker + Question Importer -->
+        <div class="space-y-4 md:col-span-2">
+          <!-- Boss HP Monitor -->
+          <div class="glass rounded-2xl p-4">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-sm">สถานะห้อง: <span id="hostPhaseLabel" class="text-emerald-400">รอเริ่มเกม</span></span>
+              <span class="text-xs text-slate-300">ผู้เล่นในห้อง: <b id="hostPlayerCount">1</b> คน | บอส HP: <b id="hostBossHpText">1000/1000</b></span>
+            </div>
+            <div class="w-full h-5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="hostBossHpBar" class="h-full bg-gradient-to-r from-rose-500 via-orange-400 to-amber-300 transition-all duration-300" style="width:100%"></div>
+            </div>
+          </div>
+
+          <!-- Character / Doll Pack -->
+          <div class="glass rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h3 class="font-bold text-sm text-pink-300">ชุดตัวการ์ตูน / ตุ๊กตา (เลือกใช้หรืออัปโหลดรูปพื้นหลังใส)</h3>
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-pink-600/80 hover:bg-pink-600 text-xs font-semibold">
+                + เพิ่มรูป PNG/WebP
+                <input type="file" accept="image/png,image/webp,image/gif" class="hidden" onchange="uploadCustomMonster(event)" />
+              </label>
+            </div>
+            <div id="hostMonsterGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          </div>
+
+          <!-- Multi-Subject Question Importer -->
+          <div class="glass rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h3 class="font-bold text-sm text-sky-300">คลังโจทย์กลาง (<span id="qCountLabel">0</span> ข้อ) — นำเข้าได้ทุกวิชา</h3>
+              <select id="subjectFilter" onchange="renderQuestionPreview()" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs">
+                <option value="ALL">ทุกวิชา</option>
+                <option value="คณิต">คณิต</option>
+                <option value="ฟิสิกส์">ฟิสิกส์</option>
+                <option value="อังกฤษ">อังกฤษ</option>
+                <option value="วิทย์">วิทย์</option>
+                <option value="ทั่วไป">ทั่วไป</option>
+              </select>
+            </div>
+            <p class="text-[11px] text-slate-400">ก๊อปปี้จาก Excel/Google Sheets มาวางได้เลย รูปแบบ: <code>วิชา | โจทย์ | ก | ข | ค | ง | เฉลย(A/B/C/D) | ความยาก(1-3)</code> (คั่นด้วย Tab หรือ |)</p>
+            <textarea id="bulkQuestionInput" rows="3" placeholder="คณิต	2x + 4 = 10 ค่า x คือ?	1	2	3	4	C	1" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+            <div class="flex gap-2">
+              <button onclick="parseAndPreviewQuestions()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold">ตรวจสอบก่อนนำเข้า</button>
+              <button onclick="commitImportedQuestions()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">ยืนยันเพิ่มลงคลัง</button>
+              <button onclick="clearCustomQuestions()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-900/60 text-xs ml-auto">ล้างโจทย์</button>
+            </div>
+            <div id="qPreviewBox" class="max-h-36 overflow-y-auto text-[11px] bg-slate-900/70 rounded-xl p-2 border border-slate-800 space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PLAYER JOIN SCREEN -->
+  <section id="screenPlayerJoin" class="screen items-center justify-center p-5 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900">
+    <div class="max-w-md w-full glass rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-emerald-300">เข้าร่วมเกม AR</h2>
+        <button onclick="goScreen('screenLanding')" class="text-xs text-slate-400">← กลับ</button>
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-300">รหัสเข้าห้อง (4 หลัก)</label>
+        <input id="joinRoomCode" type="text" maxlength="6" value="4829" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-2xl font-bold tracking-widest text-amber-300" />
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-300">โหมดผู้เล่น</label>
+        <div class="grid grid-cols-2 gap-2 mt-1">
+          <button id="btnModeSolo" onclick="selectTeamMode(1)" class="py-2.5 rounded-xl bg-emerald-600 font-bold text-sm border border-emerald-300">เล่นเดี่ยว (1 คน)</button>
+          <button id="btnModeTeam" onclick="selectTeamMode(2)" class="py-2.5 rounded-xl bg-slate-800 font-semibold text-sm border border-slate-700">เล่นเป็นทีม (2–10 คน)</button>
+        </div>
+        <div id="teamSizeBox" class="hidden mt-2 flex items-center justify-between bg-slate-900/80 px-3 py-2 rounded-xl text-xs">
+          <span>จำนวนสมาชิกในทีม:</span>
+          <input id="teamSizeInput" type="number" min="2" max="10" value="4" class="w-16 px-2 py-1 rounded bg-slate-800 text-center font-bold text-amber-300" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-300">ชื่อเล่น หรือ ชื่อทีม</label>
+        <input id="playerNameInput" type="text" placeholder="เช่น น้องภูมิ / ทีมสายฟ้า" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300 space-y-1">
+        <div class="font-semibold text-amber-300">ทดสอบสิทธิ์ก่อนเริ่ม:</div>
+        <p>• แตะปุ่มด้านล่างเพื่อเปิดกล้องหลัง & เซ็นเซอร์หมุน</p>
+        <p>• หากมือถือไม่มี Gyroscope สามารถ <b>ใช้นิ้วลากหน้าจอแทนได้ทันที</b></p>
+      </div>
+
+      <button onclick="startPlayerGame(true)" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-bold text-lg shadow-lg active:scale-95 transition">
+        📷 เปิดกล้อง & ลุยเลย!
+      </button>
+      <button onclick="startPlayerGame(false)" class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">
+        เล่นแบบไม่เปิดกล้อง (โหมดจำลอง + ลากนิ้ว)
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. PLAYER AR GAMEPLAY SCREEN -->
+  <section id="screenPlay" class="screen">
+    <!-- Camera Video Background -->
+    <video id="cameraVideo" class="camera-bg" autoplay playsinline muted></video>
+    <!-- Fallback Touch Drag Surface -->
+    <div id="touchLayer" class="fixed inset-0 z-10"></div>
+
+    <!-- Top HUD -->
+    <div class="fixed top-0 left-0 right-0 z-20 p-3 flex items-center justify-between gap-2">
+      <div class="glass px-3 py-1.5 rounded-2xl text-xs space-y-0.5">
+        <div class="font-bold text-amber-300" id="hudPlayerName">ผู้เล่น</div>
+        <div class="flex gap-2.5">
+          <span>แต้ม: <b id="hudScore" class="text-white">0</b></span>
+          <span>จับได้: <b id="hudCaught" class="text-emerald-300">0</b></span>
+          <span>⚡ <b id="hudEnergy" class="text-yellow-300">0</b>/10</span>
+        </div>
+      </div>
+      <div class="glass px-3 py-1.5 rounded-2xl text-center">
+        <div id="hudPhaseBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200">เฟส 1: ฟาร์ม</div>
+        <div id="hudSensorHint" class="text-[10px] text-slate-300 mt-0.5">ลากนิ้ว/หมุนตัวหา</div>
+      </div>
+    </div>
+
+    <!-- Boss HP Overlay (Only in BOSS phase) -->
+    <div id="playerBossBarWrap" class="hidden fixed top-16 left-3 right-3 z-20 glass rounded-2xl p-2.5">
+      <div class="flex justify-between text-xs font-bold mb-1">
+        <span class="text-rose-300">🦍 บอสใหญ่กลางห้อง!</span>
+        <span id="playerBossHpText">1000 / 1000</span>
+      </div>
+      <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden">
+        <div id="playerBossHpBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-300 transition-all" style="width:100%"></div>
+      </div>
+    </div>
+
+    <!-- Center Crosshair -->
+    <div class="fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
+      <div class="w-16 h-16 rounded-full border-2 border-white/40 flex items-center justify-center">
+        <div class="w-1.5 h-1.5 rounded-full bg-amber-300"></div>
+      </div>
+    </div>
+
+    <!-- Active Monster Target (Projected in 360° Sphere) -->
+    <div id="activeMonsterEl" class="hidden fixed z-20 cursor-pointer flex flex-col items-center monster-float" style="left:50%; top:46%;" onclick="openQuizGate()">
+      <div id="activeMonsterVisual" class="w-36 h-36 drop-shadow-[0_12px_24px_rgba(0,0,0,0.65)]"></div>
+      <div id="activeMonsterName" class="px-3 py-1 -mt-2 rounded-full bg-slate-900/90 border border-amber-300/60 text-xs font-bold text-amber-200 shadow-lg">น้องวรนุช</div>
+      <button class="mt-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-bold text-xs shadow-lg animate-pulse">
+        แตะตอบโจทย์เพื่อจับ!
+      </button>
+    </div>
+
+    <!-- Bottom Left Controls (Quick Powerups / Switch Phase Demo) -->
+    <div class="fixed bottom-4 left-3 z-20 flex flex-col gap-2">
+      <button onclick="openEndCard()" class="glass px-3 py-1.5 rounded-xl text-[11px] text-slate-300">จบเกม / ดูการ์ดคะแนน</button>
+      <div class="flex gap-1.5">
+        <button onclick="switchDemoPhase('FARM')" class="px-2 py-1 rounded-lg bg-emerald-700/80 text-[10px]">ฟาร์ม</button>
+        <button onclick="switchDemoPhase('CONTEST')" class="px-2 py-1 rounded-lg bg-amber-600/80 text-[10px]">แย่งชิง</button>
+        <button onclick="switchDemoPhase('BOSS')" class="px-2 py-1 rounded-lg bg-rose-700/80 text-[10px]">ตีบอส</button>
+      </div>
+    </div>
+
+    <!-- Bottom Right Spherical Radar -->
+    <div class="fixed bottom-4 right-3 z-20 flex flex-col items-center">
+      <div id="radarDirectionText" class="text-[11px] font-bold text-amber-300 mb-1 drop-shadow">หมุนหาจุดกะพริบ</div>
+      <div class="relative w-24 h-24 rounded-full border-2 border-emerald-400/70 radar-ring overflow-hidden shadow-xl">
+        <div class="absolute inset-3 rounded-full border border-emerald-400/30"></div>
+        <div class="absolute top-1/2 left-0 right-0 h-px bg-emerald-400/30"></div>
+        <div class="absolute left-1/2 top-0 bottom-0 w-px bg-emerald-400/30"></div>
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white"></div>
+        <div id="radarDot" class="absolute w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] -translate-x-1/2 -translate-y-1/2 transition-all duration-75" style="left:50%; top:20%;"></div>
+      </div>
+    </div>
+
+    <!-- Quiz Modal (Skill Gate) -->
+    <div id="quizModal" class="hidden fixed inset-0 z-30 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="max-w-sm w-full glass rounded-3xl p-5 space-y-4 shadow-2xl border border-amber-400/30">
+        <div class="flex justify-between items-center text-xs">
+          <span id="quizSubjectTag" class="px-2.5 py-0.5 rounded-full bg-sky-500/30 text-sky-200 font-bold">คณิต</span>
+          <span class="text-amber-300 font-bold">⚡ <span id="quizEnergyLabel">0</span> Energy</span>
+        </div>
+        <h3 id="quizQuestionText" class="text-lg font-bold leading-snug text-white">โจทย์</h3>
+        <div id="quizChoices" class="grid grid-cols-1 gap-2"></div>
+        <div class="flex gap-2 pt-2 border-t border-slate-800">
+          <button id="btnUse5050" onclick="usePower5050()" class="flex-1 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold">ตัดช้อยส์ 50:50 (1⚡)</button>
+          <button id="btnUseDouble" onclick="usePowerDouble()" class="flex-1 py-2 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-bold">อัดพลัง 2x (2⚡)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Catch / Ball Swipe Modal -->
+    <div id="catchModal" class="hidden fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm flex flex-col items-center justify-between py-12 px-6">
+      <div class="text-center">
+        <div class="text-sm font-bold text-emerald-300">ตอบถูก! โล่แตกแล้ว 🎉</div>
+        <div id="catchTargetName" class="text-xl font-bold text-white mt-1">ปัดลูกบอลขึ้นเพื่อจับ!</div>
+      </div>
+      <div id="catchMonsterVisual" class="w-44 h-44 monster-float"></div>
+      <div class="flex flex-col items-center gap-3">
+        <div id="pokeballBtn" onclick="executeCatch()" class="w-20 h-20 rounded-full bg-gradient-to-b from-rose-500 via-white to-white border-4 border-slate-900 shadow-[0_0_25px_rgba(251,191,36,0.8)] flex items-center justify-center cursor-pointer active:scale-90 transition">
+          <div class="w-6 h-6 rounded-full bg-white border-4 border-slate-900"></div>
+        </div>
+        <span class="text-xs text-amber-200 animate-bounce">▲ แตะหรือปัดลูกบอลขึ้นเพื่อจับ! ▲</span>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastMsg" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 px-6 py-3 rounded-2xl bg-slate-900/95 border border-amber-300 text-amber-200 font-bold text-base shadow-2xl text-center"></div>
+
+    <!-- End Card -->
+    <div id="endModal" class="hidden fixed inset-0 z-40 bg-slate-950/95 flex items-center justify-center p-5">
+      <div class="max-w-sm w-full glass rounded-3xl p-6 text-center space-y-4 border-2 border-amber-400/50">
+        <div class="text-4xl">🏆</div>
+        <h2 class="text-2xl font-bold text-amber-300">สรุปผลงาน</h2>
+        <div id="endPlayerName" class="text-lg font-bold text-white"></div>
+        <div class="grid grid-cols-2 gap-2 text-sm bg-slate-900/80 p-3 rounded-2xl">
+          <div><div class="text-slate-400 text-xs">คะแนนรวม</div><div id="endScore" class="text-xl font-bold text-emerald-300">0</div></div>
+          <div><div class="text-slate-400 text-xs">จับสำเร็จ</div><div id="endCaught" class="text-xl font-bold text-sky-300">0</div></div>
+          <div><div class="text-slate-400 text-xs">⚡ Energy ที่เหลือ</div><div id="endEnergy" class="text-lg font-bold text-amber-300">0</div></div>
+          <div><div class="text-slate-400 text-xs">รหัสยืนยัน</div><div id="endChecksum" class="text-sm font-mono font-bold text-pink-300 mt-1">----</div></div>
+        </div>
+        <button onclick="document.getElementById('endModal').classList.add('hidden')" class="w-full py-3 rounded-xl bg-emerald-600 font-bold">เล่นต่อ</button>
+        <button onclick="resetAndHome()" class="w-full py-2 rounded-xl bg-slate-800 text-xs text-slate-300">กลับหน้าแรก</button>
+      </div>
+    </div>
+  </section>
+
+<script>
+  // --- 1. IN-APP BROWSER CHECK (LINE / FB / IG) ---
+  if (/Line\/|FBAV\/|FBAN\/|Instagram/i.test(navigator.userAgent)) {
+    document.getElementById('inAppWarn').classList.remove('hidden');
+  }
+
+  // --- 2. CUTE SVG DOLL / MONSTER LIBRARY (Plus Custom PNG/WebP Upload Support) ---
+  const makeSvgMonster = (bg, ear, belly, labelEmoji) => `
+    <svg viewBox="0 0 120 120" class="w-full h-full">
+      <ellipse cx="32" cy="28" rx="14" ry="18" fill="${ear}" stroke="#1e293b" stroke-width="3"/>
+      <ellipse cx="88" cy="28" rx="14" ry="18" fill="${ear}" stroke="#1e293b" stroke-width="3"/>
+      <rect x="20" y="28" width="80" height="76" rx="38" fill="${bg}" stroke="#1e293b" stroke-width="3.5"/>
+      <ellipse cx="60" cy="78" rx="24" ry="18" fill="${belly}" opacity="0.9"/>
+      <circle cx="44" cy="54" r="6" fill="#0f172a"/><circle cx="42" cy="52" r="2" fill="#fff"/>
+      <circle cx="76" cy="54" r="6" fill="#0f172a"/><circle cx="74" cy="52" r="2" fill="#fff"/>
+      <ellipse cx="34" cy="64" rx="6" ry="3.5" fill="#fb7185" opacity="0.6"/>
+      <ellipse cx="86" cy="64" rx="6" ry="3.5" fill="#fb7185" opacity="0.6"/>
+      <path d="M52 63 Q60 70 68 63" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+      <text x="60" y="85" font-size="18" text-anchor="middle">${labelEmoji}</text>
+    </svg>`;
+
+  const DEFAULT_MONSTERS = [
+    { id: 'm1', name: 'น้องวรนุช', tier: 'CONTEST', pts: 300, svg: makeSvgMonster('#34d399', '#059669', '#a7f3d0', '🦎') },
+    { id: 'm2', name: 'หมูเด้งจิ๋ว', tier: 'CONTEST', pts: 300, svg: makeSvgMonster('#f472b6', '#db2777', '#fbcfe8', '🦛') },
+    { id: 'm3', name: 'แรดสายพุ่ง', tier: 'FARM', pts: 100, svg: makeSvgMonster('#94a3b8', '#475569', '#e2e8f0', '🦏') },
+    { id: 'm4', name: 'กบเด้งดึ๋ง', tier: 'FARM', pts: 100, svg: makeSvgMonster('#a3e635', '#65a30d', '#ecfccb', '🐸') },
+    { id: 'm5', name: 'มังกรตุ๊กตา', tier: 'BOSS', pts: 500, svg: makeSvgMonster('#fb923c', '#ea580c', '#fed7aa', '🐉') },
+    { id: 'm6', name: 'เป็ดงง', tier: 'FARM', pts: 100, svg: makeSvgMonster('#facc15', '#ca8a04', '#fef9c3', '🦆') },
+  ];
+
+  // --- 3. DEFAULT MULTI-SUBJECT QUESTIONS ---
+  const DEFAULT_QUESTIONS = [
+    { subject: 'คณิต', q: 'ถ้า 2x + 6 = 16 ค่าของ x เท่ากับเท่าใด?', choices: ['3', '4', '5', '6'], ans: 2, diff: 1 },
+    { subject: 'คณิต', q: 'ผลบวกมุมภายในรูปสามเหลี่ยมเท่ากับกี่องศา?', choices: ['90°', '180°', '270°', '360°'], ans: 1, diff: 1 },
+    { subject: 'ฟิสิกส์', q: 'หน่วยของแรงในระบบ SI คืออะไร?', choices: ['จูล (J)', 'วัตต์ (W)', 'นิวตัน (N)', 'ปาสคาล (Pa)'], ans: 2, diff: 1 },
+    { subject: 'ฟิสิกส์', q: 'วัตถุมวล 2 kg ถูกเร่งด้วยความเร่ง 5 m/s² ต้องใช้แรงกี่นิวตัน?', choices: ['7 N', '10 N', '12 N', '15 N'], ans: 1, diff: 2 },
+    { subject: 'วิทย์', q: 'ออร์แกเนลล์ใดทำหน้าที่สร้างพลังงาน (ATP) ให้เซลล์?', choices: ['ไมโทคอนเดรีย', 'ไรโบโซม', 'แวคิวโอล', 'ผนังเซลล์'], ans: 0, diff: 1 },
+    { subject: 'อังกฤษ', q: 'คำว่า "Enormous" มีความหมายใกล้เคียงกับคำใดมากที่สุด?', choices: ['Tiny', 'Huge', 'Fast', 'Cold'], ans: 1, diff: 1 },
+  ];
+
+  let state = {
+    roomCode: '4829',
+    firebaseUrl: '',
+    phase: 'FARM', // FARM | CONTEST | BOSS | END
+    bossHp: 1000,
+    bossMaxHp: 1000,
+    monsters: JSON.parse(localStorage.getItem('armh_monsters') || 'null') || DEFAULT_MONSTERS,
+    questions: JSON.parse(localStorage.getItem('armh_questions') || 'null') || DEFAULT_QUESTIONS,
+    pendingQuestions: [],
+    player: JSON.parse(localStorage.getItem('armh_player') || 'null') || { name: 'ผู้เล่น', score: 0, caught: 0, energy: 0, teamSize: 1 },
+    yaw: 0, pitch: 0,
+    targetYaw: 35, targetPitch: 10,
+    currentMonster: null,
+    currentQ: null,
+    powerMultiplier: 1,
+    cooldownUntil: 0,
+  };
+
+  document.getElementById('landingHeroSvg').innerHTML = DEFAULT_MONSTERS[1].svg;
+
+  function goScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'screenHost') initHostView();
+  }
+
+  // --- 4. HOST MODE LOGIC ---
+  function initHostView() {
+    document.getElementById('hostRoomCode').textContent = state.roomCode;
+    const url = encodeURIComponent(window.location.href.split('#')[0]);
+    document.getElementById('hostQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${url}`;
+    renderHostMonsters();
+    renderQuestionPreview();
+  }
+
+  function regenRoomCode() {
+    state.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+    document.getElementById('hostRoomCode').textContent = state.roomCode;
+    document.getElementById('joinRoomCode').value = state.roomCode;
+  }
+
+  function saveFirebaseUrl() {
+    const val = document.getElementById('firebaseUrlInput').value.trim().replace(/\/$/, '');
+    state.firebaseUrl = val;
+    document.getElementById('fbStatus').textContent = val ? `เชื่อมต่อ URL แล้ว (พร้อมซิงค์ REST)` : 'สถานะ: โหมดทดสอบออฟไลน์';
+    if (val) pushRoomStateToFirebase();
+  }
+
+  async function pushRoomStateToFirebase() {
+    if (!state.firebaseUrl) return;
+    try {
+      await fetch(`${state.firebaseUrl}/rooms/${state.roomCode}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phase: state.phase, bossHp: state.bossHp, updatedAt: Date.now() })
+      });
+    } catch (e) { console.warn('FB sync skip:', e); }
+  }
+
+  function hostSetPhase(p) {
+    state.phase = p;
+    if (p === 'BOSS') state.bossHp = state.bossMaxHp;
+    const labels = { FARM: 'เฟส 1: ฟาร์มพลังงาน', CONTEST: 'เฟส 2.1: แย่งชิงสัตว์แรร์', BOSS: 'เฟส 2.2: ตีบอสใหญ่!', END: 'จบเกม' };
+    document.getElementById('hostPhaseLabel').textContent = labels[p];
+    pushRoomStateToFirebase();
+    showToast(`เปลี่ยนเป็น: ${labels[p]}`);
+  }
+
+  function renderHostMonsters() {
+    const grid = document.getElementById('hostMonsterGrid');
+    grid.innerHTML = state.monsters.map(m => `
+      <div class="bg-slate-900 rounded-xl p-2 text-center border border-slate-800">
+        <div class="w-12 h-12 mx-auto">${m.img ? `<img src="${m.img}" class="w-full h-full object-contain"/>` : m.svg}</div>
+        <div class="text-[11px] font-bold truncate mt-1">${m.name}</div>
+        <div class="text-[9px] text-amber-300">${m.tier} (+${m.pts})</div>
+      </div>`).join('');
+  }
+
+  function uploadCustomMonster(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const name = prompt('ตั้งชื่อตัวการ์ตูน/ตุ๊กตาตัวนี้:', file.name.replace(/\.[^/.]+$/, '')) || 'ตัวแรร์';
+      state.monsters.unshift({ id: 'c_' + Date.now(), name, tier: 'CONTEST', pts: 300, img: e.target.result });
+      try { localStorage.setItem('armh_monsters', JSON.stringify(state.monsters)); } catch {}
+      renderHostMonsters();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function parseAndPreviewQuestions() {
+    const raw = document.getElementById('bulkQuestionInput').value.trim();
+    if (!raw) return;
+    const lines = raw.split(/\r?\n/).filter(l => l.trim());
+    const mapAns = { A:0, B:1, C:2, D:3, ก:0, ข:1, ค:2, ง:3 };
+    state.pendingQuestions = lines.map(line => {
+      const parts = line.includes('\t') ? line.split('\t') : line.split('|');
+      const p = parts.map(x => x.trim());
+      const ansChar = (p[6] || 'A').toUpperCase();
+      return {
+        subject: p[0] || 'ทั่วไป',
+        q: p[1] || '',
+        choices: [p[2]||'-', p[3]||'-', p[4]||'-', p[5]||'-'],
+        ans: mapAns[ansChar] ?? 0,
+        diff: Number(p[7]) || 1,
+        valid: p.length >= 7 && p[1]
+      };
+    });
+    const box = document.getElementById('qPreviewBox');
+    box.innerHTML = state.pendingQuestions.map((item, i) => `
+      <div class="p-1.5 rounded ${item.valid ? 'bg-emerald-950/60 text-emerald-200' : 'bg-red-950/70 text-red-200'}">
+        #${i+1} [${item.subject}] ${item.q} (เฉลย: ${item.choices[item.ans] || '?'})
+      </div>`).join('');
+  }
+
+  function commitImportedQuestions() {
+    const validOnes = state.pendingQuestions.filter(x => x.valid).map(({valid, ...rest}) => rest);
+    if (!validOnes.length) return showToast('กด "ตรวจสอบก่อนนำเข้า" ก่อนนะครับ');
+    state.questions.push(...validOnes);
+    localStorage.setItem('armh_questions', JSON.stringify(state.questions));
+    state.pendingQuestions = [];
+    document.getElementById('bulkQuestionInput').value = '';
+    renderQuestionPreview();
+    showToast(`เพิ่มโจทย์ ${validOnes.length} ข้อสำเร็จ!`);
+  }
+
+  function clearCustomQuestions() {
+    if (!confirm('ล้างโจทย์กลับเป็นค่าเริ่มต้น?')) return;
+    state.questions = [...DEFAULT_QUESTIONS];
+    localStorage.removeItem('armh_questions');
+    renderQuestionPreview();
+  }
+
+  function renderQuestionPreview() {
+    const filter = document.getElementById('subjectFilter').value;
+    const list = filter === 'ALL' ? state.questions : state.questions.filter(q => q.subject === filter);
+    document.getElementById('qCountLabel').textContent = state.questions.length;
+    document.getElementById('qPreviewBox').innerHTML = list.map((item, i) => `
+      <div class="flex justify-between p-1.5 rounded bg-slate-800/60">
+        <span class="truncate pr-2">${i+1}. [${item.subject}] ${item.q}</span>
+        <span class="text-amber-300 shrink-0">ยาก ${item.diff}</span>
+      </div>`).join('');
+  }
+
+  // --- 5. PLAYER JOIN & CAMERA / GYRO (WITH TOUCH FALLBACK) ---
+  function selectTeamMode(n) {
+    state.player.teamSize = n;
+    document.getElementById('teamSizeBox').classList.toggle('hidden', n === 1);
+    document.getElementById('btnModeSolo').className = n === 1 ? 'py-2.5 rounded-xl bg-emerald-600 font-bold text-sm border border-emerald-300' : 'py-2.5 rounded-xl bg-slate-800 font-semibold text-sm border border-slate-700';
+    document.getElementById('btnModeTeam').className = n > 1 ? 'py-2.5 rounded-xl bg-emerald-600 font-bold text-sm border border-emerald-300' : 'py-2.5 rounded-xl bg-slate-800 font-semibold text-sm border border-slate-700';
+  }
+
+  async function startPlayerGame(useCam) {
+    state.roomCode = document.getElementById('joinRoomCode').value.trim() || '4829';
+    state.player.name = document.getElementById('playerNameInput').value.trim() || 'ผู้เล่น';
+    if (state.player.teamSize > 1) state.player.teamSize = Number(document.getElementById('teamSizeInput').value) || 2;
+    savePlayerLocal();
+    updateHud();
+    goScreen('screenPlay');
+
+    if (useCam && navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        document.getElementById('cameraVideo').srcObject = stream;
+      } catch (e) {
+        document.getElementById('hudSensorHint').textContent = 'กล้องไม่ติด • โหมดลากนิ้ว';
+      }
+    }
+
+    // Request iOS Gyroscope permission
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res === 'granted') bindGyro();
+      } catch {}
+    } else if ('DeviceOrientationEvent' in window) {
+      bindGyro();
+    }
+
+    bindTouchFallback();
+    spawnNextMonster();
+    switchDemoPhase(state.phase);
+    requestAnimationFrame(radarLoop);
+  }
+
+  function bindGyro() {
+    window.addEventListener('deviceorientation', e => {
+      if (e.alpha === null || e.beta === null) return;
+      state.yaw = e.alpha;
+      state.pitch = Math.max(-20, Math.min(45, (e.beta - 75))); // Clamped sphere belt for safety
+      document.getElementById('hudSensorHint').textContent = 'Gyro 360° พร้อม!';
+    });
+  }
+
+  function bindTouchFallback() {
+    const layer = document.getElementById('touchLayer');
+    let lastX = 0, lastY = 0, dragging = false;
+    layer.addEventListener('touchstart', e => { dragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; }, { passive: true });
+    layer.addEventListener('touchmove', e => {
+      if (!dragging) return;
+      const dx = e.touches[0].clientX - lastX;
+      const dy = e.touches[0].clientY - lastY;
+      state.yaw = (state.yaw - dx * 0.45 + 360) % 360;
+      state.pitch = Math.max(-20, Math.min(45, state.pitch + dy * 0.25));
+      lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    }, { passive: true });
+    layer.addEventListener('touchend', () => { dragging = false; });
+    layer.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      state.yaw = (state.yaw - (e.clientX - lastX) * 0.45 + 360) % 360;
+      state.pitch = Math.max(-20, Math.min(45, state.pitch + (e.clientY - lastY) * 0.25));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+  }
+
+  function spawnNextMonster() {
+    const pool = state.phase === 'BOSS' ? state.monsters.filter(m => m.tier === 'BOSS') :
+                 state.phase === 'CONTEST' ? state.monsters.filter(m => m.tier === 'CONTEST') :
+                 state.monsters;
+    const picked = (pool.length ? pool : state.monsters)[Math.floor(Math.random() * (pool.length || state.monsters.length))];
+    state.currentMonster = picked;
+    state.targetYaw = (state.yaw + (Math.random() > 0.5 ? 1 : -1) * (40 + Math.random() * 80) + 360) % 360;
+    state.targetPitch = -10 + Math.random() * 35;
+
+    const vis = picked.img ? `<img src="${picked.img}" class="w-full h-full object-contain"/>` : picked.svg;
+    document.getElementById('activeMonsterVisual').innerHTML = vis;
+    document.getElementById('activeMonsterName').textContent = picked.name;
+    document.getElementById('catchMonsterVisual').innerHTML = vis;
+    document.getElementById('catchTargetName').textContent = `จับ ${picked.name}!`;
+  }
+
+  function radarLoop() {
+    const diffYaw = ((state.targetYaw - state.yaw + 540) % 360) - 180;
+    const diffPitch = state.targetPitch - state.pitch;
+    const dist = Math.hypot(diffYaw, diffPitch);
+
+    // Update Radar Dot
+    const rx = 50 + Math.max(-38, Math.min(38, diffYaw * 0.5));
+    const ry = 50 + Math.max(-38, Math.min(38, -diffPitch * 1.2));
+    const dot = document.getElementById('radarDot');
+    dot.style.left = `${rx}%`;
+    dot.style.top = `${ry}%`;
+    dot.style.background = dist < 22 ? '#f43f5e' : dist < 50 ? '#fbbf24' : '#38bdf8';
+
+    const dirEl = document.getElementById('radarDirectionText');
+    const monEl = document.getElementById('activeMonsterEl');
+    if (dist < 24 && Date.now() > state.cooldownUntil) {
+      dirEl.textContent = 'เจอเป้าหมายแล้ว!';
+      monEl.classList.remove('hidden');
+      monEl.style.left = `${50 + diffYaw * 1.4}%`;
+      monEl.style.top = `${48 - diffPitch * 1.6}%`;
+    } else {
+      monEl.classList.add('hidden');
+      dirEl.textContent = Date.now() <= state.cooldownUntil ? 'รอคูลดาวน์...' : (diffYaw > 12 ? 'หมุนขวา →' : diffYaw < -12 ? '← หมุนซ้าย' : (diffPitch > 8 ? 'เงยขึ้น ↑' : '↓ ก้มลง'));
+    }
+    requestAnimationFrame(radarLoop);
+  }
+
+  // --- 6. QUIZ SKILL GATE & POWERUPS ---
+  function openQuizGate() {
+    if (Date.now() <= state.cooldownUntil) return;
+    state.powerMultiplier = 1;
+    const q = state.questions[Math.floor(Math.random() * state.questions.length)];
+    state.currentQ = q;
+    document.getElementById('quizSubjectTag').textContent = q.subject;
+    document.getElementById('quizQuestionText').textContent = q.q;
+    document.getElementById('quizEnergyLabel').textContent = state.player.energy;
+    document.getElementById('btnUse5050').disabled = state.player.energy < 1;
+    document.getElementById('btnUseDouble').disabled = state.player.energy < 2;
+
+    const wrap = document.getElementById('quizChoices');
+    wrap.innerHTML = q.choices.map((c, idx) => `
+      <button onclick="answerQuiz(${idx})" data-idx="${idx}" class="quiz-choice w-full text-left px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-semibold text-sm transition">
+        ${['ก', 'ข', 'ค', 'ง'][idx]}. ${c}
+      </button>`).join('');
+    document.getElementById('quizModal').classList.remove('hidden');
+  }
+
+  function usePower5050() {
+    if (state.player.energy < 1) return;
+    state.player.energy -= 1;
+    updateHud();
+    document.getElementById('quizEnergyLabel').textContent = state.player.energy;
+    document.getElementById('btnUse5050').disabled = true;
+    let hidden = 0;
+    document.querySelectorAll('.quiz-choice').forEach(btn => {
+      if (Number(btn.dataset.idx) !== state.currentQ.ans && hidden < 2) {
+        btn.style.opacity = '0.2'; btn.disabled = true; hidden++;
+      }
+    });
+  }
+
+  function usePowerDouble() {
+    if (state.player.energy < 2) return;
+    state.player.energy -= 2;
+    state.powerMultiplier = 2;
+    updateHud();
+    document.getElementById('quizEnergyLabel').textContent = state.player.energy;
+    document.getElementById('btnUseDouble').disabled = true;
+    showToast('อัดพลัง 2x เรียบร้อย!');
+  }
+
+  function answerQuiz(idx) {
+    document.getElementById('quizModal').classList.add('hidden');
+    if (idx === state.currentQ.ans) {
+      document.getElementById('catchModal').classList.remove('hidden');
+    } else {
+      state.cooldownUntil = Date.now() + 3000;
+      showToast('ตอบผิด! มอนสเตอร์หนีไปแล้ว (รอ 3 วิ)');
+      spawnNextMonster();
+    }
+  }
+
+  function executeCatch() {
+    document.getElementById('catchModal').classList.add('hidden');
+    const gained = (state.currentMonster?.pts || 100) * state.powerMultiplier;
+    state.player.score += gained;
+    state.player.caught += 1;
+    if (state.phase === 'FARM') state.player.energy = Math.min(10, state.player.energy + 1);
+    if (state.phase === 'BOSS') {
+      state.bossHp = Math.max(0, state.bossHp - gained);
+      document.getElementById('playerBossHpText').textContent = `${state.bossHp} / ${state.bossMaxHp}`;
+      document.getElementById('playerBossHpBar').style.width = `${(state.bossHp / state.bossMaxHp) * 100}%`;
+    }
+    savePlayerLocal();
+    updateHud();
+    showToast(`จับ ${state.currentMonster.name} สำเร็จ! +${gained} แต้ม`);
+    spawnNextMonster();
+  }
+
+  function switchDemoPhase(p) {
+    state.phase = p;
+    const badge = document.getElementById('hudPhaseBadge');
+    badge.textContent = p === 'FARM' ? 'เฟส 1: ฟาร์ม' : p === 'CONTEST' ? 'เฟส 2.1: แย่งชิง' : 'เฟส 2.2: ตีบอส!';
+    document.getElementById('playerBossBarWrap').classList.toggle('hidden', p !== 'BOSS');
+    spawnNextMonster();
+  }
+
+  function updateHud() {
+    document.getElementById('hudPlayerName').textContent = state.player.name;
+    document.getElementById('hudScore').textContent = state.player.score;
+    document.getElementById('hudCaught').textContent = state.player.caught;
+    document.getElementById('hudEnergy').textContent = state.player.energy;
+  }
+
+  function savePlayerLocal() {
+    localStorage.setItem('armh_player', JSON.stringify(state.player));
+  }
+
+  function openEndCard() {
+    document.getElementById('endPlayerName').textContent = state.player.name;
+    document.getElementById('endScore').textContent = state.player.score;
+    document.getElementById('endCaught').textContent = state.player.caught;
+    document.getElementById('endEnergy').textContent = state.player.energy;
+    const code = ((state.player.score * 7 + state.player.caught * 13 + Number(state.roomCode)) % 9999).toString().padStart(4, '0');
+    document.getElementById('endChecksum').textContent = `KN-${code}`;
+    document.getElementById('endModal').classList.remove('hidden');
+  }
+
+  function resetAndHome() {
+    document.getElementById('endModal').classList.add('hidden');
+    state.player = { name: state.player.name, score: 0, caught: 0, energy: 0, teamSize: state.player.teamSize };
+    savePlayerLocal();
+    goScreen('screenLanding');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toastMsg');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 1800);
+  }
+</script>
+</body>
+</html>
