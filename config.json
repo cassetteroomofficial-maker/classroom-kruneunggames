@@ -1,9 +1,0 @@
-{
-  "version": "1.0.1",
-  "packs": {
-    "pack1": "pack1_questions.js"
-  },
-  "updated": "2026-12-30T16:11:17+00:00",
-  "TEACHER_PIN": "1234",
-  "BACKEND_URL": "https://script.google.com/macros/s/AKfycbzKFogiQfwjVYGKe7hndUozBEuOqAQpLPjg7T-xM5JtXq9fDMhO-_Ha60K59P1ravqK/exec"
-}
