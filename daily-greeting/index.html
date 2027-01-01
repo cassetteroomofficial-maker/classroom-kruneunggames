@@ -128,6 +128,13 @@
       line-height: 1.5;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
+    .img-error-box {
+      padding: 20px;
+      color: #991b1b;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-all;
+    }
     .teaser-card {
       background: #ffffff;
       border-radius: 20px;
@@ -180,11 +187,12 @@
       margin-top: 12px;
     }
     .info-footer {
-      font-size: 14px;
+      font-size: 13px;
       color: #92400e;
       text-align: center;
       line-height: 1.6;
       padding-bottom: 12px;
+      word-break: break-all;
     }
     .status-box {
       padding: 36px 16px;
@@ -222,18 +230,12 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbxvXPiWYJdQYMRKxXGDHEXANPgltHnfuCNktlCoZLMVLwNotEwAkiPjDtRLjCVPlyOy/exec";
     const LINE_OA_URL = "";
 
-    const DEMO_TODAY_IMAGE = "https://via.placeholder.com/800x1000/ffedd5/7c2d12?text=Today+Greeting";
-    const DEMO_TOMORROW_IMAGE = "https://via.placeholder.com/800x1000/fef3c7/92400e?text=Tomorrow+Preview";
-
     const alertContainer = document.getElementById("alert-container");
     const contentEl = document.getElementById("content");
     const teaserContainer = document.getElementById("teaser-container");
     const metaFooter = document.getElementById("meta-footer");
 
-    let shareDataCache = {
-      title: "",
-      url: ""
-    };
+    let shareDataCache = { title: "", url: "" };
 
     const params = new URLSearchParams(window.location.search);
     const customerId = params.get("id");
@@ -248,7 +250,10 @@
         return;
       }
 
-      fetch(API_URL + "?id=" + encodeURIComponent(customerId))
+      // เติม timestamp กันเบราว์เซอร์จำค่าแคชเก่า
+      const requestUrl = API_URL + "?id=" + encodeURIComponent(customerId) + "&t=" + Date.now();
+
+      fetch(requestUrl)
         .then(function(res) {
           return res.json();
         })
@@ -258,6 +263,7 @@
               '<div class="status-box">' +
               '<h2>ไม่พบข้อมูลสมาชิก</h2>' +
               '<p>รหัส <b>' + sanitize(customerId) + '</b> ยังไม่อยู่ในระบบครับ</p>' +
+              '<p style="font-size:13px;margin-top:8px;">สาเหตุ: ' + sanitize(data.error || "-") + '</p>' +
               '</div>';
             return;
           }
@@ -265,10 +271,11 @@
           const rawDays = data.remaining_days;
           const days = Number(rawDays);
           const hasDays = rawDays !== "" && rawDays !== null && !isNaN(days);
-          const requiredImg = data.image_url || DEMO_TODAY_IMAGE;
-          const tomorrowImg = data.next_image_url || DEMO_TOMORROW_IMAGE;
+          const requiredImg = data.image_url || "";
+          const tomorrowImg = data.next_image_url || "";
           const shopName = data.image_text || "สมาชิกสวัสดีประจำวัน";
           const endDateText = data.end_date || "-";
+          const todayFileName = data.today_file || "ไม่พบชื่อไฟล์จากระบบ";
 
           shareDataCache.title = shopName;
           shareDataCache.url = window.location.href;
@@ -276,6 +283,10 @@
           const contactBtnHtml = LINE_OA_URL
             ? '<a class="btn btn-contact" href="' + LINE_OA_URL + '" target="_blank" rel="noopener">💬 ติดต่อต่ออายุทาง LINE</a>'
             : "";
+
+          const imgHtml = requiredImg
+            ? '<img id="main-greeting-img" src="' + requiredImg + '" alt="ภาพสวัสดีประจำวัน" referrerpolicy="no-referrer">'
+            : '<div class="img-error-box">❌ ระบบหลังบ้านส่ง <b>image_url</b> มาเป็นค่าว่าง<br>กรุณาตรวจสอบสิทธิ์โฟลเดอร์ Google Drive หรือชื่อไฟล์ครับ</div>';
 
           if (hasDays && days < 0) {
             alertContainer.innerHTML =
@@ -287,7 +298,7 @@
               '<div class="days-pill urgent">หมดอายุแล้ว</div>' +
               '</div>' +
               '<div class="image-wrap locked">' +
-              '<img src="' + requiredImg + '" alt="ภาพสวัสดีประจำวัน">' +
+              imgHtml +
               '<div class="lock-overlay">' +
               '<div class="lock-icon">🔒</div>' +
               '<div class="lock-title">ภาพวันนี้พร้อมแล้ว!</div>' +
@@ -318,17 +329,32 @@
             '<div class="shop-name">' + sanitize(shopName) + '</div>' +
             '<div class="' + pillClass + '">' + daysText + '</div>' +
             '</div>' +
-            '<div class="image-wrap">' +
-            '<img src="' + requiredImg + '" alt="ภาพสวัสดีประจำวัน">' +
+            '<div class="image-wrap" id="img-container">' +
+            imgHtml +
             '</div>' +
             '<div class="btn-group">' +
             '<button id="share-btn" class="btn btn-share">📤 แชร์รูป</button>' +
-            '<a id="dl-btn" class="btn btn-download" download="greeting.jpg">⬇️ บันทึกรูป</a>' +
+            '<a id="dl-btn" class="btn btn-download" target="_blank" rel="noopener">⬇️ บันทึกรูป</a>' +
             '</div>' +
             contactBtnHtml;
 
+          // ดักจับกรณีลิงก์รูปมีปัญหา (เช่น ลืมเปิดแชร์เป็นสาธารณะใน Google Drive)
+          const mainImg = document.getElementById("main-greeting-img");
+          if (mainImg) {
+            mainImg.addEventListener("error", function() {
+              const container = document.getElementById("img-container");
+              container.innerHTML =
+                '<div class="img-error-box">' +
+                '⚠️ โหลดรูปจาก Google Drive ไม่สำเร็จ<br><br>' +
+                'ไฟล์: <b>' + sanitize(todayFileName) + '</b><br>' +
+                'สาเหตุที่พบบ่อย: โฟลเดอร์/ไฟล์ใน Drive ยังไม่ได้ตั้งค่าแชร์เป็น <b>"ทุกคนที่มีลิงก์ดูได้"</b><br><br>' +
+                '<a href="' + requiredImg + '" target="_blank" style="color:#ea580c;font-weight:bold;">ลองคลิกเปิดลิงก์รูปตรงนี้</a>' +
+                '</div>';
+            });
+          }
+
           const dlBtn = document.getElementById("dl-btn");
-          if (dlBtn) {
+          if (dlBtn && requiredImg) {
             dlBtn.href = requiredImg;
           }
 
@@ -340,23 +366,19 @@
                   title: "สวัสดีประจำวัน - " + shareDataCache.title,
                   text: "ภาพสวัสดีประจำวันจาก " + shareDataCache.title,
                   url: shareDataCache.url
-                }).then(function() {
-                  // แชร์สำเร็จ
-                }).catch(function() {
-                  // ยกเลิกการแชร์
-                });
+                }).catch(function() {});
               } else {
                 alert('กดปุ่ม "บันทึกรูป" แล้วส่งต่อใน LINE ได้เลยครับ');
               }
             });
           }
 
-          if (hasDays && days === 0) {
+          if (hasDays && days === 0 && tomorrowImg) {
             teaserContainer.innerHTML =
               '<div class="teaser-card">' +
               '<div class="teaser-heading">✨ พรีวิวภาพวันพรุ่งนี้</div>' +
               '<div class="image-wrap locked" style="margin-bottom: 0;">' +
-              '<img src="' + tomorrowImg + '" alt="พรีวิวภาพวันพรุ่งนี้">' +
+              '<img src="' + tomorrowImg + '" alt="พรีวิวภาพวันพรุ่งนี้" referrerpolicy="no-referrer">' +
               '<div class="lock-overlay">' +
               '<div class="lock-icon">🔒</div>' +
               '<div class="lock-title">ภาพวันพรุ่งนี้พร้อมแล้ว!</div>' +
@@ -367,7 +389,10 @@
               '</div>';
           }
 
-          metaFooter.innerHTML = "รหัสสมาชิก: " + sanitize(customerId) + " • หมดอายุ: " + sanitize(endDateText);
+          metaFooter.innerHTML =
+            "รหัสสมาชิก: " + sanitize(customerId) +
+            " • หมดอายุ: " + sanitize(endDateText) +
+            "<br>ไฟล์วันนี้: " + sanitize(todayFileName);
         })
         .catch(function() {
           contentEl.innerHTML =
