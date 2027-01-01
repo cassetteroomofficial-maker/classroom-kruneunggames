@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
@@ -333,7 +334,15 @@
           const shareBtn = document.getElementById("share-btn");
           if (shareBtn) {
             shareBtn.addEventListener("click", function() {
-              triggerShare(requiredImg, shopName);
+              if (navigator.share) {
+                navigator.share({
+                  title: "สวัสดีประจำวัน - " + shopName,
+                  text: "ภาพสวัสดีประจำวันจาก " + shopName,
+                  url: window.location.href
+                }).catch(function() {});
+              } else {
+                alert('กดปุ่ม "บันทึกรูป" แล้วส่งต่อใน LINE ได้เลยครับ');
+              }
             });
           }
 
@@ -362,18 +371,6 @@
               <p>กรุณาลองกดรีเฟรชหน้าใหม่อีกครั้งครับ</p>
             </div>`;
         });
-    }
-
-    function triggerShare(url, title) {
-      if (navigator.share) {
-        navigator.share({
-          title: "สวัสดีประจำวัน - " + title,
-          text: "ภาพสวัสดีประจำวันจาก " + title,
-          url: window.location.href
-        }).catch(function() {});
-      } else {
-        alert('กดปุ่ม "บันทึกรูป" แล้วส่งต่อใน LINE ได้เลยครับ');
-      }
     }
 
     function sanitize(str) {
