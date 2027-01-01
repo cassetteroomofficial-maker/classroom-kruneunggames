@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
@@ -229,30 +230,35 @@
     const teaserContainer = document.getElementById("teaser-container");
     const metaFooter = document.getElementById("meta-footer");
 
+    let shareDataCache = {
+      title: "",
+      url: ""
+    };
+
     const params = new URLSearchParams(window.location.search);
     const customerId = params.get("id");
 
     function renderPage() {
       if (!customerId) {
-        contentEl.innerHTML = `
-          <div class="status-box">
-            <h2>ไม่พบรหัสสมาชิก</h2>
-            <p>กรุณาเปิดผ่านลิงก์เฉพาะของท่าน<br>(ตัวอย่าง: ?id=CUS001)</p>
-          </div>`;
+        contentEl.innerHTML =
+          '<div class="status-box">' +
+          '<h2>ไม่พบรหัสสมาชิก</h2>' +
+          '<p>กรุณาเปิดผ่านลิงก์เฉพาะของท่าน<br>(ตัวอย่าง: ?id=CUS001)</p>' +
+          '</div>';
         return;
       }
 
-      fetch(`${API_URL}?id=${encodeURIComponent(customerId)}`)
+      fetch(API_URL + "?id=" + encodeURIComponent(customerId))
         .then(function(res) {
           return res.json();
         })
         .then(function(data) {
           if (!data.ok) {
-            contentEl.innerHTML = `
-              <div class="status-box">
-                <h2>ไม่พบข้อมูลสมาชิก</h2>
-                <p>รหัส <b>${sanitize(customerId)}</b> ยังไม่อยู่ในระบบครับ</p>
-              </div>`;
+            contentEl.innerHTML =
+              '<div class="status-box">' +
+              '<h2>ไม่พบข้อมูลสมาชิก</h2>' +
+              '<p>รหัส <b>' + sanitize(customerId) + '</b> ยังไม่อยู่ในระบบครับ</p>' +
+              '</div>';
             return;
           }
 
@@ -264,66 +270,62 @@
           const shopName = data.image_text || "สมาชิกสวัสดีประจำวัน";
           const endDateText = data.end_date || "-";
 
+          shareDataCache.title = shopName;
+          shareDataCache.url = window.location.href;
+
           const contactBtnHtml = LINE_OA_URL
-            ? `<a class="btn btn-contact" href="${LINE_OA_URL}" target="_blank" rel="noopener">💬 ติดต่อต่ออายุทาง LINE</a>`
+            ? '<a class="btn btn-contact" href="' + LINE_OA_URL + '" target="_blank" rel="noopener">💬 ติดต่อต่ออายุทาง LINE</a>'
             : "";
 
           if (hasDays && days < 0) {
-            alertContainer.innerHTML = `
-              <div class="alert-bar alert-urgent">
-                แพ็กเกจหมดอายุแล้ว (สิ้นสุด ${endDateText})
-              </div>`;
+            alertContainer.innerHTML =
+              '<div class="alert-bar alert-urgent">แพ็กเกจหมดอายุแล้ว (สิ้นสุด ' + sanitize(endDateText) + ')</div>';
 
-            contentEl.innerHTML = `
-              <div class="header-meta">
-                <div class="shop-name">${sanitize(shopName)}</div>
-                <div class="days-pill urgent">หมดอายุแล้ว</div>
-              </div>
-              <div class="image-wrap locked">
-                <img src="${requiredImg}" alt="ภาพสวัสดีประจำวัน" />
-                <div class="lock-overlay">
-                  <div class="lock-icon">🔒</div>
-                  <div class="lock-title">ภาพวันนี้พร้อมแล้ว!</div>
-                  <div class="lock-desc">กรุณาติดต่อต่ออายุ<br>เพื่อปลดล็อกและส่งต่อให้เพื่อนนะครับ</div>
-                </div>
-              </div>
-              ${contactBtnHtml}
-            `;
-            metaFooter.innerHTML = `รหัสสมาชิก: ${sanitize(customerId)} • สิ้นสุด: ${endDateText}`;
+            contentEl.innerHTML =
+              '<div class="header-meta">' +
+              '<div class="shop-name">' + sanitize(shopName) + '</div>' +
+              '<div class="days-pill urgent">หมดอายุแล้ว</div>' +
+              '</div>' +
+              '<div class="image-wrap locked">' +
+              '<img src="' + requiredImg + '" alt="ภาพสวัสดีประจำวัน">' +
+              '<div class="lock-overlay">' +
+              '<div class="lock-icon">🔒</div>' +
+              '<div class="lock-title">ภาพวันนี้พร้อมแล้ว!</div>' +
+              '<div class="lock-desc">กรุณาติดต่อต่ออายุ<br>เพื่อปลดล็อกและส่งต่อให้เพื่อนนะครับ</div>' +
+              '</div>' +
+              '</div>' +
+              contactBtnHtml;
+
+            metaFooter.innerHTML = "รหัสสมาชิก: " + sanitize(customerId) + " • สิ้นสุด: " + sanitize(endDateText);
             return;
           }
 
           if (hasDays) {
             if (days === 0) {
-              alertContainer.innerHTML = `
-                <div class="alert-bar alert-urgent">
-                  ⚠️ วันนี้เป็นวันสุดท้ายของแพ็กเกจแล้วครับ<br>ติดต่อต่ออายุเพื่อรับภาพพรุ่งนี้ต่อเนื่องนะครับ
-                </div>`;
+              alertContainer.innerHTML =
+                '<div class="alert-bar alert-urgent">⚠️ วันนี้เป็นวันสุดท้ายของแพ็กเกจแล้วครับ<br>ติดต่อต่ออายุเพื่อรับภาพพรุ่งนี้ต่อเนื่องนะครับ</div>';
             } else if (days <= 7) {
-              alertContainer.innerHTML = `
-                <div class="alert-bar alert-warn">
-                  🔔 แจ้งเตือน: เหลืออีก ${days} วันจะหมดอายุ (${endDateText})
-                </div>`;
+              alertContainer.innerHTML =
+                '<div class="alert-bar alert-warn">🔔 แจ้งเตือน: เหลืออีก ' + days + ' วันจะหมดอายุ (' + sanitize(endDateText) + ')</div>';
             }
           }
 
           const pillClass = (hasDays && days <= 7) ? "days-pill urgent" : "days-pill";
-          const daysText = hasDays ? (days === 0 ? "วันสุดท้าย" : `เหลือ ${days} วัน`) : "-";
+          const daysText = hasDays ? (days === 0 ? "วันสุดท้าย" : "เหลือ " + days + " วัน") : "-";
 
-          contentEl.innerHTML = `
-            <div class="header-meta">
-              <div class="shop-name">${sanitize(shopName)}</div>
-              <div class="${pillClass}">${daysText}</div>
-            </div>
-            <div class="image-wrap">
-              <img src="${requiredImg}" alt="ภาพสวัสดีประจำวัน" />
-            </div>
-            <div class="btn-group">
-              <button id="share-btn" class="btn btn-share">📤 แชร์รูป</button>
-              <a id="dl-btn" class="btn btn-download" download="greeting.jpg">⬇️ บันทึกรูป</a>
-            </div>
-            ${contactBtnHtml}
-          `;
+          contentEl.innerHTML =
+            '<div class="header-meta">' +
+            '<div class="shop-name">' + sanitize(shopName) + '</div>' +
+            '<div class="' + pillClass + '">' + daysText + '</div>' +
+            '</div>' +
+            '<div class="image-wrap">' +
+            '<img src="' + requiredImg + '" alt="ภาพสวัสดีประจำวัน">' +
+            '</div>' +
+            '<div class="btn-group">' +
+            '<button id="share-btn" class="btn btn-share">📤 แชร์รูป</button>' +
+            '<a id="dl-btn" class="btn btn-download" download="greeting.jpg">⬇️ บันทึกรูป</a>' +
+            '</div>' +
+            contactBtnHtml;
 
           const dlBtn = document.getElementById("dl-btn");
           if (dlBtn) {
@@ -332,14 +334,12 @@
 
           const shareBtn = document.getElementById("share-btn");
           if (shareBtn) {
-            shareBtn.dataset.title = shopName;
-            shareBtn.dataset.url = window.location.href;
             shareBtn.addEventListener("click", function() {
               if (navigator.share) {
                 navigator.share({
-                  title: "สวัสดีประจำวัน - " + (this.dataset.title || ""),
-                  text: "ภาพสวัสดีประจำวันจาก " + (this.dataset.title || ""),
-                  url: this.dataset.url || window.location.href
+                  title: "สวัสดีประจำวัน - " + shareDataCache.title,
+                  text: "ภาพสวัสดีประจำวันจาก " + shareDataCache.title,
+                  url: shareDataCache.url
                 }).catch(function() {});
               } else {
                 alert('กดปุ่ม "บันทึกรูป" แล้วส่งต่อใน LINE ได้เลยครับ');
@@ -348,40 +348,40 @@
           }
 
           if (hasDays && days === 0) {
-            teaserContainer.innerHTML = `
-              <div class="teaser-card">
-                <div class="teaser-heading">✨ พรีวิวภาพวันพรุ่งนี้</div>
-                <div class="image-wrap locked" style="margin-bottom: 0;">
-                  <img src="${tomorrowImg}" alt="พรีวิวภาพวันพรุ่งนี้" />
-                  <div class="lock-overlay">
-                    <div class="lock-icon">🔒</div>
-                    <div class="lock-title">ภาพวันพรุ่งนี้พร้อมแล้ว!</div>
-                    <div class="lock-desc">ต่ออายุวันนี้ เพื่อปลดล็อกรับภาพ<br>และส่งต่อในเช้าวันพรุ่งนี้ได้เลยครับ</div>
-                  </div>
-                </div>
-                ${contactBtnHtml}
-              </div>`;
+            teaserContainer.innerHTML =
+              '<div class="teaser-card">' +
+              '<div class="teaser-heading">✨ พรีวิวภาพวันพรุ่งนี้</div>' +
+              '<div class="image-wrap locked" style="margin-bottom: 0;">' +
+              '<img src="' + tomorrowImg + '" alt="พรีวิวภาพวันพรุ่งนี้">' +
+              '<div class="lock-overlay">' +
+              '<div class="lock-icon">🔒</div>' +
+              '<div class="lock-title">ภาพวันพรุ่งนี้พร้อมแล้ว!</div>' +
+              '<div class="lock-desc">ต่ออายุวันนี้ เพื่อปลดล็อกรับภาพ<br>และส่งต่อในเช้าวันพรุ่งนี้ได้เลยครับ</div>' +
+              '</div>' +
+              '</div>' +
+              contactBtnHtml +
+              '</div>';
           }
 
-          metaFooter.innerHTML = `รหัสสมาชิก: ${sanitize(customerId)} • หมดอายุ: ${endDateText}`;
+          metaFooter.innerHTML = "รหัสสมาชิก: " + sanitize(customerId) + " • หมดอายุ: " + sanitize(endDateText);
         })
-        .catch(function(err) {
-          contentEl.innerHTML = `
-            <div class="status-box">
-              <h2>โหลดข้อมูลไม่สำเร็จ</h2>
-              <p>กรุณาลองกดรีเฟรชหน้าใหม่อีกครั้งครับ</p>
-            </div>`;
+        .catch(function() {
+          contentEl.innerHTML =
+            '<div class="status-box">' +
+            '<h2>โหลดข้อมูลไม่สำเร็จ</h2>' +
+            '<p>กรุณาลองกดรีเฟรชหน้าใหม่อีกครั้งครับ</p>' +
+            '</div>';
         });
     }
 
     function sanitize(str) {
       if (str === null || str === undefined) return "";
       return String(str)
-        .replace(/&/g, "&")
+        .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     renderPage();
