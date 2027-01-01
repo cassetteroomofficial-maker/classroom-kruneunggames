@@ -340,7 +340,11 @@
                   title: "สวัสดีประจำวัน - " + shareDataCache.title,
                   text: "ภาพสวัสดีประจำวันจาก " + shareDataCache.title,
                   url: shareDataCache.url
-                }).catch(function() {});
+                }).then(function() {
+                  // แชร์สำเร็จ
+                }).catch(function() {
+                  // ยกเลิกการแชร์
+                });
               } else {
                 alert('กดปุ่ม "บันทึกรูป" แล้วส่งต่อใน LINE ได้เลยครับ');
               }
@@ -377,11 +381,11 @@
     function sanitize(str) {
       if (str === null || str === undefined) return "";
       return String(str)
-        .replace(/&/g, "&amp;")
+        .replace(/&/g, "&")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     renderPage();
