@@ -320,7 +320,7 @@
               <img src="${requiredImg}" alt="ภาพสวัสดีประจำวัน" />
             </div>
             <div class="btn-group">
-              <button id="share-btn" class="btn btn-share">📤 แชร์รูป</button>
+              <button id="share-btn" class="btn btn-share" data-title="${escapeAttr(shopName)}" data-url="${escapeAttr(window.location.href)}">📤 แชร์รูป</button>
               <a id="dl-btn" class="btn btn-download" download="greeting.jpg">⬇️ บันทึกรูป</a>
             </div>
             ${contactBtnHtml}
@@ -333,12 +333,14 @@
 
           const shareBtn = document.getElementById("share-btn");
           if (shareBtn) {
+            const title = shareBtn.getAttribute("data-title");
+            const url = shareBtn.getAttribute("data-url");
             shareBtn.addEventListener("click", function() {
               if (navigator.share) {
                 navigator.share({
-                  title: "สวัสดีประจำวัน - " + shopName,
-                  text: "ภาพสวัสดีประจำวันจาก " + shopName,
-                  url: window.location.href
+                  title: "สวัสดีประจำวัน - " + title,
+                  text: "ภาพสวัสดีประจำวันจาก " + title,
+                  url: url
                 }).catch(function() {});
               } else {
                 alert('กดปุ่ม "บันทึกรูป" แล้วส่งต่อใน LINE ได้เลยครับ');
@@ -381,6 +383,11 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, """)
         .replace(/'/g, "'");
+    }
+
+    function escapeAttr(str) {
+      if (str === null || str === undefined) return "";
+      return String(str).replace(/"/g, """);
     }
 
     renderPage();
