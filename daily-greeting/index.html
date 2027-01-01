@@ -1,11 +1,13 @@
-<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>สวัสดีประจำวัน</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     body {
       margin: 0;
       min-height: 100vh;
@@ -158,7 +160,9 @@
       text-decoration: none;
       transition: transform 0.1s ease;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active {
+      transform: scale(0.98);
+    }
     .btn-share {
       background: #06c755;
       color: #ffffff;
@@ -166,6 +170,7 @@
     .btn-download {
       background: #ea580c;
       color: #ffffff;
+      text-align: center;
     }
     .btn-contact {
       background: #06c755;
@@ -184,9 +189,22 @@
       padding: 36px 16px;
       color: #991b1b;
     }
-    .status-box h2 { margin: 0 0 8px; font-size: 22px; }
-    .status-box p { margin: 0; font-size: 16px; color: #7f1d1d; line-height: 1.5; }
-    .loading { padding: 48px 10px; font-size: 17px; color: #9a3412; font-weight: 600; }
+    .status-box h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+    .status-box p {
+      margin: 0;
+      font-size: 16px;
+      color: #7f1d1d;
+      line-height: 1.5;
+    }
+    .loading {
+      padding: 48px 10px;
+      font-size: 17px;
+      color: #9a3412;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -200,49 +218,55 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzN5jNBX31FUNJ70EpmOqA92A2Bv7eqjuIRnW5HpcE-7mWH60bSx7fE4TlihpKJkC0/exec';
-    const LINE_OA_URL = '';
+    const API_URL = "https://script.google.com/macros/s/AKfycbzN5jNBX31FUNJ70EpmOqA92A2Bv7eqjuIRnW5HpcE-7mWH60bSx7fE4TlihpKJkC0/exec";
+    const LINE_OA_URL = "";
 
-    const DEMO_TODAY_IMAGE = 'https://via.placeholder.com/800x1000/ffedd5/7c2d12?text=Today+Greeting';
-    const DEMO_TOMORROW_IMAGE = 'https://via.placeholder.com/800x1000/fef3c7/92400e?text=Tomorrow+Preview';
+    const DEMO_TODAY_IMAGE = "https://via.placeholder.com/800x1000/ffedd5/7c2d12?text=Today+Greeting";
+    const DEMO_TOMORROW_IMAGE = "https://via.placeholder.com/800x1000/fef3c7/92400e?text=Tomorrow+Preview";
 
-    const alertContainer = document.getElementById('alert-container');
-    const contentEl = document.getElementById('content');
-    const teaserContainer = document.getElementById('teaser-container');
-    const metaFooter = document.getElementById('meta-footer');
+    const alertContainer = document.getElementById("alert-container");
+    const contentEl = document.getElementById("content");
+    const teaserContainer = document.getElementById("teaser-container");
+    const metaFooter = document.getElementById("meta-footer");
 
     const params = new URLSearchParams(window.location.search);
-    const customerId = params.get('id');
+    const customerId = params.get("id");
 
-    if (!customerId) {
-      contentEl.innerHTML = `
-        <div class="status-box">
-          <h2>ไม่พบรหัสสมาชิก</h2>
-          <p>กรุณาเปิดผ่านลิงก์เฉพาะของท่าน<br>(ตัวอย่าง: ?id=CUS001)</p>
-        </div>`;
-    } else {
+    function renderPage() {
+      if (!customerId) {
+        contentEl.innerHTML = `
+          <div class="status-box">
+            <h2>ไม่พบรหัสสมาชิก</h2>
+            <p>กรุณาเปิดผ่านลิงก์เฉพาะของท่าน<br>(ตัวอย่าง: ?id=CUS001)</p>
+          </div>`;
+        return;
+      }
+
       fetch(`${API_URL}?id=${encodeURIComponent(customerId)}`)
-        .then(res => res.json())
-        .then(data => {
+        .then(function(res) {
+          return res.json();
+        })
+        .then(function(data) {
           if (!data.ok) {
             contentEl.innerHTML = `
               <div class="status-box">
                 <h2>ไม่พบข้อมูลสมาชิก</h2>
-                <p>รหัส <b>${escapeHtml(customerId)}</b> ยังไม่อยู่ในระบบครับ</p>
+                <p>รหัส <b>${sanitize(customerId)}</b> ยังไม่อยู่ในระบบครับ</p>
               </div>`;
             return;
           }
 
-          const days = Number(data.remaining_days);
-          const hasDays = data.remaining_days !== '' && data.remaining_days !== null && !isNaN(days);
-          const todayImg = data.image_url || DEMO_TODAY_IMAGE;
+          const rawDays = data.remaining_days;
+          const days = Number(rawDays);
+          const hasDays = rawDays !== "" && rawDays !== null && !isNaN(days);
+          const requiredImg = data.image_url || DEMO_TODAY_IMAGE;
           const tomorrowImg = data.next_image_url || DEMO_TOMORROW_IMAGE;
-          const shopName = escapeHtml(data.image_text || 'สมาชิกสวัสดีประจำวัน');
-          const endDateText = escapeHtml(data.end_date || '-');
+          const shopName = data.image_text || "สมาชิกสวัสดีประจำวัน";
+          const endDateText = data.end_date || "-";
 
           const contactBtnHtml = LINE_OA_URL
             ? `<a class="btn btn-contact" href="${LINE_OA_URL}" target="_blank" rel="noopener">💬 ติดต่อต่ออายุทาง LINE</a>`
-            : '';
+            : "";
 
           if (hasDays && days < 0) {
             alertContainer.innerHTML = `
@@ -252,11 +276,11 @@
 
             contentEl.innerHTML = `
               <div class="header-meta">
-                <div class="shop-name">${shopName}</div>
+                <div class="shop-name">${sanitize(shopName)}</div>
                 <div class="days-pill urgent">หมดอายุแล้ว</div>
               </div>
               <div class="image-wrap locked">
-                <img src="${todayImg}" alt="ภาพสวัสดีประจำวัน (รอปลดล็อก)" />
+                <img src="${requiredImg}" alt="ภาพสวัสดีประจำวัน" />
                 <div class="lock-overlay">
                   <div class="lock-icon">🔒</div>
                   <div class="lock-title">ภาพวันนี้พร้อมแล้ว!</div>
@@ -265,42 +289,53 @@
               </div>
               ${contactBtnHtml}
             `;
-            metaFooter.innerHTML = `รหัสสมาชิก: ${escapeHtml(data.customer_id)} • สิ้นสุด: ${endDateText}`;
+            metaFooter.innerHTML = `รหัสสมาชิก: ${sanitize(customerId)} • สิ้นสุด: ${endDateText}`;
             return;
           }
 
-          if (hasDays && days === 0) {
-            alertContainer.innerHTML = `
-              <div class="alert-bar alert-urgent">
-                ⚠️ วันนี้เป็นวันสุดท้ายของแพ็กเกจแล้วครับ<br>ติดต่อต่ออายุเพื่อรับภาพพรุ่งนี้ต่อเนื่องนะครับ
-              </div>`;
-          } else if (hasDays && days === 7) {
-            alertContainer.innerHTML = `
-              <div class="alert-bar alert-warn">
-                🔔 แจ้งเตือน: เหลืออีก 7 วันจะหมดอายุ (${endDateText})
-              </div>`;
-          } else if (hasDays && days < 7) {
-            alertContainer.innerHTML = `
-              <div class="alert-bar alert-warn">
-                🔔 แจ้งเตือน: เหลืออีก ${days} วันจะหมดอายุ (${endDateText})
-              </div>`;
+          if (hasDays) {
+            if (days === 0) {
+              alertContainer.innerHTML = `
+                <div class="alert-bar alert-urgent">
+                  ⚠️ วันนี้เป็นวันสุดท้ายของแพ็กเกจแล้วครับ<br>ติดต่อต่ออายุเพื่อรับภาพพรุ่งนี้ต่อเนื่องนะครับ
+                </div>`;
+            } else if (days <= 7) {
+              alertContainer.innerHTML = `
+                <div class="alert-bar alert-warn">
+                  🔔 แจ้งเตือน: เหลืออีก ${days} วันจะหมดอายุ (${endDateText})
+                </div>`;
+            }
           }
 
-          const pillClass = (hasDays && days <= 7) ? 'days-pill urgent' : 'days-pill';
+          const pillClass = (hasDays && days <= 7) ? "days-pill urgent" : "days-pill";
+          const daysText = hasDays ? (days === 0 ? "วันสุดท้าย" : `เหลือ ${days} วัน`) : "-";
+
           contentEl.innerHTML = `
             <div class="header-meta">
-              <div class="shop-name">${shopName}</div>
-              <div class="${pillClass}">${hasDays ? (days === 0 ? 'วันสุดท้าย' : `เหลือ ${days} วัน`) : '-'}</div>
+              <div class="shop-name">${sanitize(shopName)}</div>
+              <div class="${pillClass}">${daysText}</div>
             </div>
             <div class="image-wrap">
-              <img id="daily-img" src="${todayImg}" alt="ภาพสวัสดีประจำวันของ ${shopName}" />
+              <img src="${requiredImg}" alt="ภาพสวัสดีประจำวัน" />
             </div>
             <div class="btn-group">
-              <button class="btn btn-share" onclick="shareImage('${escapeJs(todayImg)}', '${escapeJs(data.image_text || 'สวัสดีประจำวัน')}')">📤 แชร์รูป</button>
-              <a class="btn btn-download" href="${todayImg}" download="greeting_${escapeHtml(data.customer_id)}.jpg">⬇️ บันทึกรูป</a>
+              <button id="share-btn" class="btn btn-share">📤 แชร์รูป</button>
+              <a id="dl-btn" class="btn btn-download" download="greeting.jpg">⬇️ บันทึกรูป</a>
             </div>
             ${contactBtnHtml}
           `;
+
+          const dlBtn = document.getElementById("dl-btn");
+          if (dlBtn) {
+            dlBtn.href = requiredImg;
+          }
+
+          const shareBtn = document.getElementById("share-btn");
+          if (shareBtn) {
+            shareBtn.addEventListener("click", function() {
+              triggerShare(requiredImg, shopName);
+            });
+          }
 
           if (hasDays && days === 0) {
             teaserContainer.innerHTML = `
@@ -318,9 +353,9 @@
               </div>`;
           }
 
-          metaFooter.innerHTML = `รหัสสมาชิก: ${escapeHtml(data.customer_id)} • หมดอายุ: ${endDateText}`;
+          metaFooter.innerHTML = `รหัสสมาชิก: ${sanitize(customerId)} • หมดอายุ: ${endDateText}`;
         })
-        .catch(() => {
+        .catch(function(err) {
           contentEl.innerHTML = `
             <div class="status-box">
               <h2>โหลดข้อมูลไม่สำเร็จ</h2>
@@ -329,31 +364,29 @@
         });
     }
 
-    async function shareImage(url, title) {
+    function triggerShare(url, title) {
       if (navigator.share) {
-        try {
-          await navigator.share({
-            title: `สวัสดีประจำวัน - ${title}`,
-            text: `ภาพสวัสดีประจำวันจาก ${title}`,
-            url: window.location.href
-          });
-        } catch (err) {}
+        navigator.share({
+          title: "สวัสดีประจำวัน - " + title,
+          text: "ภาพสวัสดีประจำวันจาก " + title,
+          url: window.location.href
+        }).catch(function() {});
       } else {
         alert('กดปุ่ม "บันทึกรูป" แล้วส่งต่อใน LINE ได้เลยครับ');
       }
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, function(m) {
-        return {
-          '&': '&', '<': '&lt;', '>': '&gt;', '"': '"', "'": '''
-        }[m];
-      });
+    function sanitize(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
-    function escapeJs(str) {
-      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    }
+    renderPage();
   </script>
 </body>
 </html>
