@@ -22,7 +22,6 @@
       flex-direction: column;
       gap: 14px;
     }
-    /* แถบแจ้งเตือนด้านบนสุด (เหนือรูป) */
     .alert-bar {
       border-radius: 16px;
       padding: 14px 16px;
@@ -42,7 +41,6 @@
       color: #991b1b;
       border: 2px solid #ef4444;
     }
-    /* การ์ดหลัก */
     .card {
       background: #ffffff;
       border-radius: 22px;
@@ -78,7 +76,6 @@
       background: #fee2e2;
       color: #b91c1c;
     }
-    /* กรอบรูปภาพ 4:5 */
     .image-wrap {
       position: relative;
       width: 100%;
@@ -97,7 +94,6 @@
       object-fit: cover;
       display: block;
     }
-    /* เอฟเฟกต์เบลอสำหรับพรีวิววันพรุ่งนี้ / หมดอายุ */
     .image-wrap.locked img {
       filter: blur(14px) brightness(0.85);
       transform: scale(1.08);
@@ -129,7 +125,6 @@
       line-height: 1.5;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
-    /* การ์ดพรีวิววันพรุ่งนี้ (แสดงเฉพาะวันสุดท้าย remaining_days === 0) */
     .teaser-card {
       background: #ffffff;
       border-radius: 20px;
@@ -144,7 +139,6 @@
       color: #92400e;
       margin: 0 0 10px;
     }
-    /* ปุ่มใหญ่กดง่าย */
     .btn-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -166,7 +160,7 @@
     }
     .btn:active { transform: scale(0.98); }
     .btn-share {
-      background: #06c755; /* สีเขียว LINE */
+      background: #06c755;
       color: #ffffff;
     }
     .btn-download {
@@ -197,29 +191,18 @@
 </head>
 <body>
   <div class="app">
-    <!-- แถบแจ้งเตือนจะถูกแทรกตรงนี้เฉพาะตอนเหลือ <= 7 วัน หรือหมดอายุ -->
     <div id="alert-container"></div>
-
-    <!-- การ์ดหลัก: แสดงรูปวันนี้ หรือการ์ดเบลอเมื่อหมดอายุ -->
     <div class="card">
       <div id="content" class="loading">กำลังโหลดภาพสวัสดีประจำวัน...</div>
     </div>
-
-    <!-- การ์ดพรีวิววันพรุ่งนี้แบบเบลอ (จะโผล่เฉพาะวันสุดท้าย remaining_days === 0) -->
     <div id="teaser-container"></div>
-
-    <!-- ข้อมูลรหัสสมาชิก & วันหมดอายุ -->
     <div id="meta-footer" class="info-footer"></div>
   </div>
 
   <script>
-    // ลิงก์ Web App API จาก Google Apps Script ของครูหนึ่ง
     const API_URL = 'https://script.google.com/macros/s/AKfycbzN5jNBX31FUNJ70EpmOqA92A2Bv7eqjuIRnW5HpcE-7mWH60bSx7fE4TlihpKJkC0/exec';
-
-    // 🔴 ในอนาคตถ้ามี LINE OA แล้ว เอาลิงก์มาวางตรงนี้ ปุ่มติดต่อต่ออายุจะโผล่ขึ้นมาเองครับ
     const LINE_OA_URL = '';
 
-    // ภาพตัวอย่างสำหรับทดสอบ (เปลี่ยนเป็น data.image_url / data.next_image_url เมื่อเชื่อมระบบรูปจริง)
     const DEMO_TODAY_IMAGE = 'https://via.placeholder.com/800x1000/ffedd5/7c2d12?text=Today+Greeting';
     const DEMO_TOMORROW_IMAGE = 'https://via.placeholder.com/800x1000/fef3c7/92400e?text=Tomorrow+Preview';
 
@@ -261,7 +244,6 @@
             ? `<a class="btn btn-contact" href="${LINE_OA_URL}" target="_blank" rel="noopener">💬 ติดต่อต่ออายุทาง LINE</a>`
             : '';
 
-          // 1. กรณีหมดอายุแล้ว (days < 0) -> โชว์ภาพรอบใหม่แบบเบลอตรงกลางจอ
           if (hasDays && days < 0) {
             alertContainer.innerHTML = `
               <div class="alert-bar alert-urgent">
@@ -287,7 +269,6 @@
             return;
           }
 
-          // 2. แถบแจ้งเตือนด้านบนสุด (เหนือรูป) เฉพาะตอนเหลือ <= 7 วัน
           if (hasDays && days === 0) {
             alertContainer.innerHTML = `
               <div class="alert-bar alert-urgent">
@@ -305,7 +286,6 @@
               </div>`;
           }
 
-          // 3. การ์ดหลัก: โชว์รูปวันนี้ชัดเจน + ปุ่มแชร์ / บันทึกรูป
           const pillClass = (hasDays && days <= 7) ? 'days-pill urgent' : 'days-pill';
           contentEl.innerHTML = `
             <div class="header-meta">
@@ -322,7 +302,6 @@
             ${contactBtnHtml}
           `;
 
-          // 4. เฉพาะวันสุดท้าย (days === 0) -> โชว์พรีวิววันพรุ่งนี้แบบเบลอๆ กระตุ้นต่ออายุ
           if (hasDays && days === 0) {
             teaserContainer.innerHTML = `
               <div class="teaser-card">
@@ -350,7 +329,6 @@
         });
     }
 
-    // ฟังก์ชันกดแชร์รูปผ่านเมนูมือถือ (แชร์เข้า LINE ได้โดยตรง)
     async function shareImage(url, title) {
       if (navigator.share) {
         try {
@@ -359,21 +337,22 @@
             text: `ภาพสวัสดีประจำวันจาก ${title}`,
             url: window.location.href
           });
-        } catch (err) {
-          // ผู้ใช้กดยกเลิกการแชร์
-        }
+        } catch (err) {}
       } else {
         alert('กดปุ่ม "บันทึกรูป" แล้วส่งต่อใน LINE ได้เลยครับ');
       }
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return {
+          '&': '&', '<': '&lt;', '>': '&gt;', '"': '"', "'": '''
+        }[m];
+      });
     }
+
     function escapeJs(str) {
-      return String(str).replace(/\/g, '\\').replace(/'/g, "\'");
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
   </script>
 </body>
